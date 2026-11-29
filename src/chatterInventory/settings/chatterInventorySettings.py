@@ -88,7 +88,7 @@ class ChatterInventorySettings(ChatterInventorySettingsInterface):
                     minimumPullAmount = 1,
                 ),
                 ChatterItemType.TM_36: GashaponItemPullRate(
-                    pullRate = 0.48,
+                    pullRate = 0.46,
                     iterations = 8,
                     maximumPullAmount = 10,
                     minimumPullAmount = 1,
