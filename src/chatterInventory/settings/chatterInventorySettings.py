@@ -48,7 +48,7 @@ class ChatterInventorySettings(ChatterInventorySettingsInterface):
             durationSeconds = 210, # 3 minutes 30 seconds
             inventoryMax = None,
         ),
-        defaultTm36DudSpecialEffectChance: float = 0.12,
+        defaultTm36DudSpecialEffectChance: float = 0.10,
         defaultGashaponItemDetails: GashaponItemDetails = GashaponItemDetails(
             pullRates = frozendict({
                 ChatterItemType.AIR_STRIKE: GashaponItemPullRate(
