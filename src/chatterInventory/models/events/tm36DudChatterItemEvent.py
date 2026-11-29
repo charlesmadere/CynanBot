@@ -8,6 +8,7 @@ from ..useChatterItemAction import UseChatterItemAction
 @dataclass(frozen = True, slots = True)
 class Tm36DudChatterItemEvent(AbsChatterItemEvent):
     chatterInventory: ChatterInventoryData | None
+    dudSpecialEffectChance: float
     eventId: str
     gottemEmote: str
     originatingAction: UseChatterItemAction
