@@ -523,6 +523,7 @@ class ChatterItemEventHandler(ChatterItemEventListener):
         self.__twitchChatMessenger.send(
             text = f'The {ChatterItemType.TM_36.humanName} went off but… nothing happened? {event.gottemEmote}',
             twitchChannelId = event.twitchChannelId,
+            delaySeconds = 1,
             replyMessageId = event.twitchChatMessageId,
         )
 

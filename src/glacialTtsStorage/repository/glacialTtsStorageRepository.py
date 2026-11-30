@@ -113,11 +113,11 @@ class GlacialTtsStorageRepository(GlacialTtsStorageRepositoryInterface):
         elif not isinstance(provider, TtsProvider):
             raise TypeError(f'provider argument is malformed: \"{provider}\"')
 
-        connection = await self.__getDatabaseConnection()
-
         providerString = await self.__glacialTtsDataMapper.toDatabaseName(
             ttsProvider = provider,
         )
+
+        connection = await self.__getDatabaseConnection()
 
         if utils.isValidStr(voice):
             cursor = await connection.execute(
@@ -144,10 +144,8 @@ class GlacialTtsStorageRepository(GlacialTtsStorageRepositoryInterface):
         glacialTtsData: GlacialTtsData | None = None
 
         if row is not None and len(row) >= 1:
-            storeDateTime = datetime.fromisoformat(row[0])
-
             glacialTtsData = GlacialTtsData(
-                storeDateTime = storeDateTime,
+                storeDateTime = datetime.fromisoformat(row[0]),
                 glacialId = row[1],
                 message = message,
                 voice = voice,
@@ -213,10 +211,8 @@ class GlacialTtsStorageRepository(GlacialTtsStorageRepositoryInterface):
         glacialTtsData: GlacialTtsData | None = None
 
         if row is not None and len(row) >= 1:
-            storeDateTime = datetime.fromisoformat(row[0])
-
             glacialTtsData = GlacialTtsData(
-                storeDateTime = storeDateTime,
+                storeDateTime = datetime.fromisoformat(row[0]),
                 glacialId = glacialId,
                 message = row[1],
                 voice = row[2],

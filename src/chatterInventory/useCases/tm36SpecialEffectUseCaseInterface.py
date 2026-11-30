@@ -13,6 +13,7 @@ class Tm36SpecialEffectUseCaseInterface(ABC):
     @dataclass(frozen = True, slots = True)
     class DudSpecialEffect(AbsSpecialEffect):
         updatedInventory: ChatterInventoryData | None
+        dudSpecialEffectChance: float
         gottemEmote: str
 
     @dataclass(frozen = True, slots = True)

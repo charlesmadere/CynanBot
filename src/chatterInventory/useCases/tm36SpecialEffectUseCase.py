@@ -51,13 +51,12 @@ class Tm36SpecialEffectUseCase(Tm36SpecialEffectUseCaseInterface):
 
         itemDetails = await self.__chatterInventorySettings.getTm36ItemDetails()
 
-        if not itemDetails.dudSpecialEffectEnabled:
+        if itemDetails.dudSpecialEffectChance is None:
             return Tm36SpecialEffectUseCaseInterface.NoSpecialEffect()
 
         randomNumber = self.__randomUtils.float()
-        dudSpecialEffectChance = await self.__chatterInventorySettings.getTm36DudSpecialEffectChance()
 
-        if randomNumber > dudSpecialEffectChance:
+        if randomNumber > itemDetails.dudSpecialEffectChance:
             return Tm36SpecialEffectUseCaseInterface.NoSpecialEffect()
 
         updatedInventory: ChatterInventoryData | None = None
@@ -70,9 +69,10 @@ class Tm36SpecialEffectUseCase(Tm36SpecialEffectUseCaseInterface):
                 twitchChannelId = action.twitchChannelId,
             )
 
-        self.__timber.log('Tm36SpecialEffectUseCase', f'Rolled a dud ({updatedInventory=}) ({dudSpecialEffectChance=}) ({randomNumber=}) ({action=})')
+        self.__timber.log('Tm36SpecialEffectUseCase', f'Rolled a dud ({updatedInventory=}) ({randomNumber=}) ({itemDetails=}) ({action=})')
 
         return Tm36SpecialEffectUseCaseInterface.DudSpecialEffect(
             updatedInventory = updatedInventory,
+            dudSpecialEffectChance = itemDetails.dudSpecialEffectChance,
             gottemEmote = await self.__trollmojiHelper.getGottemEmoteOrBackup(),
         )

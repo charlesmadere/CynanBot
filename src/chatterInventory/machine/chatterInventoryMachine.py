@@ -730,6 +730,7 @@ class ChatterInventoryMachine(ChatterInventoryMachineInterface):
         if isinstance(specialEffect, Tm36SpecialEffectUseCaseInterface.DudSpecialEffect):
             await self.__submitEvent(Tm36DudChatterItemEvent(
                 chatterInventory = specialEffect.updatedInventory,
+                dudSpecialEffectChance = specialEffect.dudSpecialEffectChance,
                 eventId = await self.__timeoutIdGenerator.generateEventId(),
                 gottemEmote = specialEffect.gottemEmote,
                 originatingAction = action,

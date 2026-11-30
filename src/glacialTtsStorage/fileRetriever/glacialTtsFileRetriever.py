@@ -97,14 +97,14 @@ class GlacialTtsFileRetriever(GlacialTtsFileRetrieverInterface):
             path = providerFolder,
             loop = self.__eventLoop,
         ):
-            self.__timber.log('GlacialTtsFileRetriever', f'A glacial ID exists for the given TTS, but its folder does not exist ({glacialId=}) ({providerFolder=})')
+            self.__timber.log('GlacialTtsFileRetriever', f'A glacial ID exists for the given TTS, but its folder does not exist ({providerFolder=}) ({glacialId=}) ({provider=})')
             return None
         elif not await aiofiles.ospath.isdir(
             s = providerFolder,
             loop = self.__eventLoop,
         ):
-            self.__timber.log('GlacialTtsFileRetriever', f'A glacial ID exists for the given TTS, but its folder is not a directory ({glacialId=}) ({providerFolder=})')
-            raise GlacialTtsFolderIsNotAFolder(f'A glacial ID exists for the given TTS, but its folder is not a directory ({glacialId=}) ({providerFolder=})')
+            self.__timber.log('GlacialTtsFileRetriever', f'A glacial ID exists for the given TTS, but its folder is not a directory ({providerFolder=}) ({glacialId=}) ({provider=})')
+            raise GlacialTtsFolderIsNotAFolder(f'A glacial ID exists for the given TTS, but its folder is not a directory ({providerFolder=}) ({glacialId=}) ({provider=})')
 
         directoryContents = await aiofiles.os.scandir(
             path = providerFolder,
@@ -159,7 +159,7 @@ class GlacialTtsFileRetriever(GlacialTtsFileRetrieverInterface):
         )
 
         if glacialTtsFileReference is not None:
-            self.__timber.log('GlacialTtsFileRetriever', f'Clobbering a TTS file that already exists for the given arguments ({fileExtension=}) ({message=}) ({voice=}) ({provider=}) ({glacialTtsData=}) ({glacialTtsFileReference=})')
+            self.__timber.log('GlacialTtsFileRetriever', f'Clobbering a TTS file that already exists for the given arguments ({glacialTtsFileReference=}) ({glacialTtsData=}) ({fileExtension=}) ({message=}) ({voice=}) ({provider=})')
 
         providerFolder = await self.__ttsDirectoryProvider.getFullTtsDirectoryFor(
             provider = provider,

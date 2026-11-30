@@ -861,14 +861,14 @@ class TestChatterInventoryMapper:
     @pytest.mark.asyncio
     async def test_parseTm36ItemDetails(self):
         details = Tm36ItemDetails(
-            dudSpecialEffectEnabled = True,
+            dudSpecialEffectChance = 0.64,
             inventoryMax = 999,
             maxDurationSeconds = 600,
             minDurationSeconds = 300,
         )
 
         result = await self.mapper.parseTm36ItemDetails({
-            'dudSpecialEffectEnabled': details.dudSpecialEffectEnabled,
+            'dudSpecialEffectChance': details.dudSpecialEffectChance,
             'inventoryMax': details.inventoryMax,
             'maxDurationSeconds': details.maxDurationSeconds,
             'minDurationSeconds': details.minDurationSeconds,
@@ -876,7 +876,7 @@ class TestChatterInventoryMapper:
 
         assert isinstance(result, Tm36ItemDetails)
         assert result == details
-        assert result.dudSpecialEffectEnabled == details.dudSpecialEffectEnabled
+        assert result.dudSpecialEffectChance == details.dudSpecialEffectChance
         assert result.inventoryMax == details.inventoryMax
         assert result.maxDurationSeconds == details.maxDurationSeconds
         assert result.minDurationSeconds == details.minDurationSeconds
@@ -885,6 +885,75 @@ class TestChatterInventoryMapper:
     async def test_parseTm36ItemDetails_withEmptyDictionary(self):
         result = await self.mapper.parseTm36ItemDetails(dict())
         assert result is None
+
+    @pytest.mark.asyncio
+    async def test_parseTm36ItemDetails_withNoneDudSpecialEffectChance(self):
+        details = Tm36ItemDetails(
+            dudSpecialEffectChance = None,
+            inventoryMax = 999,
+            maxDurationSeconds = 600,
+            minDurationSeconds = 300,
+        )
+
+        result = await self.mapper.parseTm36ItemDetails({
+            'dudSpecialEffectChance': details.dudSpecialEffectChance,
+            'inventoryMax': details.inventoryMax,
+            'maxDurationSeconds': details.maxDurationSeconds,
+            'minDurationSeconds': details.minDurationSeconds,
+        })
+
+        assert isinstance(result, Tm36ItemDetails)
+        assert result == details
+        assert result.dudSpecialEffectChance == details.dudSpecialEffectChance
+        assert result.inventoryMax == details.inventoryMax
+        assert result.maxDurationSeconds == details.maxDurationSeconds
+        assert result.minDurationSeconds == details.minDurationSeconds
+
+    @pytest.mark.asyncio
+    async def test_parseTm36ItemDetails_withNoneDudSpecialEffectChanceAndNoneInventoryMax(self):
+        details = Tm36ItemDetails(
+            dudSpecialEffectChance = None,
+            inventoryMax = None,
+            maxDurationSeconds = 600,
+            minDurationSeconds = 300,
+        )
+
+        result = await self.mapper.parseTm36ItemDetails({
+            'dudSpecialEffectChance': details.dudSpecialEffectChance,
+            'inventoryMax': details.inventoryMax,
+            'maxDurationSeconds': details.maxDurationSeconds,
+            'minDurationSeconds': details.minDurationSeconds,
+        })
+
+        assert isinstance(result, Tm36ItemDetails)
+        assert result == details
+        assert result.dudSpecialEffectChance == details.dudSpecialEffectChance
+        assert result.inventoryMax == details.inventoryMax
+        assert result.maxDurationSeconds == details.maxDurationSeconds
+        assert result.minDurationSeconds == details.minDurationSeconds
+
+    @pytest.mark.asyncio
+    async def test_parseTm36ItemDetails_withNoneInventoryMax(self):
+        details = Tm36ItemDetails(
+            dudSpecialEffectChance = 0.16,
+            inventoryMax = None,
+            maxDurationSeconds = 600,
+            minDurationSeconds = 300,
+        )
+
+        result = await self.mapper.parseTm36ItemDetails({
+            'dudSpecialEffectChance': details.dudSpecialEffectChance,
+            'inventoryMax': details.inventoryMax,
+            'maxDurationSeconds': details.maxDurationSeconds,
+            'minDurationSeconds': details.minDurationSeconds,
+        })
+
+        assert isinstance(result, Tm36ItemDetails)
+        assert result == details
+        assert result.dudSpecialEffectChance == details.dudSpecialEffectChance
+        assert result.inventoryMax == details.inventoryMax
+        assert result.maxDurationSeconds == details.maxDurationSeconds
+        assert result.minDurationSeconds == details.minDurationSeconds
 
     @pytest.mark.asyncio
     async def test_parseTm36ItemDetails_withNone(self):
