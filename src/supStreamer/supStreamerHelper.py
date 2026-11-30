@@ -31,11 +31,11 @@ class SupStreamerHelper(SupStreamerHelperInterface):
         if chatMessage == supStreamerMessage:
             return True
 
-        supStreamerVariants: set[str] = {
+        supStreamerVariants: frozenset[str] = frozenset({
             f'{supStreamerMessage} ',
             f' {supStreamerMessage}',
             f' {supStreamerMessage} ',
-        }
+        })
 
         for variant in supStreamerVariants:
             if variant in chatMessage:

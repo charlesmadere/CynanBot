@@ -1,3 +1,5 @@
+from typing import Final
+
 import pytest
 
 from src.tts.directoryProvider.ttsDirectoryProvider import TtsDirectoryProvider
@@ -7,7 +9,7 @@ from src.tts.models.ttsProvider import TtsProvider
 
 class TestTtsDirectoryProvider:
 
-    directoryProvider: TtsDirectoryProviderInterface = TtsDirectoryProvider()
+    directoryProvider: Final[TtsDirectoryProviderInterface] = TtsDirectoryProvider()
 
     @pytest.mark.asyncio
     async def test_getTtsDirectoryFor_withAll(self):
