@@ -571,9 +571,19 @@ class TestMicrosoftSamJsonParser:
         assert result == 'adult_female_1'
 
     @pytest.mark.asyncio
+    async def test_serializeVoice_withAdultFemale2(self):
+        result = await self.parser.serializeVoice(MicrosoftSamVoice.ADULT_FEMALE_2)
+        assert result == 'adult_female_2'
+
+    @pytest.mark.asyncio
     async def test_serializeVoice_withAdultMale1(self):
         result = await self.parser.serializeVoice(MicrosoftSamVoice.ADULT_MALE_1)
         assert result == 'adult_male_1'
+
+    @pytest.mark.asyncio
+    async def test_serializeVoice_withAdultMale2(self):
+        result = await self.parser.serializeVoice(MicrosoftSamVoice.ADULT_MALE_2)
+        assert result == 'adult_male_2'
 
     @pytest.mark.asyncio
     async def test_serializeVoice_withBonziBuddy(self):
@@ -589,6 +599,11 @@ class TestMicrosoftSamJsonParser:
     async def test_serializeVoice_withMike(self):
         result = await self.parser.serializeVoice(MicrosoftSamVoice.MIKE)
         assert result == 'mike'
+
+    @pytest.mark.asyncio
+    async def test_serializeVoice_withMike(self):
+        result = await self.parser.serializeVoice(MicrosoftSamVoice.ROBO_1)
+        assert result == 'robo_1'
 
     @pytest.mark.asyncio
     async def test_serializeVoice_withSam(self):
