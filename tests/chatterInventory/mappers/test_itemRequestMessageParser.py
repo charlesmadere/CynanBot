@@ -130,6 +130,42 @@ class TestItemRequestMessageParser:
         assert result is None
 
     @pytest.mark.asyncio
+    async def test_parse_withOpenCommand(self):
+        result = await self.parser.parse('!open')
+        assert result is not None
+        assert result.itemType is ChatterItemType.GASHAPON
+        assert result.argument is None
+        assert result.originalChatMessage == '!open'
+
+        result = await self.parser.parse('!open ')
+        assert result is not None
+        assert result.itemType is ChatterItemType.GASHAPON
+        assert result.argument is None
+        assert result.originalChatMessage == '!open'
+
+        result = await self.parser.parse(' !open')
+        assert result is not None
+        assert result.itemType is ChatterItemType.GASHAPON
+        assert result.argument is None
+        assert result.originalChatMessage == '!open'
+
+        result = await self.parser.parse(' !open ')
+        assert result is not None
+        assert result.itemType is ChatterItemType.GASHAPON
+        assert result.argument is None
+        assert result.originalChatMessage == '!open'
+
+        # this wildcard case is intentionally designed to break if given anything unknown/unexpected
+        result = await self.parser.parse('!open hello')
+        assert result is None
+
+        result = await self.parser.parse('!open abc123')
+        assert result is None
+
+        result = await self.parser.parse('!open test')
+        assert result is None
+
+    @pytest.mark.asyncio
     async def test_parse_withOpenCommandAndAirStrikeItemType(self):
         result = await self.parser.parse('!open air_strike')
         assert result is not None

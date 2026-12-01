@@ -3,6 +3,7 @@ from typing import Any, Final, Match, Pattern
 
 from .chatterInventoryMapperInterface import ChatterInventoryMapperInterface
 from .itemRequestMessageParserInterface import ItemRequestMessageParserInterface
+from ..models.chatterItemType import ChatterItemType
 from ...misc import utils as utils
 
 
@@ -20,14 +21,17 @@ class ItemRequestMessageParser(ItemRequestMessageParserInterface):
         # meant to match various item type style commands: !airstrike, !grenade, etc
         self.__itemTypeCommandRegEx: Final[Pattern] = re.compile(r'^\s*!\s*([\w_-]+)\b', re.IGNORECASE)
 
+        # meant to match: !open
+        self.__openCommandRegEx: Final[Pattern] = re.compile(r'^\s*!\s*open\b$', re.IGNORECASE)
+
         # meant to match: !open grenade, !open airstrike, etc
-        self.__openCommandRegEx: Final[Pattern] = re.compile(r'^\s*(?:!\s*open\s+)?([\w_-]+)\b', re.IGNORECASE)
+        self.__openCommandOneWordRegEx: Final[Pattern] = re.compile(r'^\s*(?:!\s*open\s+)?([\w_-]+)\b', re.IGNORECASE)
 
         # meant to match: !open air strike, !use banana peel, etc
         self.__openCommandTwoWordsRegEx: Final[Pattern] = re.compile(r'^\s*(?:!\s*open\s+)?([\w_-]+\s+[\w_-]+)\b', re.IGNORECASE)
 
         # meant to match: !use grenade, !use airstrike, etc
-        self.__useCommandRegEx: Final[Pattern] = re.compile(r'^\s*(?:!\s*use\s+)?([\w_-]+)\b', re.IGNORECASE)
+        self.__useCommandOneWordRegEx: Final[Pattern] = re.compile(r'^\s*(?:!\s*use\s+)?([\w_-]+)\b', re.IGNORECASE)
 
         # meant to match: !use air strike, !use banana peel, etc
         self.__useCommandTwoWordsRegEx: Final[Pattern] = re.compile(r'^\s*(?:!\s*use\s+)?([\w_-]+\s+[\w_-]+)\b', re.IGNORECASE)
@@ -53,7 +57,7 @@ class ItemRequestMessageParser(ItemRequestMessageParserInterface):
         if result is not None:
             return result
 
-        match = self.__useCommandRegEx.match(chatMessage)
+        match = self.__useCommandOneWordRegEx.match(chatMessage)
         result = await self.__parseMatch(match = match, chatMessage = chatMessage)
         if result is not None:
             return result
@@ -63,10 +67,18 @@ class ItemRequestMessageParser(ItemRequestMessageParserInterface):
         if result is not None:
             return result
 
-        match = self.__openCommandRegEx.match(chatMessage)
+        match = self.__openCommandOneWordRegEx.match(chatMessage)
         result = await self.__parseMatch(match = match, chatMessage = chatMessage)
         if result is not None:
             return result
+
+        wildcardMatch = self.__openCommandRegEx.fullmatch(chatMessage)
+        if wildcardMatch is not None:
+            return ItemRequestMessageParserInterface.Result(
+                itemType = ChatterItemType.GASHAPON,
+                argument = None,
+                originalChatMessage = chatMessage,
+            )
 
         return None
 
