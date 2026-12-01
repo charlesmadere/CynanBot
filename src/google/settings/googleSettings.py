@@ -1,18 +1,19 @@
 from typing import Any, Final
 
-from .googleSettingsRepositoryInterface import GoogleSettingsRepositoryInterface
+from .googleSettingsInterface import GoogleSettingsInterface
 from ..jsonMapper.googleJsonMapperInterface import GoogleJsonMapperInterface
 from ..models.googleVoiceAudioEncoding import GoogleVoiceAudioEncoding
 from ...misc import utils as utils
 from ...storage.jsonReaderInterface import JsonReaderInterface
 
 
-class GoogleSettingsRepository(GoogleSettingsRepositoryInterface):
+class GoogleSettings(GoogleSettingsInterface):
 
     def __init__(
         self,
         googleJsonMapper: GoogleJsonMapperInterface,
         settingsJsonReader: JsonReaderInterface,
+        defaultChirp3VoicesEnabled: bool = True,
         defaultVoiceAudioEncoding: GoogleVoiceAudioEncoding = GoogleVoiceAudioEncoding.MP3,
         defaultMaxConsecutiveEmojis: int = 8,
         defaultMediaPlayerVolume: int = 46,
@@ -23,6 +24,8 @@ class GoogleSettingsRepository(GoogleSettingsRepositoryInterface):
             raise TypeError(f'settingsJsonReader argument is malformed: \"{settingsJsonReader}\"')
         elif not isinstance(defaultVoiceAudioEncoding, GoogleVoiceAudioEncoding):
             raise TypeError(f'defaultVoiceAudioEncoding argument is malformed: \"{defaultVoiceAudioEncoding}\"')
+        elif not utils.isValidBool(defaultChirp3VoicesEnabled):
+            raise TypeError(f'defaultChirp3VoicesEnabled argument is malformed: \"{defaultChirp3VoicesEnabled}\"')
         elif not utils.isValidInt(defaultMaxConsecutiveEmojis):
             raise TypeError(f'defaultMaxConsecutiveEmojis argument is malformed: \"{defaultMaxConsecutiveEmojis}\"')
         elif defaultMaxConsecutiveEmojis < 3 or defaultMaxConsecutiveEmojis > utils.getIntMaxSafeSize():
@@ -34,6 +37,7 @@ class GoogleSettingsRepository(GoogleSettingsRepositoryInterface):
 
         self.__googleJsonMapper: Final[GoogleJsonMapperInterface] = googleJsonMapper
         self.__settingsJsonReader: Final[JsonReaderInterface] = settingsJsonReader
+        self.__defaultChirp3VoicesEnabled: Final[bool] = defaultChirp3VoicesEnabled
         self.__defaultVoiceAudioEncoding: Final[GoogleVoiceAudioEncoding] = defaultVoiceAudioEncoding
         self.__defaultMaxConsecutiveEmojis: Final[int] = defaultMaxConsecutiveEmojis
         self.__defaultMediaPlayerVolume: Final[int] = defaultMediaPlayerVolume
@@ -42,7 +46,12 @@ class GoogleSettingsRepository(GoogleSettingsRepositoryInterface):
 
     async def areChirp3VoicesEnabled(self) -> bool:
         jsonContents = await self.__readJson()
-        return utils.getBoolFromDict(jsonContents, 'chirp3VoicesEnabled', fallback = True)
+
+        return utils.getBoolFromDict(
+            d = jsonContents,
+            key = 'chirp3VoicesEnabled',
+            fallback = self.__defaultChirp3VoicesEnabled,
+        )
 
     async def clearCaches(self):
         self.__cache = None
@@ -110,4 +119,9 @@ class GoogleSettingsRepository(GoogleSettingsRepositoryInterface):
 
     async def useDonationPrefix(self) -> bool:
         jsonContents = await self.__readJson()
-        return utils.getBoolFromDict(jsonContents, 'useDonationPrefix', fallback = True)
+
+        return utils.getBoolFromDict(
+            d = jsonContents,
+            key = 'useDonationPrefix',
+            fallback = True,
+        )

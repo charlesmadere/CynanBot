@@ -3,7 +3,7 @@ from typing import Any, Final
 import emoji
 
 from .googleTtsMessageCleanerInterface import GoogleTtsMessageCleanerInterface
-from .settings.googleSettingsRepositoryInterface import GoogleSettingsRepositoryInterface
+from .settings.googleSettingsInterface import GoogleSettingsInterface
 from ..misc import utils as utils
 from ..tts.settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
 
@@ -12,15 +12,15 @@ class GoogleTtsMessageCleaner(GoogleTtsMessageCleanerInterface):
 
     def __init__(
         self,
-        googleSettingsRepository: GoogleSettingsRepositoryInterface,
+        googleSettings: GoogleSettingsInterface,
         ttsSettingsRepository: TtsSettingsRepositoryInterface,
     ):
-        if not isinstance(googleSettingsRepository, GoogleSettingsRepositoryInterface):
-            raise TypeError(f'googleSettingsRepository argument is malformed: \"{googleSettingsRepository}\"')
+        if not isinstance(googleSettings, GoogleSettingsInterface):
+            raise TypeError(f'googleSettings argument is malformed: \"{googleSettings}\"')
         elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
             raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
 
-        self.__googleSettingsRepository: Final[GoogleSettingsRepositoryInterface] = googleSettingsRepository
+        self.__googleSettings: Final[GoogleSettingsInterface] = googleSettings
         self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
 
     async def clean(self, message: str | Any | None) -> str | None:
@@ -62,7 +62,7 @@ class GoogleTtsMessageCleaner(GoogleTtsMessageCleanerInterface):
         if emojisList is None or len(emojisList) == 0:
             return message
 
-        maxConsecutiveEmojis = await self.__googleSettingsRepository.getMaxConsecutiveEmojis()
+        maxConsecutiveEmojis = await self.__googleSettings.getMaxConsecutiveEmojis()
 
         result: list[str] = list()
         lastEnd = 0

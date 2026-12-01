@@ -1,4 +1,5 @@
 from .googleFileExtensionHelperInterface import GoogleFileExtensionHelperInterface
+from ..exceptions import GoogleVoiceAudioEncodingHasNoFileExtensionException
 from ..models.googleVoiceAudioEncoding import GoogleVoiceAudioEncoding
 
 
@@ -11,4 +12,4 @@ class GoogleFileExtensionHelper(GoogleFileExtensionHelperInterface):
         match audioEncoding:
             case GoogleVoiceAudioEncoding.MP3: return 'mp3'
             case GoogleVoiceAudioEncoding.OGG_OPUS: return 'ogg'
-            case _: raise ValueError(f'The given audio encoding (\"{audioEncoding}\") does not have a corresponding file extension!')
+            case _: raise GoogleVoiceAudioEncodingHasNoFileExtensionException(f'The given audio encoding does not have a corresponding file extension ({audioEncoding=})')

@@ -2,7 +2,7 @@ from typing import Final
 
 from .googleTtsVoicesHelperInterface import GoogleTtsVoicesHelperInterface
 from ..models.googleVoicePreset import GoogleVoicePreset
-from ..settings.googleSettingsRepositoryInterface import GoogleSettingsRepositoryInterface
+from ..settings.googleSettingsInterface import GoogleSettingsInterface
 from ...language.languageEntry import LanguageEntry
 from ...misc.randomUtilsInterface import RandomUtilsInterface
 
@@ -11,15 +11,15 @@ class GoogleTtsVoicesHelper(GoogleTtsVoicesHelperInterface):
 
     def __init__(
         self,
-        googleSettingsRepository: GoogleSettingsRepositoryInterface,
+        googleSettings: GoogleSettingsInterface,
         randomUtils: RandomUtilsInterface,
     ):
-        if not isinstance(googleSettingsRepository, GoogleSettingsRepositoryInterface):
-            raise TypeError(f'googleSettingsRepository argument is malformed: \"{googleSettingsRepository}\"')
+        if not isinstance(googleSettings, GoogleSettingsInterface):
+            raise TypeError(f'googleSettings argument is malformed: \"{googleSettings}\"')
         elif not isinstance(randomUtils, RandomUtilsInterface):
             raise TypeError(f'randomUtils argument is malformed: \"{randomUtils}\"')
 
-        self.__googleSettingsRepository: Final[GoogleSettingsRepositoryInterface] = googleSettingsRepository
+        self.__googleSettings: Final[GoogleSettingsInterface] = googleSettings
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
 
     async def getChirp3VoicesForLanguage(
@@ -29,7 +29,7 @@ class GoogleTtsVoicesHelper(GoogleTtsVoicesHelperInterface):
         if not isinstance(languageEntry, LanguageEntry):
             raise TypeError(f'languageEntry argument is malformed: \"{languageEntry}\"')
 
-        if not await self.__googleSettingsRepository.areChirp3VoicesEnabled():
+        if not await self.__googleSettings.areChirp3VoicesEnabled():
             return frozenset()
 
         voicePresets: set[GoogleVoicePreset] = set()
@@ -147,7 +147,7 @@ class GoogleTtsVoicesHelper(GoogleTtsVoicesHelperInterface):
         if not isinstance(languageEntry, LanguageEntry):
             raise TypeError(f'languageEntry argument is malformed: \"{languageEntry}\"')
 
-        if await self.__googleSettingsRepository.areChirp3VoicesEnabled():
+        if await self.__googleSettings.areChirp3VoicesEnabled():
             chirp3Voices = await self.getChirp3VoicesForLanguage(
                 languageEntry = languageEntry,
             )

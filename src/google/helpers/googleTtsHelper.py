@@ -20,7 +20,7 @@ from ..models.googleTtsFileReference import GoogleTtsFileReference
 from ..models.googleVoiceAudioConfig import GoogleVoiceAudioConfig
 from ..models.googleVoicePreset import GoogleVoicePreset
 from ..models.googleVoiceSelectionParams import GoogleVoiceSelectionParams
-from ..settings.googleSettingsRepositoryInterface import GoogleSettingsRepositoryInterface
+from ..settings.googleSettingsInterface import GoogleSettingsInterface
 from ...glacialTtsStorage.fileRetriever.glacialTtsFileRetrieverInterface import GlacialTtsFileRetrieverInterface
 from ...misc import utils as utils
 from ...timber.timberInterface import TimberInterface
@@ -41,7 +41,7 @@ class GoogleTtsHelper(GoogleTtsHelperInterface):
         glacialTtsFileRetriever: GlacialTtsFileRetrieverInterface,
         googleFileExtensionHelper: GoogleFileExtensionHelperInterface,
         googleJsonMapper: GoogleJsonMapperInterface,
-        googleSettingsRepository: GoogleSettingsRepositoryInterface,
+        googleSettings: GoogleSettingsInterface,
         googleTtsApiHelper: GoogleTtsApiHelperInterface,
         googleTtsVoicesHelper: GoogleTtsVoicesHelperInterface,
         timber: TimberInterface,
@@ -54,8 +54,8 @@ class GoogleTtsHelper(GoogleTtsHelperInterface):
             raise TypeError(f'googleFileExtensionHelper argument is malformed: \"{googleFileExtensionHelper}\"')
         elif not isinstance(googleJsonMapper, GoogleJsonMapperInterface):
             raise TypeError(f'googleJsonMapper argument is malformed: \"{googleJsonMapper}\"')
-        elif not isinstance(googleSettingsRepository, GoogleSettingsRepositoryInterface):
-            raise TypeError(f'googleSettingsRepository argument is malformed: \"{googleSettingsRepository}\"')
+        elif not isinstance(googleSettings, GoogleSettingsInterface):
+            raise TypeError(f'googleSettings argument is malformed: \"{googleSettings}\"')
         elif not isinstance(googleTtsApiHelper, GoogleTtsApiHelperInterface):
             raise TypeError(f'googleTtsApiHelper argument is malformed: \"{googleTtsApiHelper}\"')
         elif not isinstance(googleTtsVoicesHelper, GoogleTtsVoicesHelperInterface):
@@ -67,7 +67,7 @@ class GoogleTtsHelper(GoogleTtsHelperInterface):
         self.__glacialTtsFileRetriever: Final[GlacialTtsFileRetrieverInterface] = glacialTtsFileRetriever
         self.__googleFileExtensionHelper: Final[GoogleFileExtensionHelperInterface] = googleFileExtensionHelper
         self.__googleJsonMapper: Final[GoogleJsonMapperInterface] = googleJsonMapper
-        self.__googleSettingsRepository: Final[GoogleSettingsRepositoryInterface] = googleSettingsRepository
+        self.__googleSettings: Final[GoogleSettingsInterface] = googleSettings
         self.__googleTtsApiHelper: Final[GoogleTtsApiHelperInterface] = googleTtsApiHelper
         self.__googleTtsVoicesHelper: Final[GoogleTtsVoicesHelperInterface] = googleTtsVoicesHelper
         self.__timber: Final[TimberInterface] = timber
@@ -101,7 +101,7 @@ class GoogleTtsHelper(GoogleTtsHelperInterface):
         donationPrefix: str | None,
         message: str | None,
     ) -> str | None:
-        if not await self.__googleSettingsRepository.useDonationPrefix():
+        if not await self.__googleSettings.useDonationPrefix():
             return message
         elif utils.isValidStr(donationPrefix) and utils.isValidStr(message):
             return f'{donationPrefix} {message}'
@@ -127,8 +127,8 @@ class GoogleTtsHelper(GoogleTtsHelperInterface):
         audioConfig = GoogleVoiceAudioConfig(
             pitch = None,
             speakingRate = None,
-            volumeGainDb = await self.__googleSettingsRepository.getVolumeGainDb(),
-            audioEncoding = await self.__googleSettingsRepository.getVoiceAudioEncoding(),
+            volumeGainDb = await self.__googleSettings.getVolumeGainDb(),
+            audioEncoding = await self.__googleSettings.getVoiceAudioEncoding(),
             sampleRateHertz = None,
         )
 
@@ -202,7 +202,7 @@ class GoogleTtsHelper(GoogleTtsHelperInterface):
         if speechBytes is None:
             return None
 
-        audioEncoding = await self.__googleSettingsRepository.getVoiceAudioEncoding()
+        audioEncoding = await self.__googleSettings.getVoiceAudioEncoding()
         fileExtension = await self.__googleFileExtensionHelper.getFileExtension(audioEncoding)
 
         glacialFile = await self.__glacialTtsFileRetriever.saveFile(

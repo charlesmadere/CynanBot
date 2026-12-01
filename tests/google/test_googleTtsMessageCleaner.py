@@ -10,8 +10,8 @@ from src.google.googleTtsMessageCleaner import GoogleTtsMessageCleaner
 from src.google.googleTtsMessageCleanerInterface import GoogleTtsMessageCleanerInterface
 from src.google.jsonMapper.googleJsonMapper import GoogleJsonMapper
 from src.google.jsonMapper.googleJsonMapperInterface import GoogleJsonMapperInterface
-from src.google.settings.googleSettingsRepository import GoogleSettingsRepository
-from src.google.settings.googleSettingsRepositoryInterface import GoogleSettingsRepositoryInterface
+from src.google.settings.googleSettings import GoogleSettings
+from src.google.settings.googleSettingsInterface import GoogleSettingsInterface
 from src.location.timeZoneRepository import TimeZoneRepository
 from src.location.timeZoneRepositoryInterface import TimeZoneRepositoryInterface
 from src.misc.randomUtils import RandomUtils
@@ -81,7 +81,7 @@ class TestDecTalkMessageCleaner:
         timeZoneRepository = timeZoneRepository,
     )
 
-    googleSettingsRepository: Final[GoogleSettingsRepositoryInterface] = GoogleSettingsRepository(
+    googleSettings: Final[GoogleSettingsInterface] = GoogleSettings(
         googleJsonMapper = googleJsonMapper,
         settingsJsonReader = JsonStaticReader({
             'maxConsecutiveEmojis': 3,
@@ -98,7 +98,7 @@ class TestDecTalkMessageCleaner:
     )
 
     cleaner: Final[GoogleTtsMessageCleanerInterface] = GoogleTtsMessageCleaner(
-        googleSettingsRepository = googleSettingsRepository,
+        googleSettings = googleSettings,
         ttsSettingsRepository = ttsSettingsRepository,
     )
 
@@ -129,8 +129,8 @@ class TestDecTalkMessageCleaner:
 
     @pytest.mark.asyncio
     async def test_clean_withZoeTimeForTheLittleOnesMessage(self):
-        result = await self.cleaner.clean('Zoë subscribed! 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 TIME FOR THE LITTLE ONES 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀👶 🍼 🧸 🎀👶 🍼 🧸 🎀👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 TIME FOR THE LITTLE ONES 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 TIME FOR THE LITTLE ONES👶🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀👶 🍼 🧸 🎀')
-        assert result == 'Zoë subscribed! 👶 🍼 🧸 TIME FOR THE LITTLE ONES 👶 🍼 🧸 TIME FOR THE LITTLE ONES 👶 🍼 🧸 TIME FOR THE LITTLE ONES👶🍼 🧸'
+        result = await self.cleaner.clean('Zoë subscribed! 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 TIME FOR THE LITTLE ONES 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀👶 🍼 🧸 🎀👶 🍼 🧸 🎀👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 TIME FOR THE LITTLE ONES 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 TIME FOR THE LITTLE ONES 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀 👶 🍼 🧸 🎀👶 🍼 🧸 🎀')
+        assert result == 'Zoë subscribed! 👶 🍼 🧸 TIME FOR THE LITTLE ONES 👶 🍼 🧸 TIME FOR THE LITTLE ONES 👶 🍼 🧸 TIME FOR THE LITTLE ONES 👶 🍼 🧸'
 
     def test_sanity(self):
         assert self.cleaner is not None
