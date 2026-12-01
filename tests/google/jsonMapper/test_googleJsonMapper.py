@@ -275,6 +275,16 @@ class TestGoogleJsonMapper:
         assert result['enableTransliteration'] == config.enableTransliteration
 
     @pytest.mark.asyncio
+    async def test_serializeVoiceGender_withAll(self):
+        results: set[str] = set()
+
+        for voiceGender in GoogleVoiceGender:
+            result = await self.mapper.serializeVoiceGender(voiceGender)
+            results.add(result)
+
+        assert len(results) == len(GoogleVoiceGender)
+
+    @pytest.mark.asyncio
     async def test_serializeVoiceGender_withFemale(self):
         voiceGender = GoogleVoiceGender.FEMALE
         result = await self.mapper.serializeVoiceGender(voiceGender)

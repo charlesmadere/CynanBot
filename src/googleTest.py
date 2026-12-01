@@ -28,8 +28,8 @@ from src.google.jsonMapper.googleJsonMapper import GoogleJsonMapper
 from src.google.jsonMapper.googleJsonMapperInterface import GoogleJsonMapperInterface
 from src.google.jwtBuilder.googleJwtBuilder import GoogleJwtBuilder
 from src.google.jwtBuilder.googleJwtBuilderInterface import GoogleJwtBuilderInterface
-from src.google.settings.googleSettingsRepository import GoogleSettingsRepository
-from src.google.settings.googleSettingsRepositoryInterface import GoogleSettingsRepositoryInterface
+from src.google.settings.googleSettings import GoogleSettings
+from src.google.settings.googleSettingsInterface import GoogleSettingsInterface
 from src.language.languageEntry import LanguageEntry
 from src.location.timeZoneRepository import TimeZoneRepository
 from src.location.timeZoneRepositoryInterface import TimeZoneRepositoryInterface
@@ -117,7 +117,7 @@ googleApiService: Final[GoogleApiServiceInterface] = GoogleApiService(
     timber = timber,
 )
 
-googleSettingsRepository: Final[GoogleSettingsRepositoryInterface] = GoogleSettingsRepository(
+googleSettings: Final[GoogleSettingsInterface] = GoogleSettings(
     googleJsonMapper = googleJsonMapper,
     settingsJsonReader = JsonStaticReader(dict()),
 )
@@ -158,7 +158,7 @@ stubGlacialTtsFileRetriever: Final[GlacialTtsFileRetrieverInterface] = StubGlaci
 googleFileExtensionHelper: Final[GoogleFileExtensionHelperInterface] = GoogleFileExtensionHelper()
 
 googleTtsVoicesHelper: Final[GoogleTtsVoicesHelperInterface] = GoogleTtsVoicesHelper(
-    googleSettingsRepository = googleSettingsRepository,
+    googleSettings = googleSettings,
     randomUtils = randomUtils,
 )
 
@@ -167,7 +167,7 @@ googleTtsHelper: Final[GoogleTtsHelperInterface] = GoogleTtsHelper(
     glacialTtsFileRetriever = stubGlacialTtsFileRetriever,
     googleFileExtensionHelper = googleFileExtensionHelper,
     googleJsonMapper = googleJsonMapper,
-    googleSettingsRepository = googleSettingsRepository,
+    googleSettings = googleSettings,
     googleTtsApiHelper = googleTtsApiHelper,
     googleTtsVoicesHelper = googleTtsVoicesHelper,
     timber = timber,
@@ -223,7 +223,7 @@ async def main():
 
     # await soundPlayerManager.playSoundFile(
     #     filePath = fileReference.filePath,
-    #     volume = await googleSettingsRepository.getMediaPlayerVolume(),
+    #     volume = await googleSettings.getMediaPlayerVolume(),
     # )
 
     pass

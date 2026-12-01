@@ -307,8 +307,8 @@ from src.google.jsonMapper.googleJsonMapper import GoogleJsonMapper
 from src.google.jsonMapper.googleJsonMapperInterface import GoogleJsonMapperInterface
 from src.google.jwtBuilder.googleJwtBuilder import GoogleJwtBuilder
 from src.google.jwtBuilder.googleJwtBuilderInterface import GoogleJwtBuilderInterface
-from src.google.settings.googleSettingsRepository import GoogleSettingsRepository
-from src.google.settings.googleSettingsRepositoryInterface import GoogleSettingsRepositoryInterface
+from src.google.settings.googleSettings import GoogleSettings
+from src.google.settings.googleSettingsInterface import GoogleSettingsInterface
 from src.halfLife.halfLifeMessageCleaner import HalfLifeMessageCleaner
 from src.halfLife.halfLifeMessageCleanerInterface import HalfLifeMessageCleanerInterface
 from src.halfLife.helper.halfLifeTtsHelper import HalfLifeTtsHelper
@@ -1426,16 +1426,16 @@ googleJsonMapper: Final[GoogleJsonMapperInterface] = GoogleJsonMapper(
     timeZoneRepository = timeZoneRepository,
 )
 
-googleSettingsRepository: Final[GoogleSettingsRepositoryInterface] = GoogleSettingsRepository(
+googleSettings: Final[GoogleSettingsInterface] = GoogleSettings(
     googleJsonMapper = googleJsonMapper,
     settingsJsonReader = JsonFileReader(
         eventLoop = eventLoop,
-        fileName = '../config/googleSettingsRepository.json',
+        fileName = '../config/googleSettings.json',
     ),
 )
 
 googleTtsVoicesHelper: Final[GoogleTtsVoicesHelperInterface] = GoogleTtsVoicesHelper(
-    googleSettingsRepository = googleSettingsRepository,
+    googleSettings = googleSettings,
     randomUtils = randomUtils,
 )
 
@@ -1606,7 +1606,7 @@ unrestrictedDecTalkTtsManagerProvider: Final[DecTalkTtsManagerProviderInterface]
 googleFileExtensionHelper: Final[GoogleFileExtensionHelperInterface] = GoogleFileExtensionHelper()
 
 googleTtsMessageCleaner: Final[GoogleTtsMessageCleanerInterface] = GoogleTtsMessageCleaner(
-    googleSettingsRepository = googleSettingsRepository,
+    googleSettings = googleSettings,
     ttsSettingsRepository = ttsSettingsRepository,
 )
 
@@ -1640,7 +1640,7 @@ googleTtsHelper: Final[GoogleTtsHelperInterface] = GoogleTtsHelper(
     glacialTtsFileRetriever = glacialTtsFileRetriever,
     googleFileExtensionHelper = googleFileExtensionHelper,
     googleJsonMapper = googleJsonMapper,
-    googleSettingsRepository = googleSettingsRepository,
+    googleSettings = googleSettings,
     googleTtsApiHelper = googleTtsApiHelper,
     googleTtsVoicesHelper = googleTtsVoicesHelper,
     timber = timber,
@@ -1648,7 +1648,7 @@ googleTtsHelper: Final[GoogleTtsHelperInterface] = GoogleTtsHelper(
 
 googleTtsManagerProvider: Final[GoogleTtsManagerProviderInterface] = GoogleTtsManagerProvider(
     chatterPreferredTtsHelper = chatterPreferredTtsHelper,
-    googleSettingsRepository = googleSettingsRepository,
+    googleSettings = googleSettings,
     googleTtsHelper = googleTtsHelper,
     googleTtsMessageCleaner = googleTtsMessageCleaner,
     googleTtsVoicesHelper = googleTtsVoicesHelper,

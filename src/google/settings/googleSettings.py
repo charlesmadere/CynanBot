@@ -1,13 +1,13 @@
 from typing import Any, Final
 
-from .googleSettingsRepositoryInterface import GoogleSettingsRepositoryInterface
+from .googleSettingsInterface import GoogleSettingsInterface
 from ..jsonMapper.googleJsonMapperInterface import GoogleJsonMapperInterface
 from ..models.googleVoiceAudioEncoding import GoogleVoiceAudioEncoding
 from ...misc import utils as utils
 from ...storage.jsonReaderInterface import JsonReaderInterface
 
 
-class GoogleSettingsRepository(GoogleSettingsRepositoryInterface):
+class GoogleSettings(GoogleSettingsInterface):
 
     def __init__(
         self,

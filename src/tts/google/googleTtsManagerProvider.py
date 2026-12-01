@@ -9,7 +9,7 @@ from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import Cha
 from ...google.googleTtsMessageCleanerInterface import GoogleTtsMessageCleanerInterface
 from ...google.helpers.googleTtsHelperInterface import GoogleTtsHelperInterface
 from ...google.helpers.googleTtsVoicesHelperInterface import GoogleTtsVoicesHelperInterface
-from ...google.settings.googleSettingsRepositoryInterface import GoogleSettingsRepositoryInterface
+from ...google.settings.googleSettingsInterface import GoogleSettingsInterface
 from ...misc import utils as utils
 from ...misc.randomUtilsInterface import RandomUtilsInterface
 from ...soundPlayerManager.provider.soundPlayerManagerProviderInterface import SoundPlayerManagerProviderInterface
@@ -22,7 +22,7 @@ class GoogleTtsManagerProvider(GoogleTtsManagerProviderInterface):
     def __init__(
         self,
         chatterPreferredTtsHelper: ChatterPreferredTtsHelperInterface,
-        googleSettingsRepository: GoogleSettingsRepositoryInterface,
+        googleSettings: GoogleSettingsInterface,
         googleTtsHelper: GoogleTtsHelperInterface,
         googleTtsMessageCleaner: GoogleTtsMessageCleanerInterface,
         googleTtsVoicesHelper: GoogleTtsVoicesHelperInterface,
@@ -34,8 +34,8 @@ class GoogleTtsManagerProvider(GoogleTtsManagerProviderInterface):
     ):
         if not isinstance(chatterPreferredTtsHelper, ChatterPreferredTtsHelperInterface):
             raise TypeError(f'chatterPreferredTtsHelper argument is malformed: \"{chatterPreferredTtsHelper}\"')
-        elif not isinstance(googleSettingsRepository, GoogleSettingsRepositoryInterface):
-            raise TypeError(f'googleSettingsRepository argument is malformed: \"{googleSettingsRepository}\"')
+        elif not isinstance(googleSettings, GoogleSettingsInterface):
+            raise TypeError(f'googleSettings argument is malformed: \"{googleSettings}\"')
         elif not isinstance(googleTtsHelper, GoogleTtsHelperInterface):
             raise TypeError(f'googleTtsHelper argument is malformed: \"{googleTtsHelper}\"')
         elif not isinstance(googleTtsMessageCleaner, GoogleTtsMessageCleanerInterface):
@@ -54,7 +54,7 @@ class GoogleTtsManagerProvider(GoogleTtsManagerProviderInterface):
             raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
 
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
-        self.__googleSettingsRepository: Final[GoogleSettingsRepositoryInterface] = googleSettingsRepository
+        self.__googleSettings: Final[GoogleSettingsInterface] = googleSettings
         self.__googleTtsHelper: Final[GoogleTtsHelperInterface] = googleTtsHelper
         self.__googleTtsMessageCleaner: Final[GoogleTtsMessageCleanerInterface] = googleTtsMessageCleaner
         self.__googleTtsVoicesHelper: Final[GoogleTtsVoicesHelperInterface] = googleTtsVoicesHelper
@@ -82,7 +82,7 @@ class GoogleTtsManagerProvider(GoogleTtsManagerProviderInterface):
 
         return GoogleTtsManager(
             chatterPreferredTtsHelper = self.__chatterPreferredTtsHelper,
-            googleSettingsRepository = self.__googleSettingsRepository,
+            googleSettings = self.__googleSettings,
             googleTtsHelper = self.__googleTtsHelper,
             googleTtsMessageCleaner = self.__googleTtsMessageCleaner,
             googleTtsVoicesHelper = self.__googleTtsVoicesHelper,

@@ -4,7 +4,7 @@ from ..models.googleVoiceAudioEncoding import GoogleVoiceAudioEncoding
 from ...misc.clearable import Clearable
 
 
-class GoogleSettingsRepositoryInterface(Clearable, ABC):
+class GoogleSettingsInterface(Clearable, ABC):
 
     @abstractmethod
     async def areChirp3VoicesEnabled(self) -> bool:
