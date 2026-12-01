@@ -136,7 +136,17 @@ class GoogleTtsVoicesHelper(GoogleTtsVoicesHelperInterface):
         )
 
         if voice is None:
-            raise RuntimeError(f'Failed to choose an english voice! ({voice=})')
+            raise RuntimeError(f'Failed to choose an English voice! ({voice=})')
+
+        return voice
+
+    async def getJapaneseVoice(self) -> GoogleVoicePreset:
+        voice = await self.getVoiceForLanguage(
+            languageEntry = LanguageEntry.JAPANESE,
+        )
+
+        if voice is None:
+            raise RuntimeError(f'Failed to choose a Japanese voice! ({voice=})')
 
         return voice
 

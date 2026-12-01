@@ -85,7 +85,7 @@ class StreamElementsTtsManager(StreamElementsTtsManagerInterface):
         elif preferredTts.provider is TtsProvider.RANDO_TTS:
             return self.__randomUtils.choice(list(StreamElementsVoice))
         else:
-            self.__timber.log('StreamElementsTtsManager', f'Encountered bizarre incorrect preferred TTS provider ({event=}) ({preferredTts=})')
+            self.__timber.log('StreamElementsTtsManager', f'Encountered bizarre incorrect preferred TTS provider ({preferredTts=}) ({event=})')
             return None
 
     async def __executeTts(self, fileReference: StreamElementsFileReference):

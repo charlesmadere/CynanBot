@@ -118,7 +118,10 @@ class GoogleTtsHelper(GoogleTtsHelperInterface):
         fullMessage: str,
     ) -> GoogleSpeechRequestData:
         if voicePreset is None:
-            voicePreset = await self.__googleTtsVoicesHelper.getEnglishVoice()
+            if utils.strContainsJapaneseCharacters(fullMessage):
+                voicePreset = await self.__googleTtsVoicesHelper.getJapaneseVoice()
+            else:
+                voicePreset = await self.__googleTtsVoicesHelper.getEnglishVoice()
 
         synthesisInput = GoogleTextSynthesisInput(
             text = fullMessage,
