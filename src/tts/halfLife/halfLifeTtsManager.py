@@ -76,7 +76,7 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
         elif preferredTts.provider is TtsProvider.RANDO_TTS:
             return HalfLifeVoice.ALL
         else:
-            self.__timber.log('HalfLifeTtsManager', f'Encountered bizarre incorrect preferred TTS provider ({event=}) ({preferredTts=})')
+            self.__timber.log('HalfLifeTtsManager', f'Encountered bizarre incorrect preferred TTS provider ({preferredTts=}) ({event=})')
             return None
 
     async def __executeTts(self, playlist: SoundPlayerPlaylist):

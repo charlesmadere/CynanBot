@@ -84,7 +84,7 @@ class TtsMonsterTtsManager(TtsMonsterTtsManagerInterface):
         elif preferredTts.provider is TtsProvider.RANDO_TTS:
             return self.__randomUtils.choice(list(TtsMonsterVoice))
         else:
-            self.__timber.log('TtsMonsterTtsManager', f'Encountered bizarre incorrect preferred TTS provider ({event=}) ({preferredTts=})')
+            self.__timber.log('TtsMonsterTtsManager', f'Encountered bizarre incorrect preferred TTS provider ({preferredTts=}) ({event=})')
             return None
 
     async def __determineVolume(self, fileReference: TtsMonsterFileReference) -> int | None:

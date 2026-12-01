@@ -918,6 +918,54 @@ class TestUtils:
         result = utils.strContainsAlphanumericCharacters(' ')
         assert result is False
 
+    def test_strContainsJapaneseCharacters_withEmptyString(self):
+        result = utils.strContainsJapaneseCharacters('')
+        assert result is False
+
+    def test_strContainsJapaneseCharacters_withHelloWorld(self):
+        result = utils.strContainsJapaneseCharacters('Hello, World!')
+        assert result is False
+
+    def test_strContainsJapaneseCharacters_withNihongoHiragana(self):
+        result = utils.strContainsJapaneseCharacters('にほんご')
+        assert result is True
+
+        result = utils.strContainsJapaneseCharacters('This text means \"Japanese (language)\": にほんご')
+        assert result is True
+
+    def test_strContainsJapaneseCharacters_withNihongoKanji(self):
+        result = utils.strContainsJapaneseCharacters('日本語')
+        assert result is True
+
+        result = utils.strContainsJapaneseCharacters('This text means \"Japanese (language)\": 日本語')
+        assert result is True
+
+    def test_strContainsJapaneseCharacters_withNihongoKatakana(self):
+        result = utils.strContainsJapaneseCharacters('ニホンゴ')
+        assert result is True
+
+        result = utils.strContainsJapaneseCharacters('This text means \"Japanese (language)\": ニホンゴ')
+        assert result is True
+
+    def test_strContainsJapaneseCharacters_withNihongoRomaji(self):
+        result = utils.strContainsJapaneseCharacters('Nihongo')
+        assert result is False
+
+        result = utils.strContainsJapaneseCharacters('This text means \"Japanese (language)\": Nihongo')
+        assert result is False
+
+    def test_strContainsJapaneseCharacters_withNone(self):
+        result = utils.strContainsJapaneseCharacters(None)
+        assert result is False
+
+    def test_strContainsJapaneseCharacters_withNumbers(self):
+        result = utils.strContainsJapaneseCharacters('01234')
+        assert result is False
+
+    def test_strContainsJapaneseCharacters_withWhitespace(self):
+        result = utils.strContainsJapaneseCharacters(' ')
+        assert result is False
+
     def test_strictStrToBool_withEmptyString(self):
         result: bool | None = None
 

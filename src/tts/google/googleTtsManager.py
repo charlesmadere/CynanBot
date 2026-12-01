@@ -100,7 +100,7 @@ class GoogleTtsManager(GoogleTtsManagerInterface):
             chosenLanguageEntry = self.__randomUtils.choice(languageEntriesWithVoices)
             return await self.__googleTtsVoicesHelper.getVoiceForLanguage(chosenLanguageEntry)
         else:
-            self.__timber.log('GoogleTtsManager', f'Encountered bizarre incorrect preferred TTS provider ({event=}) ({preferredTts=})')
+            self.__timber.log('GoogleTtsManager', f'Encountered bizarre incorrect preferred TTS provider ({preferredTts=}) ({event=})')
             return None
 
     async def __executeTts(self, fileReference: GoogleTtsFileReference):

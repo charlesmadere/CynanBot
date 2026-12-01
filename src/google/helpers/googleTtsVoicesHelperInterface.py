@@ -18,6 +18,10 @@ class GoogleTtsVoicesHelperInterface(ABC):
         pass
 
     @abstractmethod
+    async def getJapaneseVoice(self) -> GoogleVoicePreset:
+        pass
+
+    @abstractmethod
     async def getVoiceForLanguage(
         self,
         languageEntry: LanguageEntry,

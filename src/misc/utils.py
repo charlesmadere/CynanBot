@@ -646,6 +646,20 @@ def strContainsAlphanumericCharacters(s: str | None) -> TypeGuard[str]:
 
     return ALPHANUMERIC_REG_EX.match(s) is not None
 
+JAPANESE_REG_EX: Final[Pattern] = re.compile(
+    r'[\u3040-\u309F' # Hiragana
+    r'\u30A0-\u30FF' # Katakana
+    r'\uFF65-\uFF9F' # Half-width Katakana
+    r'\u4E00-\u9FFF]', # Kanji
+    re.IGNORECASE,
+)
+
+def strContainsJapaneseCharacters(s: str | None) -> bool:
+    if not isValidStr(s):
+        return False
+
+    return JAPANESE_REG_EX.search(s) is not None
+
 TRUE_REG_EX: Final[Pattern] = re.compile(r't(rue)?|y(es)?', re.IGNORECASE)
 FALSE_REG_EX: Final[Pattern] = re.compile(r'f(alse)?|n(o)?', re.IGNORECASE)
 
