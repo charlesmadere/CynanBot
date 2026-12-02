@@ -1,4 +1,8 @@
-from typing import Any
+import re
+from typing import Any, Collection, Final, Pattern
+
+from frozendict import frozendict
+from frozenlist import FrozenList
 
 from .triviaQuestionTypeParserInterface import TriviaQuestionTypeParserInterface
 from ..questions.triviaQuestionType import TriviaQuestionType
@@ -7,6 +11,30 @@ from ...misc import utils as utils
 
 class TriviaQuestionTypeParser(TriviaQuestionTypeParserInterface):
 
+    def __init__(self):
+        self.__questionTypeParsers: Final[frozendict[TriviaQuestionType, Collection[Pattern]]] = self.__buildQuestionTypeParsers()
+
+    def __buildQuestionTypeParsers(self) -> frozendict[TriviaQuestionType, Collection[Pattern]]:
+        multipleChoice: FrozenList[Pattern] = FrozenList()
+        multipleChoice.append(re.compile(r'^\s*multi(?:ple)?\s*$', re.IGNORECASE))
+        multipleChoice.append(re.compile(r'^\s*multi(?:ple)?(?:\s+|_|-)?choice\s*$', re.IGNORECASE))
+        multipleChoice.freeze()
+
+        questionAnswer: FrozenList[Pattern] = FrozenList()
+        questionAnswer.append(re.compile(r'^\s*q(?:uestion)?(?:\s+|_|-)?a(?:nswer)?\s*$', re.IGNORECASE))
+        questionAnswer.freeze()
+
+        trueFalse: FrozenList[Pattern] = FrozenList()
+        trueFalse.append(re.compile(r'^\s*bool(?:ean)?\s*$', re.IGNORECASE))
+        trueFalse.append(re.compile(r'^\s*t(?:rue)?(?:\s+|_|-)?f(?:alse)?\s*$', re.IGNORECASE))
+        trueFalse.freeze()
+
+        return frozendict({
+            TriviaQuestionType.MULTIPLE_CHOICE: multipleChoice,
+            TriviaQuestionType.QUESTION_ANSWER: questionAnswer,
+            TriviaQuestionType.TRUE_FALSE: trueFalse,
+        })
+
     async def parse(
         self,
         triviaQuestionType: str | Any | None,
@@ -14,16 +42,12 @@ class TriviaQuestionTypeParser(TriviaQuestionTypeParserInterface):
         if not utils.isValidStr(triviaQuestionType):
             raise TypeError(f'triviaQuestionType argument is malformed: \"{triviaQuestionType}\"')
 
-        triviaQuestionType = triviaQuestionType.lower()
+        for questionType, patterns in self.__questionTypeParsers.items():
+            for pattern in patterns:
+                if pattern.fullmatch(triviaQuestionType) is not None:
+                    return questionType
 
-        if triviaQuestionType in { 'bool', 'boolean', 'true-false', 'true_false', 'true false' }:
-            return TriviaQuestionType.TRUE_FALSE
-        elif triviaQuestionType in { 'multiple', 'multiple-choice', 'multiple_choice', 'multiple choice' }:
-            return TriviaQuestionType.MULTIPLE_CHOICE
-        elif triviaQuestionType in { 'question-answer', 'question_answer', 'question answer' }:
-            return TriviaQuestionType.QUESTION_ANSWER
-        else:
-            raise ValueError(f'Encountered unknown TriviaQuestionType: \"{triviaQuestionType}\"')
+        raise ValueError(f'Encountered unknown TriviaQuestionType: \"{triviaQuestionType}\"')
 
     async def serialize(
         self,
