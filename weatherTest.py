@@ -1,6 +1,6 @@
 import asyncio
 from asyncio import AbstractEventLoop
-from typing import Any
+from typing import Any, Final
 
 from src.location.locationsRepository import LocationsRepository
 from src.location.locationsRepositoryInterface import LocationsRepositoryInterface
@@ -28,10 +28,10 @@ class FakeOpenWeatherApiKeyProvider(OpenWeatherApiKeyProvider):
     async def getOpenWeatherApiKey(self) -> str | None:
         return None
 
-eventLoop: AbstractEventLoop = asyncio.new_event_loop()
+eventLoop: Final[AbstractEventLoop] = asyncio.new_event_loop()
 asyncio.set_event_loop(eventLoop)
 
-timber: TimberInterface = TimberStub()
+timber: Final[TimberInterface] = TimberStub()
 
 timeZoneRepository: TimeZoneRepositoryInterface = TimeZoneRepository()
 
@@ -40,14 +40,14 @@ locationsJson: dict[str, dict[str, Any]] = {
         "lat": 43.064171,
         "lon": 141.346939,
         "name": "Sapporo",
-        "timeZone": "Japan"
+        "timeZone": "Japan",
     },
     "2643743": {
         "lat": 51.50853,
         "lon": -0.12574,
         "name": "London",
-        "timeZone": "Europe/London"
-    }
+        "timeZone": "Europe/London",
+    },
 }
 
 locationsRepository: LocationsRepositoryInterface = LocationsRepository(
@@ -82,7 +82,7 @@ openWeatherApiService: OpenWeatherApiServiceInterface = OpenWeatherApiService(
 
 weatherReportPresenter: WeatherReportPresenterInterface = WeatherReportPresenter()
 
-weatherRepository: WeatherRepositoryInterface = WeatherRepository(
+weatherRepository: Final[WeatherRepositoryInterface] = WeatherRepository(
     openWeatherApiKeyProvider = openWeatherApiKeyProvider,
     openWeatherApiService = openWeatherApiService,
     timber = timber
