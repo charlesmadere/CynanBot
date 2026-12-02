@@ -64,66 +64,67 @@ class FakeTtsMonsterTokensRepository(TtsMonsterTokensRepositoryInterface):
 eventLoop: Final[AbstractEventLoop] = asyncio.new_event_loop()
 asyncio.set_event_loop(eventLoop)
 
-timber: TimberInterface = TimberStub()
+timber: Final[TimberInterface] = TimberStub()
 
-timeZoneRepository: TimeZoneRepositoryInterface = TimeZoneRepository()
+timeZoneRepository: Final[TimeZoneRepositoryInterface] = TimeZoneRepository()
 
 aioHttpCookieJarProvider = AioHttpCookieJarProvider(
-    eventLoop = eventLoop
+    eventLoop = eventLoop,
 )
 
-networkClientProvider: NetworkClientProvider = AioHttpClientProvider(
+networkClientProvider: Final[NetworkClientProvider] = AioHttpClientProvider(
     eventLoop = eventLoop,
     cookieJarProvider = aioHttpCookieJarProvider,
-    timber = timber
+    timber = timber,
 )
 
-ttsDirectoryProvider: TtsDirectoryProviderInterface = TtsDirectoryProvider()
+ttsDirectoryProvider: Final[TtsDirectoryProviderInterface] = TtsDirectoryProvider()
 
-ttsMonsterTokensRepository: TtsMonsterTokensRepositoryInterface = FakeTtsMonsterTokensRepository()
+ttsMonsterTokensRepository: Final[TtsMonsterTokensRepositoryInterface] = FakeTtsMonsterTokensRepository()
 
-ttsMonsterPrivateApiJsonMapper: TtsMonsterPrivateApiJsonMapperInterface = TtsMonsterPrivateApiJsonMapper(
-    timber = timber
+ttsMonsterPrivateApiJsonMapper: Final[TtsMonsterPrivateApiJsonMapperInterface] = TtsMonsterPrivateApiJsonMapper(
+    timber = timber,
 )
 
-ttsMonsterPrivateApiService: TtsMonsterPrivateApiServiceInterface = TtsMonsterPrivateApiService(
+ttsMonsterPrivateApiService: Final[TtsMonsterPrivateApiServiceInterface] = TtsMonsterPrivateApiService(
     networkClientProvider = networkClientProvider,
     timber = timber,
-    ttsMonsterPrivateApiJsonMapper = ttsMonsterPrivateApiJsonMapper
+    ttsMonsterPrivateApiJsonMapper = ttsMonsterPrivateApiJsonMapper,
 )
 
-ttsMonsterPrivateApiHelper: TtsMonsterPrivateApiHelperInterface = TtsMonsterPrivateApiHelper(
+ttsMonsterPrivateApiHelper: Final[TtsMonsterPrivateApiHelperInterface] = TtsMonsterPrivateApiHelper(
     timber = timber,
     ttsMonsterTokensRepository = ttsMonsterTokensRepository,
-    ttsMonsterPrivateApiService = ttsMonsterPrivateApiService
+    ttsMonsterPrivateApiService = ttsMonsterPrivateApiService,
 )
 
-ttsMonsterSettings: TtsMonsterSettingsInterface = TtsMonsterSettings(
+ttsMonsterSettings: Final[TtsMonsterSettingsInterface] = TtsMonsterSettings(
     settingsJsonReader = JsonStaticReader(dict()),
     ttsMonsterPrivateApiJsonMapper = ttsMonsterPrivateApiJsonMapper,
 )
 
-glacialTtsDataMapper: GlacialTtsDataMapperInterface = GlacialTtsDataMapper()
+glacialTtsDataMapper: Final[GlacialTtsDataMapperInterface] = GlacialTtsDataMapper()
 
-glacialTtsIdGenerator: GlacialTtsIdGeneratorInterface = GlacialTtsIdGenerator()
+glacialTtsIdGenerator: Final[GlacialTtsIdGeneratorInterface] = GlacialTtsIdGenerator()
 
-glacialTtsStorageRepository: GlacialTtsStorageRepositoryInterface = GlacialTtsStorageRepository(
+glacialTtsStorageRepository: Final[GlacialTtsStorageRepositoryInterface] = GlacialTtsStorageRepository(
     glacialTtsDataMapper = glacialTtsDataMapper,
     glacialTtsIdGenerator = glacialTtsIdGenerator,
     timber = timber,
-    timeZoneRepository = timeZoneRepository
+    timeZoneRepository = timeZoneRepository,
+    databaseFile = 'db/glacialTtsStorageDatabase.sqlite',
 )
 
-glacialTtsFileRetriever: GlacialTtsFileRetrieverInterface = GlacialTtsFileRetriever(
+glacialTtsFileRetriever: Final[GlacialTtsFileRetrieverInterface] = GlacialTtsFileRetriever(
     eventLoop = eventLoop,
     glacialTtsStorageRepository = glacialTtsStorageRepository,
     timber = timber,
-    ttsDirectoryProvider = ttsDirectoryProvider
+    ttsDirectoryProvider = ttsDirectoryProvider,
 )
 
-ttsMonsterMessageChunkParser: TtsMonsterMessageChunkParserInterface = TtsMonsterMessageChunkParser()
+ttsMonsterMessageChunkParser: Final[TtsMonsterMessageChunkParserInterface] = TtsMonsterMessageChunkParser()
 
-ttsMonsterHelper: TtsMonsterHelperInterface = TtsMonsterHelper(
+ttsMonsterHelper: Final[TtsMonsterHelperInterface] = TtsMonsterHelper(
     eventLoop = eventLoop,
     glacialTtsFileRetriever = glacialTtsFileRetriever,
     timber = timber,
@@ -132,8 +133,7 @@ ttsMonsterHelper: TtsMonsterHelperInterface = TtsMonsterHelper(
     ttsMonsterSettings = ttsMonsterSettings,
 )
 
-twitchFriendsUserIdRepository: TwitchFriendsUserIdRepositoryInterface = TwitchFriendsUserIdRepository()
-
+twitchFriendsUserIdRepository: Final[TwitchFriendsUserIdRepositoryInterface] = TwitchFriendsUserIdRepository()
 
 async def main():
     pass
@@ -154,7 +154,7 @@ async def main():
         voice = TtsMonsterVoice.SHADOW
     )
 
-    print(f'text to speech results: ({message=}) ({twitchChannel=}) ({twitchChannelId=}) ({fileReference=})')
+    print(f'text to speech results ({message=}) ({twitchChannel=}) ({twitchChannelId=}) ({fileReference=})')
 
     pass
 
