@@ -186,14 +186,15 @@ soundPlayerManager: Final[SoundPlayerManagerInterface] = AudioPlayerSoundPlayerM
     timeZoneRepository = timeZoneRepository,
 )
 
-
 async def main():
     pass
 
     twitchChannelId = await twitchFriendsUserIdRepository.getCharlyUserId()
 
-    if not isinstance(twitchChannelId, str):
-        raise RuntimeError(f'twitchChannelId value is not set: \"{twitchChannelId}\"')
+    if not isinstance(twitchChannelId, str) or len(twitchChannelId) == 0 or twitchChannelId.isspace():
+        raise RuntimeError(f'twitchChannelId value is not set ({twitchChannelId=})')
+
+    pass
 
     # translationResult = await googleApiService.translate(GoogleTranslationRequest(
     #     glossaryConfig = None,
@@ -211,7 +212,7 @@ async def main():
 
     voicePresets = await googleTtsVoicesHelper.getChirp3VoicesForLanguage(LanguageEntry.JAPANESE)
 
-    for voicePreset in voicePresets:
+    for index, voicePreset in enumerate(voicePresets):
         fileReference = await googleTtsHelper.generateTts(
             voicePreset = voicePreset,
             donationPrefix = None,
@@ -219,7 +220,7 @@ async def main():
             twitchChannelId = twitchChannelId,
         )
 
-        print(f'text to speech results: ({message=}) ({twitchChannelId=}) ({fileReference=}) ({voicePreset=})')
+        print(f'text to speech results ({index=}) ({fileReference=}) ({voicePreset=}) ({message=}) ({twitchChannelId=})')
 
     # await soundPlayerManager.playSoundFile(
     #     filePath = fileReference.filePath,

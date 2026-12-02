@@ -22,7 +22,7 @@ randomUtils: Final[RandomUtilsInterface] = RandomUtils()
 emojiRepository: Final[EmojiRepositoryInterface] = EmojiRepository(
     emojiJsonReader = JsonFileReader(
         eventLoop = eventLoop,
-        fileName = '../emojiRepository.json'
+        fileName = 'emojiRepository.json',
     ),
     timber = timber,
 )

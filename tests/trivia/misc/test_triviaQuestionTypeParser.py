@@ -22,7 +22,13 @@ class TestTriviaQuestionTypeParser:
 
     @pytest.mark.asyncio
     async def test_parse_withMultipleChoiceStrings(self):
-        strings: set[str] = { 'multiple', 'multiple-choice', 'multiple_choice', 'multiple choice' }
+        strings: frozenset[str] = frozenset({
+            'multiple',
+            'multiple-choice',
+            'multiple_choice',
+            'multiple choice',
+            'multiplechoice',
+        })
 
         for string in strings:
             result = await self.parser.parse(string)
@@ -44,7 +50,16 @@ class TestTriviaQuestionTypeParser:
 
     @pytest.mark.asyncio
     async def test_parse_withQuestionAnswerStrings(self):
-        strings: set[str] = { 'question-answer', 'question_answer', 'question answer' }
+        strings: frozenset[str] = frozenset({
+            'question-answer',
+            'question_answer',
+            'question answer',
+            'questionanswer',
+            'q-a',
+            'q_a',
+            'q a',
+            'qa',
+        })
 
         for string in strings:
             result = await self.parser.parse(string)
@@ -77,7 +92,18 @@ class TestTriviaQuestionTypeParser:
 
     @pytest.mark.asyncio
     async def test_parse_withTrueFalseStrings(self):
-        strings: set[str] = { 'bool', 'boolean', 'true-false', 'true_false', 'true false' }
+        strings: frozenset[str] = frozenset({
+            'bool',
+            'boolean',
+            'true-false',
+            'true_false',
+            'true false',
+            'truefalse',
+            't-f',
+            't_f',
+            't f',
+            'tf',
+        })
 
         for string in strings:
             result = await self.parser.parse(string)
