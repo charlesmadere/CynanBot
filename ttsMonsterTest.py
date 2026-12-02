@@ -1,5 +1,6 @@
 import asyncio
 from asyncio import AbstractEventLoop
+from typing import Final
 
 from src.glacialTtsStorage.fileRetriever.glacialTtsFileRetriever import GlacialTtsFileRetriever
 from src.glacialTtsStorage.fileRetriever.glacialTtsFileRetrieverInterface import GlacialTtsFileRetrieverInterface
@@ -60,7 +61,7 @@ class FakeTtsMonsterTokensRepository(TtsMonsterTokensRepositoryInterface):
         raise RuntimeError(f'Not implemented')
 
 
-eventLoop: AbstractEventLoop = asyncio.new_event_loop()
+eventLoop: Final[AbstractEventLoop] = asyncio.new_event_loop()
 asyncio.set_event_loop(eventLoop)
 
 timber: TimberInterface = TimberStub()
@@ -139,8 +140,8 @@ async def main():
 
     twitchChannelId = await twitchFriendsUserIdRepository.getCharlyUserId()
 
-    if not isinstance(twitchChannelId, str):
-        raise RuntimeError(f'twitchChannelId value is not set: \"{twitchChannelId}\"')
+    if not isinstance(twitchChannelId, str) or len(twitchChannelId) == 0 or twitchChannelId.isspace():
+        raise RuntimeError(f'twitchChannelId value is not set ({twitchChannelId=})')
 
     message = 'shadow: telegram'
     twitchChannel = 'smCharly'
