@@ -131,11 +131,13 @@ class CrowdMicrophoneHelper(CrowdMicrophoneHelperInterface):
             self.__timber.log('CrowdMicrophoneHelper', f'No TTS Manager is available to be stopped ({associatedTtsManagers=}) ({twitchChannelId=})')
             return
 
+        notLoadingOrPlaying = 0
         stopped = 0
         errors = 0
 
         for index, ttsManager in enumerate(associatedTtsManagers):
             if not ttsManager.isLoadingOrPlaying:
+                notLoadingOrPlaying += 1
                 continue
 
             try:
@@ -146,7 +148,7 @@ class CrowdMicrophoneHelper(CrowdMicrophoneHelperInterface):
                 errors += 1
 
         associatedTtsManagers.clear()
-        self.__timber.log('CrowdMicrophoneHelper', f'Finished stopping all TTS Managers ({errors=}) ({stopped=}) ({twitchChannelId=})')
+        self.__timber.log('CrowdMicrophoneHelper', f'Finished stopping all TTS Managers ({errors=}) ({stopped=}) ({notLoadingOrPlaying=}) ({twitchChannelId=})')
 
     async def stopMicrophone(
         self,
