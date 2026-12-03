@@ -42,5 +42,5 @@ class TwitchModeratorHelperInterface(Clearable, ABC):
             return self.twitchChannelId
 
     @abstractmethod
-    async def isModerator(self, request: Request) -> bool:
+    async def isModerator(self, request: AbsRequest) -> bool:
         pass
