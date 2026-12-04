@@ -1,10 +1,10 @@
+from datetime import datetime
 from typing import Final
 
 from .absTriviaAction import AbsTriviaAction
 from .triviaActionType import TriviaActionType
 from ..triviaFetchOptions import TriviaFetchOptions
 from ...misc import utils as utils
-from ...misc.simpleDateTime import SimpleDateTime
 
 
 class StartNewSuperTriviaGameAction(AbsTriviaAction):
@@ -14,6 +14,7 @@ class StartNewSuperTriviaGameAction(AbsTriviaAction):
         isQueueActionConsumed: bool,
         isShinyTriviaEnabled: bool,
         isToxicTriviaEnabled: bool,
+        creationTime: datetime,
         numberOfGames: int,
         perUserAttempts: int,
         pointsForWinning: int,
@@ -35,6 +36,8 @@ class StartNewSuperTriviaGameAction(AbsTriviaAction):
             raise TypeError(f'isShinyTriviaEnabled argument is malformed: \"{isShinyTriviaEnabled}\"')
         elif not utils.isValidBool(isToxicTriviaEnabled):
             raise TypeError(f'isToxicTriviaEnabled argument is malformed: \"{isToxicTriviaEnabled}\"')
+        elif not isinstance(creationTime, datetime):
+            raise TypeError(f'creationTime argument is malformed: \"{creationTime}\"')
         elif not utils.isValidInt(numberOfGames):
             raise TypeError(f'numberOfGames argument is malformed: \"{numberOfGames}\"')
         elif numberOfGames < 1 or numberOfGames > utils.getIntMaxSafeSize():
@@ -77,6 +80,7 @@ class StartNewSuperTriviaGameAction(AbsTriviaAction):
         self.__isQueueActionConsumed: bool = isQueueActionConsumed
         self.__isShinyTriviaEnabled: Final[bool] = isShinyTriviaEnabled
         self.__isToxicTriviaEnabled: Final[bool] = isToxicTriviaEnabled
+        self.__creationTime: Final[datetime] = creationTime
         self.__numberOfGames: Final[int] = numberOfGames
         self.__perUserAttempts: Final[int] = perUserAttempts
         self.__pointsForWinning: Final[int] = pointsForWinning
@@ -89,13 +93,11 @@ class StartNewSuperTriviaGameAction(AbsTriviaAction):
         self.__twitchChannelId: Final[str] = twitchChannelId
         self.__triviaFetchOptions: Final[TriviaFetchOptions] = triviaFetchOptions
 
-        self.__creationTime: Final[SimpleDateTime] = SimpleDateTime()
-
     def consumeQueueAction(self):
         self.__isQueueActionConsumed = True
 
     @property
-    def creationTime(self) -> SimpleDateTime:
+    def creationTime(self) -> datetime:
         return self.__creationTime
 
     def getTwitchChannel(self) -> str:

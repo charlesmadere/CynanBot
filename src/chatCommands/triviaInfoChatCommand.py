@@ -6,7 +6,6 @@ from .absChatCommand import AbsChatCommand
 from .chatCommandResult import ChatCommandResult
 from ..location.timeZoneRepositoryInterface import TimeZoneRepositoryInterface
 from ..misc import utils as utils
-from ..misc.simpleDateTime import SimpleDateTime
 from ..timber.timberInterface import TimberInterface
 from ..trivia.additionalAnswers.additionalTriviaAnswers import AdditionalTriviaAnswers
 from ..trivia.additionalAnswers.additionalTriviaAnswersRepositoryInterface import \
@@ -76,7 +75,7 @@ class TriviaInfoChatCommand(AbsChatCommand):
         occurrences: TriviaQuestionOccurrences,
         reference: TriviaQuestionReference,
     ) -> str:
-        dateAndTimeString = SimpleDateTime(reference.dateTime).getDateAndTimeStr()
+        dateAndTimeString = reference.dateTime.strftime('%Y/%m/%d')
         relativeTimeString = await self.__getRelativeTimeString(reference.dateTime)
         triviaSource = reference.triviaSource.toStr()
         triviaType = reference.triviaType.toStr()
@@ -103,7 +102,11 @@ class TriviaInfoChatCommand(AbsChatCommand):
         if questionDateTimeVersusNowSeconds <= 5:
             return 'just now'
         else:
-            durationMessage = utils.secondsToDurationMessage(questionDateTimeVersusNowSeconds)
+            durationMessage = utils.secondsToDurationMessage(
+                secondsDuration = questionDateTimeVersusNowSeconds,
+                includeMinutesAndSeconds = True,
+            )
+
             return f'{durationMessage} ago'
 
     async def handleChatCommand(self, chatMessage: TwitchChatMessage) -> ChatCommandResult:

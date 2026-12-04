@@ -8,6 +8,7 @@ from ..questions.triviaSource import TriviaSource
 from ..settings.triviaSettingsInterface import TriviaSettingsInterface
 from ..triviaFetchOptions import TriviaFetchOptions
 from ..triviaIdGeneratorInterface import TriviaIdGeneratorInterface
+from ...location.timeZoneRepositoryInterface import TimeZoneRepositoryInterface
 from ...misc import utils as utils
 from ...users.userInterface import UserInterface
 
@@ -16,14 +17,18 @@ class TriviaGameBuilder(TriviaGameBuilderInterface):
 
     def __init__(
         self,
+        timeZoneRepository: TimeZoneRepositoryInterface,
         triviaIdGenerator: TriviaIdGeneratorInterface,
         triviaSettings: TriviaSettingsInterface,
     ):
-        if not isinstance(triviaIdGenerator, TriviaIdGeneratorInterface):
+        if not isinstance(timeZoneRepository, TimeZoneRepositoryInterface):
+            raise TypeError(f'timeZoneRepository argument is malformed: \"{timeZoneRepository}\"')
+        elif not isinstance(triviaIdGenerator, TriviaIdGeneratorInterface):
             raise TypeError(f'triviaIdGenerator argument is malformed: \"{triviaIdGenerator}\"')
         elif not isinstance(triviaSettings, TriviaSettingsInterface):
             raise TypeError(f'triviaSettings argument is malformed: \"{triviaSettings}\"')
 
+        self.__timeZoneRepository: Final[TimeZoneRepositoryInterface] = timeZoneRepository
         self.__triviaIdGenerator: Final[TriviaIdGeneratorInterface] = triviaIdGenerator
         self.__triviaSettings: Final[TriviaSettingsInterface] = triviaSettings
 
@@ -111,6 +116,8 @@ class TriviaGameBuilder(TriviaGameBuilderInterface):
         isShinyTriviaEnabled = twitchUser.isShinyTriviaEnabled and twitchUser.isCutenessEnabled
         isToxicTriviaEnabled = twitchUser.isToxicTriviaEnabled and twitchUser.isCutenessEnabled
 
+        creationTime = self.__timeZoneRepository.getNow()
+
         perUserAttempts = twitchUser.superTriviaPerUserAttempts
         if not utils.isValidInt(perUserAttempts):
             perUserAttempts = await self.__triviaSettings.getSuperTriviaGamePerUserAttempts()
@@ -152,6 +159,7 @@ class TriviaGameBuilder(TriviaGameBuilderInterface):
             isQueueActionConsumed = False,
             isShinyTriviaEnabled = isShinyTriviaEnabled,
             isToxicTriviaEnabled = isToxicTriviaEnabled,
+            creationTime = creationTime,
             numberOfGames = numberOfGames,
             perUserAttempts = perUserAttempts,
             pointsForWinning = pointsForWinning,

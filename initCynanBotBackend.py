@@ -1204,6 +1204,7 @@ bannedTriviaIdsRepository: Final[BannedTriviaIdsRepositoryInterface] = BannedTri
 queuedTriviaGameStore: Final[QueuedTriviaGameStoreInterface] = QueuedTriviaGameStore(
     randomUtils = randomUtils,
     timber = timber,
+    timeZoneRepository = timeZoneRepository,
     triviaIdGenerator = triviaIdGenerator,
     triviaSettings = triviaSettings,
 )
@@ -1252,6 +1253,7 @@ triviaEmoteGenerator: Final[TriviaEmoteGeneratorInterface] = TriviaEmoteGenerato
 )
 
 triviaGameBuilder: Final[TriviaGameBuilderInterface] = TriviaGameBuilder(
+    timeZoneRepository = timeZoneRepository,
     triviaIdGenerator = triviaIdGenerator,
     triviaSettings = triviaSettings,
 )

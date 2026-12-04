@@ -10,6 +10,7 @@ from ..addQueuedGamesResult import AddQueuedGamesResult
 from ..clearQueuedGamesResult import ClearQueuedGamesResult
 from ..settings.triviaSettingsInterface import TriviaSettingsInterface
 from ..triviaIdGeneratorInterface import TriviaIdGeneratorInterface
+from ...location.timeZoneRepositoryInterface import TimeZoneRepositoryInterface
 from ...misc import utils as utils
 from ...misc.randomUtilsInterface import RandomUtilsInterface
 from ...timber.timberInterface import TimberInterface
@@ -21,6 +22,7 @@ class QueuedTriviaGameStore(QueuedTriviaGameStoreInterface):
         self,
         randomUtils: RandomUtilsInterface,
         timber: TimberInterface,
+        timeZoneRepository: TimeZoneRepositoryInterface,
         triviaIdGenerator: TriviaIdGeneratorInterface,
         triviaSettings: TriviaSettingsInterface,
     ):
@@ -28,6 +30,8 @@ class QueuedTriviaGameStore(QueuedTriviaGameStoreInterface):
             raise TypeError(f'randomUtils argument is malformed: \"{randomUtils}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
+        elif not isinstance(timeZoneRepository, TimeZoneRepositoryInterface):
+            raise TypeError(f'timeZoneRepository argument is malformed: \"{timeZoneRepository}\"')
         elif not isinstance(triviaIdGenerator, TriviaIdGeneratorInterface):
             raise TypeError(f'triviaIdGenerator argument is malformed: \"{triviaIdGenerator}\"')
         elif not isinstance(triviaSettings, TriviaSettingsInterface):
@@ -35,6 +39,7 @@ class QueuedTriviaGameStore(QueuedTriviaGameStoreInterface):
 
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
         self.__timber: Final[TimberInterface] = timber
+        self.__timeZoneRepository: Final[TimeZoneRepositoryInterface] = timeZoneRepository
         self.__triviaIdGenerator: Final[TriviaIdGeneratorInterface] = triviaIdGenerator
         self.__triviaSettings: Final[TriviaSettingsInterface] = triviaSettings
 
@@ -82,6 +87,7 @@ class QueuedTriviaGameStore(QueuedTriviaGameStoreInterface):
                     oldQueueSize = oldQueueSize,
                 )
 
+        creationTime = self.__timeZoneRepository.getNow()
         amountAdded = 0
 
         for _ in range(numberOfGames):
@@ -90,6 +96,7 @@ class QueuedTriviaGameStore(QueuedTriviaGameStoreInterface):
                     isQueueActionConsumed = True,
                     isShinyTriviaEnabled = action.isShinyTriviaEnabled,
                     isToxicTriviaEnabled = action.isToxicTriviaEnabled,
+                    creationTime = creationTime,
                     numberOfGames = 1,
                     perUserAttempts = action.perUserAttempts,
                     pointsForWinning = action.pointsForWinning,
