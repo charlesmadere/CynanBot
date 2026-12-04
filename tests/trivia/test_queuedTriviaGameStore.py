@@ -2,6 +2,8 @@ from typing import Final
 
 import pytest
 
+from src.location.timeZoneRepository import TimeZoneRepository
+from src.location.timeZoneRepositoryInterface import TimeZoneRepositoryInterface
 from src.misc.randomUtils import RandomUtils
 from src.misc.randomUtilsInterface import RandomUtilsInterface
 from src.storage.jsonStaticReader import JsonStaticReader
@@ -26,6 +28,8 @@ class TestQueuedTriviaGameStore1:
 
     timber: Final[TimberInterface] = TimberStub()
 
+    timeZoneRepository: Final[TimeZoneRepositoryInterface] = TimeZoneRepository()
+
     triviaIdGenerator: Final[TriviaIdGeneratorInterface] = TriviaIdGenerator(
         randomUtils = randomUtils,
     )
@@ -40,6 +44,7 @@ class TestQueuedTriviaGameStore1:
     queuedTriviaGameStore: Final[QueuedTriviaGameStoreInterface] = QueuedTriviaGameStore(
         randomUtils = randomUtils,
         timber = timber,
+        timeZoneRepository = timeZoneRepository,
         triviaIdGenerator = triviaIdGenerator,
         triviaSettings = triviaSettings,
     )
@@ -48,6 +53,7 @@ class TestQueuedTriviaGameStore1:
         isQueueActionConsumed = False,
         isShinyTriviaEnabled = False,
         isToxicTriviaEnabled = False,
+        creationTime = timeZoneRepository.getNow(),
         numberOfGames = 3,
         perUserAttempts = 2,
         pointsForWinning = 25,
@@ -70,6 +76,7 @@ class TestQueuedTriviaGameStore1:
         isQueueActionConsumed = False,
         isShinyTriviaEnabled = False,
         isToxicTriviaEnabled = False,
+        creationTime = timeZoneRepository.getNow(),
         numberOfGames = 1,
         perUserAttempts = 2,
         pointsForWinning = 25,
@@ -92,6 +99,7 @@ class TestQueuedTriviaGameStore1:
         isQueueActionConsumed = True,
         isShinyTriviaEnabled = False,
         isToxicTriviaEnabled = False,
+        creationTime = timeZoneRepository.getNow(),
         numberOfGames = 1,
         perUserAttempts = 2,
         pointsForWinning = 25,
@@ -114,6 +122,7 @@ class TestQueuedTriviaGameStore1:
         isQueueActionConsumed = False,
         isShinyTriviaEnabled = False,
         isToxicTriviaEnabled = False,
+        creationTime = timeZoneRepository.getNow(),
         numberOfGames = 5,
         perUserAttempts = 2,
         pointsForWinning = 25,
@@ -192,6 +201,8 @@ class TestQueuedTriviaGameStore2:
 
     timber: Final[TimberInterface] = TimberStub()
 
+    timeZoneRepository: Final[TimeZoneRepositoryInterface] = TimeZoneRepository()
+
     triviaIdGenerator: Final[TriviaIdGeneratorInterface] = TriviaIdGenerator(
         randomUtils = randomUtils,
     )
@@ -206,6 +217,7 @@ class TestQueuedTriviaGameStore2:
     queuedTriviaGameStore: Final[QueuedTriviaGameStoreInterface] = QueuedTriviaGameStore(
         randomUtils = randomUtils,
         timber = timber,
+        timeZoneRepository = timeZoneRepository,
         triviaIdGenerator = triviaIdGenerator,
         triviaSettings = triviaSettings,
     )
@@ -226,6 +238,8 @@ class TestQueuedTriviaGameStore3:
 
     timber: Final[TimberInterface] = TimberStub()
 
+    timeZoneRepository: Final[TimeZoneRepositoryInterface] = TimeZoneRepository()
+
     triviaIdGenerator: Final[TriviaIdGeneratorInterface] = TriviaIdGenerator(
         randomUtils = randomUtils,
     )
@@ -240,6 +254,7 @@ class TestQueuedTriviaGameStore3:
     queuedTriviaGameStore: Final[QueuedTriviaGameStoreInterface] = QueuedTriviaGameStore(
         randomUtils = randomUtils,
         timber = timber,
+        timeZoneRepository = timeZoneRepository,
         triviaIdGenerator = triviaIdGenerator,
         triviaSettings = triviaSettings,
     )
@@ -261,6 +276,8 @@ class TestQueuedTriviaGameStore4:
 
     timber: Final[TimberInterface] = TimberStub()
 
+    timeZoneRepository: Final[TimeZoneRepositoryInterface] = TimeZoneRepository()
+
     triviaIdGenerator: Final[TriviaIdGeneratorInterface] = TriviaIdGenerator(
         randomUtils = randomUtils,
     )
@@ -275,6 +292,7 @@ class TestQueuedTriviaGameStore4:
     queuedTriviaGameStore: Final[QueuedTriviaGameStoreInterface] = QueuedTriviaGameStore(
         randomUtils = randomUtils,
         timber = timber,
+        timeZoneRepository = timeZoneRepository,
         triviaIdGenerator = triviaIdGenerator,
         triviaSettings = triviaSettings,
     )
@@ -283,6 +301,7 @@ class TestQueuedTriviaGameStore4:
         isQueueActionConsumed = False,
         isShinyTriviaEnabled = False,
         isToxicTriviaEnabled = False,
+        creationTime = timeZoneRepository.getNow(),
         numberOfGames = 1,
         perUserAttempts = 2,
         pointsForWinning = 25,
@@ -326,6 +345,8 @@ class TestQueuedTriviaGameStore5:
 
     timber: Final[TimberInterface] = TimberStub()
 
+    timeZoneRepository: Final[TimeZoneRepositoryInterface] = TimeZoneRepository()
+
     triviaIdGenerator: Final[TriviaIdGeneratorInterface] = TriviaIdGenerator(
         randomUtils = randomUtils,
     )
@@ -340,6 +361,7 @@ class TestQueuedTriviaGameStore5:
     queuedTriviaGameStore: Final[QueuedTriviaGameStoreInterface] = QueuedTriviaGameStore(
         randomUtils = randomUtils,
         timber = timber,
+        timeZoneRepository = timeZoneRepository,
         triviaIdGenerator = triviaIdGenerator,
         triviaSettings = triviaSettings,
     )
@@ -348,6 +370,7 @@ class TestQueuedTriviaGameStore5:
         isQueueActionConsumed = False,
         isShinyTriviaEnabled = False,
         isToxicTriviaEnabled = False,
+        creationTime = timeZoneRepository.getNow(),
         numberOfGames = 5,
         perUserAttempts = 2,
         pointsForWinning = 25,
@@ -391,6 +414,8 @@ class TestQueuedTriviaGameStore6:
 
     timber: Final[TimberInterface] = TimberStub()
 
+    timeZoneRepository: Final[TimeZoneRepositoryInterface] = TimeZoneRepository()
+
     triviaIdGenerator: Final[TriviaIdGeneratorInterface] = TriviaIdGenerator(
         randomUtils = randomUtils,
     )
@@ -405,6 +430,7 @@ class TestQueuedTriviaGameStore6:
     queuedTriviaGameStore: Final[QueuedTriviaGameStoreInterface] = QueuedTriviaGameStore(
         randomUtils = randomUtils,
         timber = timber,
+        timeZoneRepository = timeZoneRepository,
         triviaIdGenerator = triviaIdGenerator,
         triviaSettings = triviaSettings,
     )
@@ -413,6 +439,7 @@ class TestQueuedTriviaGameStore6:
         isQueueActionConsumed = False,
         isShinyTriviaEnabled = False,
         isToxicTriviaEnabled = False,
+        creationTime = timeZoneRepository.getNow(),
         numberOfGames = 3,
         perUserAttempts = 2,
         pointsForWinning = 25,
@@ -477,6 +504,8 @@ class TestQueuedTriviaGameStore7:
 
     timber: Final[TimberInterface] = TimberStub()
 
+    timeZoneRepository: Final[TimeZoneRepositoryInterface] = TimeZoneRepository()
+
     triviaIdGenerator: Final[TriviaIdGeneratorInterface] = TriviaIdGenerator(
         randomUtils = randomUtils,
     )
@@ -491,6 +520,7 @@ class TestQueuedTriviaGameStore7:
     queuedTriviaGameStore: Final[QueuedTriviaGameStoreInterface] = QueuedTriviaGameStore(
         randomUtils = randomUtils,
         timber = timber,
+        timeZoneRepository = timeZoneRepository,
         triviaIdGenerator = triviaIdGenerator,
         triviaSettings = triviaSettings,
     )
@@ -499,6 +529,7 @@ class TestQueuedTriviaGameStore7:
         isQueueActionConsumed = False,
         isShinyTriviaEnabled = False,
         isToxicTriviaEnabled = False,
+        creationTime = timeZoneRepository.getNow(),
         numberOfGames = 1,
         perUserAttempts = 2,
         pointsForWinning = 25,
