@@ -1576,6 +1576,7 @@ class TwitchJsonMapper(TwitchJsonMapperInterface):
 
         match hypeTrainType:
             case 'golden_kappa': return TwitchHypeTrainType.GOLDEN_KAPPA
+            case 'mythic': return TwitchHypeTrainType.MYTHIC
             case 'regular': return TwitchHypeTrainType.REGULAR
             case 'treasure': return TwitchHypeTrainType.TREASURE
             case _: return None

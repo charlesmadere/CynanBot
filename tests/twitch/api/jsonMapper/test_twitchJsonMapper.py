@@ -1344,6 +1344,11 @@ class TestTwitchJsonMapper:
         assert result is TwitchHypeTrainType.GOLDEN_KAPPA
 
     @pytest.mark.asyncio
+    async def test_parseHypeTrainType_withMythic(self):
+        result = await self.jsonMapper.parseHypeTrainType('mythic')
+        assert result is TwitchHypeTrainType.MYTHIC
+
+    @pytest.mark.asyncio
     async def test_parseHypeTrainType_withNone(self):
         result = await self.jsonMapper.parseHypeTrainType(None)
         assert result is None

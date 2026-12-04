@@ -23,6 +23,11 @@ from ..users.userInterface import UserInterface
 
 class TtsChatCommand(AbsChatCommand):
 
+    class EmptyTtsMessageException(Exception):
+
+        def __init__(self, message: str):
+            super().__init__(message)
+
     @dataclass(frozen = True, slots = True)
     class ParsedTtsMessage:
         messageText: str
@@ -145,6 +150,16 @@ class TtsChatCommand(AbsChatCommand):
                 messageText = messageText,
                 chatMessage = chatMessage,
             )
+        except TtsChatCommand.EmptyTtsMessageException as e:
+            self.__timber.log(self.commandName, f'The given TTS message is empty ({messageText=}) ({chatMessage=})', e, traceback.format_exc())
+
+            self.__twitchChatMessenger.send(
+                text = f'⚠ You can\'t send a blank TTS message',
+                twitchChannelId = chatMessage.twitchChannelId,
+                replyMessageId = chatMessage.twitchChatMessageId,
+            )
+
+            return ChatCommandResult.CONSUMED
         except ValueError as e:
             self.__timber.log(self.commandName, f'Failed to determine TTS provider ({messageText=}) ({chatMessage=})', e, traceback.format_exc())
 
@@ -215,9 +230,12 @@ class TtsChatCommand(AbsChatCommand):
             ttsProvider = ttsProviderMatch.group(1),
         )
 
-        messageText = messageText[ttsProviderMatch.end():].strip()
+        parsedMessageText = messageText[ttsProviderMatch.end():].strip()
+
+        if not utils.isValidStr(parsedMessageText):
+            raise TtsChatCommand.EmptyTtsMessageException(f'The parsed TTS message is empty ({parsedMessageText=}) ({ttsProvider=}) ({messageText=})')
 
         return TtsChatCommand.ParsedTtsMessage(
-            messageText = messageText,
+            messageText = parsedMessageText,
             ttsProvider = ttsProvider,
         )

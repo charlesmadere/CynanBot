@@ -431,6 +431,11 @@ class TestTwitchLocalModelsMapper:
         assert result is LocalHypeTrainType.GOLDEN_KAPPA
 
     @pytest.mark.asyncio
+    async def test_mapHypeTrainType_withMythic(self):
+        result = await self.mapper.mapHypeTrainType(ApiHypeTrainType.MYTHIC)
+        assert result is LocalHypeTrainType.MYTHIC
+
+    @pytest.mark.asyncio
     async def test_mapHypeTrainType_withNone(self):
         result = await self.mapper.mapHypeTrainType(None)
         assert result is None

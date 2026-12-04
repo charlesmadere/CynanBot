@@ -82,7 +82,7 @@ class TwitchFollowingStatusHelper(TwitchFollowingStatusHelperInterface):
 
         durationMessage = utils.secondsToDurationMessage(
             secondsDuration = followingDurationSeconds,
-            includeMinutesAndSeconds = True,
+            includeMinutesAndSeconds = False,
         )
 
         shorthandDurationMessage = utils.secondsToShorthandDurationMessage(

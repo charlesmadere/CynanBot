@@ -505,12 +505,12 @@ def secondsToDurationMessage(
     elif hours > 1: hoursString = f'{hours} hours'
 
     minutesString = ''
-    if includeMinutesAndSeconds:
+    if includeMinutesAndSeconds or (len(yearsString) == 0 and len(weeksString) == 0 and len(daysString) == 0 and len(hoursString) == 0):
         if minutes == 1: minutesString = f'{minutes} minute'
         elif minutes > 1: minutesString = f'{minutes} minutes'
 
     secondsString = ''
-    if includeMinutesAndSeconds:
+    if includeMinutesAndSeconds or (len(yearsString) == 0 and len(weeksString) == 0 and len(daysString) == 0 and len(hoursString) == 0 and len(minutesString) == 0):
         if seconds == 1: secondsString = f'{seconds} second'
         elif seconds > 1: secondsString = f'{seconds} seconds'
 
