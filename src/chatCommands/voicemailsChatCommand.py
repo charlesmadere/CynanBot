@@ -8,8 +8,6 @@ from frozenlist import FrozenList
 
 from .absChatCommand import AbsChatCommand
 from .chatCommandResult import ChatCommandResult
-from ..location.timeZoneRepositoryInterface import TimeZoneRepositoryInterface
-from ..misc.simpleDateTime import SimpleDateTime
 from ..timber.timberInterface import TimberInterface
 from ..twitch.chatMessenger.twitchChatMessengerInterface import TwitchChatMessengerInterface
 from ..twitch.localModels.twitchChatMessage import TwitchChatMessage
@@ -31,7 +29,6 @@ class VoicemailsChatCommand(AbsChatCommand):
     def __init__(
         self,
         timber: TimberInterface,
-        timeZoneRepository: TimeZoneRepositoryInterface,
         twitchChatMessenger: TwitchChatMessengerInterface,
         twitchTokensUtils: TwitchTokensUtilsInterface,
         twitchUserIdsHelper: TwitchUserIdsHelperInterface,
@@ -40,8 +37,6 @@ class VoicemailsChatCommand(AbsChatCommand):
     ):
         if not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
-        elif not isinstance(timeZoneRepository, TimeZoneRepositoryInterface):
-            raise TypeError(f'timeZoneRepository argument is malformed: \"{timeZoneRepository}\"')
         elif not isinstance(twitchChatMessenger, TwitchChatMessengerInterface):
             raise TypeError(f'twitchChatMessenger argument is malformed: \"{twitchChatMessenger}\"')
         elif not isinstance(twitchTokensUtils, TwitchTokensUtilsInterface):
@@ -54,7 +49,6 @@ class VoicemailsChatCommand(AbsChatCommand):
             raise TypeError(f'voicemailSettingsRepository argument is malformed: \"{voicemailSettingsRepository}\"')
 
         self.__timber: Final[TimberInterface] = timber
-        self.__timeZoneRepository: Final[TimeZoneRepositoryInterface] = timeZoneRepository
         self.__twitchChatMessenger: Final[TwitchChatMessengerInterface] = twitchChatMessenger
         self.__twitchTokensUtils: Final[TwitchTokensUtilsInterface] = twitchTokensUtils
         self.__twitchUserIdsHelper: Final[TwitchUserIdsHelperInterface] = twitchUserIdsHelper
@@ -165,7 +159,7 @@ class VoicemailsChatCommand(AbsChatCommand):
 
         mostRecentVoicemail = voicemails[voicemailsSize - 1]
         mostRecentVoicemailUserName = mostRecentVoicemail.originatingUserName
-        mostRecentVoicemailDateTime = SimpleDateTime(mostRecentVoicemail.createdDateTime).getDateAndTimeStr()
+        mostRecentVoicemailDateTime = mostRecentVoicemail.createdDateTime.strftime('%Y/%m/%d')
 
         commandTutorialMessage: str
         if arguments.chatterUserId == chatMessage.chatterUserId:

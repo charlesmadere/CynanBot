@@ -3778,7 +3778,6 @@ chatCommands: Final[Collection[AbsChatCommand | None]] = frozenset({
     ),
     VoicemailsChatCommand(
         timber = timber,
-        timeZoneRepository = timeZoneRepository,
         twitchChatMessenger = twitchChatMessenger,
         twitchTokensUtils = twitchTokensUtils,
         twitchUserIdsHelper = twitchUserIdsHelper,
