@@ -261,6 +261,7 @@ class TwitchLocalModelsMapper(TwitchLocalModelsMapperInterface):
 
         match hypeTrainType:
             case ApiHypeTrainType.GOLDEN_KAPPA: return LocalHypeTrainType.GOLDEN_KAPPA
+            case ApiHypeTrainType.MYTHIC: return LocalHypeTrainType.MYTHIC
             case ApiHypeTrainType.REGULAR: return LocalHypeTrainType.REGULAR
             case ApiHypeTrainType.TREASURE: return LocalHypeTrainType.TREASURE
 

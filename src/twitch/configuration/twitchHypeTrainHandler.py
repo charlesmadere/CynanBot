@@ -125,6 +125,7 @@ class TwitchHypeTrainHandler(AbsTwitchHypeTrainHandler):
 
             match hypeTrainData.hypeTrainType:
                 case TwitchHypeTrainType.GOLDEN_KAPPA: ttsMessage = 'A golden kappa train has begun!'
+                case TwitchHypeTrainType.MYTHIC: ttsMessage = 'A mythic hype train has begun!'
                 case TwitchHypeTrainType.REGULAR: ttsMessage = 'A hype train has begun!'
                 case TwitchHypeTrainType.TREASURE: ttsMessage = 'A treasure train has begun!'
 
