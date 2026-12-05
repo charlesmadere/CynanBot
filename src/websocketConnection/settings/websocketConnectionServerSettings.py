@@ -11,7 +11,7 @@ class WebsocketConnectionServerSettings(WebsocketConnectionServerSettingsInterfa
         self,
         settingsJsonReader: JsonReaderInterface,
         defaultPort: int = 8765,
-        defaultHost: str = '0.0.0.0',
+        defaultHost: str = '127.0.0.1',
     ):
         if not isinstance(settingsJsonReader, JsonReaderInterface):
             raise TypeError(f'settingsJsonReader argument is malformed: \"{settingsJsonReader}\"')
