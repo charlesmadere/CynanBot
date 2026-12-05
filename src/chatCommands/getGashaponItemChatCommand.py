@@ -43,6 +43,7 @@ class GetGashaponItemChatCommand(AbsChatCommand):
             re.compile(r'^\s*!(?:get\s*)?got?cha\b', re.IGNORECASE),
             re.compile(r'^\s*!(?:get\s*)?loot(?:box)?\b', re.IGNORECASE),
             re.compile(r'^\s*!(?:get\s*)?loot(?:crate)?\b', re.IGNORECASE),
+            re.compile(r'^\s*!get\s*scambox\b', re.IGNORECASE),
         })
 
     @property

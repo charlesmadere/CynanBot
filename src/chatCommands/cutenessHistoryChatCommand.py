@@ -57,6 +57,7 @@ class CutenessHistoryChatCommand(AbsChatCommand):
         self.__twitchUserIdsHelper: Final[TwitchUserIdsHelperInterface] = twitchUserIdsHelper
 
         self.__commandPatterns: Final[Collection[Pattern]] = frozenset({
+            re.compile(r'^\s*!cutenesshistories\b', re.IGNORECASE),
             re.compile(r'^\s*!cutenesshistory\b', re.IGNORECASE),
         })
 

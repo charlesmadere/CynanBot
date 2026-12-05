@@ -11,7 +11,7 @@ class WebsocketConnectionServerSettings(WebsocketConnectionServerSettingsInterfa
         self,
         settingsJsonReader: JsonReaderInterface,
         defaultPort: int = 8765,
-        defaultHost: str = '0.0.0.0',
+        defaultHost: str = '127.0.0.1',
     ):
         if not isinstance(settingsJsonReader, JsonReaderInterface):
             raise TypeError(f'settingsJsonReader argument is malformed: \"{settingsJsonReader}\"')
@@ -33,7 +33,12 @@ class WebsocketConnectionServerSettings(WebsocketConnectionServerSettingsInterfa
 
     async def getEventTimeToLiveSeconds(self) -> int:
         jsonContents = await self.__readJson()
-        return utils.getIntFromDict(jsonContents, 'eventTimeToLiveSeconds', 30)
+
+        return utils.getIntFromDict(
+            d = jsonContents,
+            key = 'eventTimeToLiveSeconds',
+            fallback = 30,
+        )
 
     async def getHost(self) -> str:
         jsonContents = await self.__readJson()
