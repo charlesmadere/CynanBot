@@ -36,8 +36,7 @@ class CutenessChampionsChatCommand(AbsChatCommand):
         self.__twitchChatMessenger: Final[TwitchChatMessengerInterface] = twitchChatMessenger
 
         self.__commandPatterns: Final[Collection[Pattern]] = frozenset({
-            re.compile(r'^\s*!cutenesschampions?\b', re.IGNORECASE),
-            re.compile(r'^\s*!cutenesschamps?\b', re.IGNORECASE),
+            re.compile(r'^\s*!cutenesschamp(?:ion)?s?\b', re.IGNORECASE),
         })
 
     @property

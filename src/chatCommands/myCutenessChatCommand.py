@@ -36,6 +36,7 @@ class MyCutenessChatCommand(AbsChatCommand):
         self.__twitchChatMessenger: Final[TwitchChatMessengerInterface] = twitchChatMessenger
 
         self.__commandPatterns: Final[Collection[Pattern]] = frozenset({
+            re.compile(r'^\s*!mycuteness(?:histories)?\b', re.IGNORECASE),
             re.compile(r'^\s*!mycuteness(?:history)?\b', re.IGNORECASE),
         })
 

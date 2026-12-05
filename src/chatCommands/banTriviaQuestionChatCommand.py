@@ -67,11 +67,6 @@ class BanTriviaQuestionChatCommand(AbsChatCommand):
     def commandPatterns(self) -> Collection[Pattern]:
         return self.__commandPatterns
 
-    async def __getDateAndTimeString(self, dateTime: datetime) -> str:
-        yearMonthDayString = dateTime.strftime('%Y %m %d')
-        timeString = dateTime.strftime('%H:%M:%s')
-        return f'{yearMonthDayString} {timeString}'
-
     async def __getRelativeTimeString(self, dateTime: datetime) -> str:
         now = self.__timeZoneRepository.getNow()
         questionDateTimeVersusNowSeconds = int(round((now - dateTime).total_seconds()))
@@ -80,7 +75,11 @@ class BanTriviaQuestionChatCommand(AbsChatCommand):
             # if the question was asked about 30 seconds ago or less, let's just say it was just now
             return 'asked just now'
         else:
-            durationMessage = utils.secondsToDurationMessage(questionDateTimeVersusNowSeconds)
+            durationMessage = utils.secondsToDurationMessage(
+                secondsDuration = questionDateTimeVersusNowSeconds,
+                includeMinutesAndSeconds = True,
+            )
+
             return f'asked {durationMessage} ago'
 
     async def handleChatCommand(self, chatMessage: TwitchChatMessage) -> ChatCommandResult:
@@ -136,7 +135,7 @@ class BanTriviaQuestionChatCommand(AbsChatCommand):
             triviaSource = reference.triviaSource,
         )
 
-        dateAndTimeString = await self.__getDateAndTimeString(reference.dateTime)
+        dateAndTimeString = reference.dateTime.strftime('%Y/%m/%d %H:%M:%s')
         relativeTimeString = await self.__getRelativeTimeString(reference.dateTime)
 
         self.__twitchChatMessenger.send(
