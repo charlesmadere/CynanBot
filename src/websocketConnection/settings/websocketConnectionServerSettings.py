@@ -33,7 +33,12 @@ class WebsocketConnectionServerSettings(WebsocketConnectionServerSettingsInterfa
 
     async def getEventTimeToLiveSeconds(self) -> int:
         jsonContents = await self.__readJson()
-        return utils.getIntFromDict(jsonContents, 'eventTimeToLiveSeconds', 30)
+
+        return utils.getIntFromDict(
+            d = jsonContents,
+            key = 'eventTimeToLiveSeconds',
+            fallback = 30,
+        )
 
     async def getHost(self) -> str:
         jsonContents = await self.__readJson()
