@@ -12,6 +12,7 @@ from .glacialTriviaQuestionRepositoryInterface import GlacialTriviaQuestionRepos
 from ..additionalAnswers.additionalTriviaAnswersRepositoryInterface import AdditionalTriviaAnswersRepositoryInterface
 from ..compilers.triviaAnswerCompilerInterface import TriviaAnswerCompilerInterface
 from ..compilers.triviaQuestionCompilerInterface import TriviaQuestionCompilerInterface
+from ..misc.triviaQuestionTypeParserInterface import TriviaQuestionTypeParserInterface
 from ..misc.triviaSourceParserInterface import TriviaSourceParserInterface
 from ..questionAnswerTriviaConditions import QuestionAnswerTriviaConditions
 from ..questions.absTriviaQuestion import AbsTriviaQuestion
@@ -45,6 +46,7 @@ class GlacialTriviaQuestionRepository(
         timber: TimberInterface,
         triviaAnswerCompiler: TriviaAnswerCompilerInterface,
         triviaQuestionCompiler: TriviaQuestionCompilerInterface,
+        triviaQuestionTypeParser: TriviaQuestionTypeParserInterface,
         triviaSettings: TriviaSettingsInterface,
         triviaSourceParser: TriviaSourceParserInterface,
         twitchHandleProvider: TwitchHandleProviderInterface,
@@ -63,6 +65,8 @@ class GlacialTriviaQuestionRepository(
             raise TypeError(f'triviaAnswerCompiler argument is malformed: \"{triviaAnswerCompiler}\"')
         elif not isinstance(triviaQuestionCompiler, TriviaQuestionCompilerInterface):
             raise TypeError(f'triviaQuestionCompiler argument is malformed: \"{triviaQuestionCompiler}\"')
+        elif not isinstance(triviaQuestionTypeParser, TriviaQuestionTypeParserInterface):
+            raise TypeError(f'triviaQuestionTypeParser argument is malformed: \"{triviaQuestionTypeParser}\"')
         elif not isinstance(triviaSourceParser, TriviaSourceParserInterface):
             raise TypeError(f'triviaSourceParser argument is malformed: \"{triviaSourceParser}\"')
         elif not isinstance(twitchHandleProvider, TwitchHandleProviderInterface):
@@ -76,6 +80,7 @@ class GlacialTriviaQuestionRepository(
         self.__timber: Final[TimberInterface] = timber
         self.__triviaAnswerCompiler: Final[TriviaAnswerCompilerInterface] = triviaAnswerCompiler
         self.__triviaQuestionCompiler: Final[TriviaQuestionCompilerInterface] = triviaQuestionCompiler
+        self.__triviaQuestionTypeParser: Final[TriviaQuestionTypeParserInterface] = triviaQuestionTypeParser
         self.__triviaSourceParser: Final[TriviaSourceParserInterface] = triviaSourceParser
         self.__twitchHandleProvider: Final[TwitchHandleProviderInterface] = twitchHandleProvider
         self.__twitchUserIdsRepository: Final[TwitchUserIdsRepositoryInterface] = twitchUserIdsRepository
@@ -258,7 +263,7 @@ class GlacialTriviaQuestionRepository(
         question = await self.__triviaQuestionCompiler.compileQuestion(row[3])
         triviaDifficulty = TriviaDifficulty.fromStr(row[4])
         triviaId: str = row[5]
-        triviaType = TriviaQuestionType.fromStr(row[6])
+        triviaType = await self.__triviaQuestionTypeParser.parse(row[6])
 
         originalCorrectAnswers = await self.__fetchTriviaQuestionCorrectAnswers(
             connection = connection,
@@ -360,7 +365,7 @@ class GlacialTriviaQuestionRepository(
         question = await self.__triviaQuestionCompiler.compileQuestion(row[3])
         triviaDifficulty = TriviaDifficulty.fromStr(row[4])
         triviaId: str = row[5]
-        triviaType = TriviaQuestionType.fromStr(row[6])
+        triviaType = await self.__triviaQuestionTypeParser.parse(row[6])
 
         originalCorrectAnswers = await self.__fetchTriviaQuestionCorrectAnswers(
             connection = connection,

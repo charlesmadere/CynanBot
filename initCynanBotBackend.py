@@ -1419,6 +1419,7 @@ glacialTriviaQuestionRepository: Final[GlacialTriviaQuestionRepositoryInterface]
     timber = timber,
     triviaAnswerCompiler = triviaAnswerCompiler,
     triviaQuestionCompiler = triviaQuestionCompiler,
+    triviaQuestionTypeParser = triviaQuestionTypeParser,
     triviaSettings = triviaSettings,
     triviaSourceParser = triviaSourceParser,
     twitchHandleProvider = authRepository,
@@ -1508,6 +1509,7 @@ triviaRepository: Final[TriviaRepositoryInterface] = TriviaRepository(
     triviaQuestionCompanyTriviaQuestionRepository = TriviaQuestionCompanyTriviaQuestionRepository(
         timber = timber,
         triviaQuestionCompiler = triviaQuestionCompiler,
+        triviaQuestionTypeParser = triviaQuestionTypeParser,
         triviaSettings = triviaSettings,
     ),
     triviaQuestionOccurrencesRepository = triviaQuestionOccurrencesRepository,

@@ -6,6 +6,7 @@ import aiosqlite
 
 from .absTriviaQuestionRepository import AbsTriviaQuestionRepository
 from ..compilers.triviaQuestionCompilerInterface import TriviaQuestionCompilerInterface
+from ..misc.triviaQuestionTypeParserInterface import TriviaQuestionTypeParserInterface
 from ..questions.absTriviaQuestion import AbsTriviaQuestion
 from ..questions.multipleChoiceTriviaQuestion import MultipleChoiceTriviaQuestion
 from ..questions.triviaQuestionType import TriviaQuestionType
@@ -24,6 +25,7 @@ class TriviaQuestionCompanyTriviaQuestionRepository(AbsTriviaQuestionRepository)
         self,
         timber: TimberInterface,
         triviaQuestionCompiler: TriviaQuestionCompilerInterface,
+        triviaQuestionTypeParser: TriviaQuestionTypeParserInterface,
         triviaSettings: TriviaSettingsInterface,
         triviaDatabaseFile: str = '../db/triviaQuestionCompanyTriviaQuestionRepository.sqlite',
     ):
@@ -35,11 +37,14 @@ class TriviaQuestionCompanyTriviaQuestionRepository(AbsTriviaQuestionRepository)
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(triviaQuestionCompiler, TriviaQuestionCompilerInterface):
             raise TypeError(f'triviaQuestionCompiler argument is malformed: \"{triviaQuestionCompiler}\"')
+        elif not isinstance(triviaQuestionTypeParser, TriviaQuestionTypeParserInterface):
+            raise TypeError(f'triviaQuestionTypeParser argument is malformed: \"{triviaQuestionTypeParser}\"')
         elif not utils.isValidStr(triviaDatabaseFile):
             raise TypeError(f'triviaDatabaseFile argument is malformed: \"{triviaDatabaseFile}\"')
 
         self.__timber: Final[TimberInterface] = timber
         self.__triviaQuestionCompiler: Final[TriviaQuestionCompilerInterface] = triviaQuestionCompiler
+        self.__triviaQuestionTypeParser: Final[TriviaQuestionTypeParserInterface] = triviaQuestionTypeParser
         self.__triviaDatabaseFile: Final[str] = triviaDatabaseFile
 
         self.__hasQuestionSetAvailable: bool | None = None
@@ -52,13 +57,9 @@ class TriviaQuestionCompanyTriviaQuestionRepository(AbsTriviaQuestionRepository)
 
         triviaDict = await self.__fetchTriviaQuestionDict()
 
-        if await self._triviaSettings.isDebugLoggingEnabled():
-            self.__timber.log('TriviaQuestionCompanyTriviaQuestionRepository', f'{triviaDict}')
-
         difficulty = TriviaDifficulty.fromInt(utils.getIntFromDict(triviaDict, 'difficulty'))
         questionId = utils.getStrFromDict(triviaDict, 'questionId')
-        questionType = TriviaQuestionType.fromStr(utils.getStrFromDict(triviaDict, 'questionType'))
-
+        questionType = await self.__triviaQuestionTypeParser.parse(utils.getStrFromDict(triviaDict, 'questionType'))
         category = await self.__triviaQuestionCompiler.compileCategory(utils.getStrFromDict(triviaDict, 'category'))
         question = await self.__triviaQuestionCompiler.compileQuestion(utils.getStrFromDict(triviaDict, 'question'))
 
@@ -73,7 +74,7 @@ class TriviaQuestionCompanyTriviaQuestionRepository(AbsTriviaQuestionRepository)
 
             multipleChoiceResponses = await self._buildMultipleChoiceResponsesList(
                 correctAnswers = correctAnswers,
-                multipleChoiceResponses = responses
+                multipleChoiceResponses = responses,
             )
 
             return MultipleChoiceTriviaQuestion(
@@ -85,10 +86,11 @@ class TriviaQuestionCompanyTriviaQuestionRepository(AbsTriviaQuestionRepository)
                 triviaId = questionId,
                 triviaDifficulty = difficulty,
                 originalTriviaSource = None,
-                triviaSource = self.triviaSource
+                triviaSource = self.triviaSource,
             )
 
-        raise UnsupportedTriviaTypeException(f'triviaType \"{questionType}\" is not supported for {self.triviaSource}: {triviaDict}')
+        else:
+            raise UnsupportedTriviaTypeException(f'The given TriviaQuestionType is not supported ({questionType=}) ({triviaDict=}) ({self.triviaSource=})')
 
     async def __fetchTriviaQuestionDict(self) -> dict[str, Any]:
         if not await aiofiles.ospath.exists(self.__triviaDatabaseFile):
@@ -100,7 +102,7 @@ class TriviaQuestionCompanyTriviaQuestionRepository(AbsTriviaQuestionRepository)
                 SELECT category, correctAnswerIndex, difficulty, question, questionId, questionType, response0, response1, response2, response3 FROM tqcQuestions
                 ORDER BY RANDOM()
                 LIMIT 1
-            '''
+            ''',
         )
 
         row = await cursor.fetchone()
@@ -114,7 +116,7 @@ class TriviaQuestionCompanyTriviaQuestionRepository(AbsTriviaQuestionRepository)
             'question': row[3],
             'questionId': row[4],
             'questionType': row[5],
-            'responses': [ row[6], row[7], row[8], row[9] ]
+            'responses': [ row[6], row[7], row[8], row[9] ],
         }
 
         await cursor.close()
