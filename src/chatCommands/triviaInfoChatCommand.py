@@ -65,7 +65,7 @@ class TriviaInfoChatCommand(AbsChatCommand):
         self.__twitchChatMessenger: Final[TwitchChatMessengerInterface] = twitchChatMessenger
 
         self.__commandPatterns: Final[Collection[Pattern]] = frozenset({
-            re.compile(r'^\s*!(?:get)?triviainfo(?:rmation)?\b', re.IGNORECASE),
+            re.compile(r'^\s*!(?:get)?triviainf(?:o(?:rmation)?)?\b', re.IGNORECASE),
         })
 
     async def __buildTriviaInfoMessage(
@@ -85,7 +85,7 @@ class TriviaInfoChatCommand(AbsChatCommand):
         if additionalTriviaAnswers is not None:
             additionalAnswersLen = len(additionalTriviaAnswers.answers)
 
-        return f'{normalizedEmote} {triviaSource}:{reference.triviaId} — dateTime:{dateAndTimeString} ({relativeTimeString}) triviaType:{triviaType} isLocal:{isLocal} additionalAnswers:{additionalAnswersLen} occurrences:{occurrences.occurrencesStr}'
+        return f'{normalizedEmote} {triviaSource}:{reference.triviaId} — {dateAndTimeString} ({relativeTimeString}) triviaType:{triviaType} isLocal:{isLocal} additionalAnswers:{additionalAnswersLen} occurrences:{occurrences.occurrencesStr}'
 
     @property
     def commandName(self) -> str:

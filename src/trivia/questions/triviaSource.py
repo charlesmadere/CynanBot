@@ -1,12 +1,7 @@
-from enum import auto
-
-from typing_extensions import override
-
-from ...misc import utils as utils
-from ...misc.enumWithToFromStr import EnumWithToFromStr
+from enum import auto, Enum
 
 
-class TriviaSource(EnumWithToFromStr):
+class TriviaSource(Enum):
 
     BONGO = auto()
     FUNTOON = auto()
@@ -22,19 +17,6 @@ class TriviaSource(EnumWithToFromStr):
     TRIVIA_DATABASE = auto()
     WILL_FRY_TRIVIA = auto()
     WWTBAM = auto()
-
-    @override
-    @classmethod
-    def fromStr(cls, text: str):
-        if not utils.isValidStr(text):
-            raise TypeError(f'text argument is malformed: \"{text}\"')
-
-        text = text.lower()
-
-        match text:
-            case 'open_trivia': return TriviaSource.OPEN_TRIVIA_DATABASE
-            case 'will_fry_trivia_api': return TriviaSource.WILL_FRY_TRIVIA
-            case _: return super().fromStr(text)
 
     @property
     def isLocal(self) -> bool:
@@ -55,7 +37,6 @@ class TriviaSource(EnumWithToFromStr):
             case TriviaSource.WWTBAM: return True
             case _: raise RuntimeError(f'unknown TriviaSource: \"{self}\"')
 
-    @override
     def toStr(self) -> str:
         match self:
             case TriviaSource.BONGO: return 'BONGO'
