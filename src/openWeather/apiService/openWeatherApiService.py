@@ -54,7 +54,7 @@ class OpenWeatherApiService(OpenWeatherApiServiceInterface):
 
         try:
             response = await clientSession.get(
-                url = f'http://api.openweathermap.org/data/2.5/air_pollution?{queryString}'
+                url = f'http://api.openweathermap.org/data/2.5/air_pollution?{queryString}',
             )
         except GenericNetworkException as e:
             self.__timber.log('OpenWeatherApiService', f'Encountered network error when fetching weather ({location=})', e, traceback.format_exc())
@@ -101,7 +101,7 @@ class OpenWeatherApiService(OpenWeatherApiServiceInterface):
 
         try:
             response = await clientSession.get(
-                url = f'https://api.openweathermap.org/data/3.0/onecall?{queryString}'
+                url = f'https://api.openweathermap.org/data/3.0/onecall?{queryString}',
             )
         except GenericNetworkException as e:
             self.__timber.log('OpenWeatherApiService', f'Encountered network error when fetching weather ({location=})', e, traceback.format_exc())
