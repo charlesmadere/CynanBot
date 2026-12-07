@@ -1945,6 +1945,7 @@ weatherReportPresenter: Final[WeatherReportPresenterInterface] = WeatherReportPr
 weatherRepository: Final[WeatherRepositoryInterface] = WeatherRepository(
     openWeatherApiService = openWeatherApiService,
     timber = timber,
+    timeZoneRepository = timeZoneRepository,
 )
 
 
