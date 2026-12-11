@@ -16,7 +16,7 @@ pytest==9.2.0
 pytest-asyncio==1.5.0
 pytz==2026.6
 requests==2.34.2
-roman==5.2
+roman==5.3.post0
 typing_extensions==4.16.0
 websockets==17.4
-xmltodict==1.0.6
+xmltodict==1.1.1

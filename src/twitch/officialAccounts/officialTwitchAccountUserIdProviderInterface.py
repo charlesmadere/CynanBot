@@ -32,6 +32,10 @@ class OfficialTwitchAccountUserIdProviderInterface(ABC):
         pass
 
     @abstractmethod
+    async def getFossaBotUserId(self) -> str | None:
+        pass
+
+    @abstractmethod
     async def getFrostyToolsDotComUserId(self) -> str | None:
         pass
 
@@ -45,6 +49,14 @@ class OfficialTwitchAccountUserIdProviderInterface(ABC):
 
     @abstractmethod
     async def getKazekiiBotUserId(self) -> str | None:
+        pass
+
+    @abstractmethod
+    async def getKiawaBotUserId(self) -> str | None:
+        pass
+
+    @abstractmethod
+    async def getKofiStreamBot(self) -> str | None:
         pass
 
     @abstractmethod
@@ -125,6 +137,10 @@ class OfficialTwitchAccountUserIdProviderInterface(ABC):
 
     @abstractmethod
     async def getValorantUserId(self) -> str | None:
+        pass
+
+    @abstractmethod
+    async def getWizeBotUserId(self) -> str | None:
         pass
 
     @abstractmethod

@@ -46,7 +46,6 @@ class TwitchHypeTrainHandler(AbsTwitchHypeTrainHandler):
         def twitchChannelId(self) -> str:
             return self.__twitchChannelId
 
-
     def __init__(
         self,
         streamAlertsManager: StreamAlertsManagerInterface,
@@ -123,11 +122,10 @@ class TwitchHypeTrainHandler(AbsTwitchHypeTrainHandler):
         if user.isTtsEnabled:
             ttsMessage: str
 
-            match hypeTrainData.hypeTrainType:
-                case TwitchHypeTrainType.GOLDEN_KAPPA: ttsMessage = 'A golden kappa train has begun!'
-                case TwitchHypeTrainType.MYTHIC: ttsMessage = 'A mythic hype train has begun!'
-                case TwitchHypeTrainType.REGULAR: ttsMessage = 'A hype train has begun!'
-                case TwitchHypeTrainType.TREASURE: ttsMessage = 'A treasure train has begun!'
+            if hypeTrainData.hypeTrainType is TwitchHypeTrainType.REGULAR:
+                ttsMessage = 'A hype train has begun!'
+            else:
+                ttsMessage = f'A {hypeTrainData.hypeTrainType.humanName} hype train has begun!'
 
             self.__streamAlertsManager.submitAlert(StreamAlert(
                 soundAlert = SoundAlert.HYPE_TRAIN,
