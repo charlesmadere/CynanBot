@@ -2,13 +2,17 @@ from dataclasses import dataclass
 
 from frozendict import frozendict
 
+from .absItemDetails import AbsItemDetails
 from .gashaponItemPullRate import GashaponItemPullRate
 from ..chatterItemType import ChatterItemType
 
 
 @dataclass(frozen = True, slots = True)
-class GashaponItemDetails:
+class GashaponItemDetails(AbsItemDetails):
     pullRates: frozendict[ChatterItemType, GashaponItemPullRate]
+
+    def getInventoryMax(self) -> int | None:
+        return None
 
     def __getitem__(self, item: ChatterItemType) -> GashaponItemPullRate:
         if not isinstance(item, ChatterItemType):

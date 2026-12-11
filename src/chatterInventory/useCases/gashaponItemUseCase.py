@@ -7,6 +7,7 @@ from .gashaponItemUseCaseInterface import GashaponItemUseCaseInterface
 from ..models.chatterInventoryData import ChatterInventoryData
 from ..models.chatterItemType import ChatterItemType
 from ..models.gashaponTier import GashaponTier
+from ..models.itemDetails.absItemDetails import AbsItemDetails
 from ..models.useChatterItemAction import UseChatterItemAction
 from ..repositories.chatterInventoryRepositoryInterface import ChatterInventoryRepositoryInterface
 from ..settings.chatterInventorySettingsInterface import ChatterInventorySettingsInterface
@@ -64,49 +65,49 @@ class GashaponItemUseCase(GashaponItemUseCaseInterface):
             return GashaponTier.TIER_ZERO
 
         match subscriptionStatus.tier:
+            case TwitchSubscriberTier.PRIME: return GashaponTier.TIER_ONE
+            case TwitchSubscriberTier.TIER_ONE: return GashaponTier.TIER_ONE
             case TwitchSubscriberTier.TIER_TWO: return GashaponTier.TIER_TWO
             case TwitchSubscriberTier.TIER_THREE: return GashaponTier.TIER_THREE
-            case _: return GashaponTier.TIER_ONE
 
     async def __determineInventoryMax(
         self,
         itemType: ChatterItemType,
     ) -> int | None:
+        itemDetails: AbsItemDetails | None = None
+
         match itemType:
             case ChatterItemType.AIR_STRIKE:
-                airStrike = await self.__chatterInventorySettings.getAirStrikeItemDetails()
-                return airStrike.inventoryMax
+                itemDetails = await self.__chatterInventorySettings.getAirStrikeItemDetails()
 
             case ChatterItemType.ANIMAL_PET:
-                animalPet = await self.__chatterInventorySettings.getAnimalPetItemDetails()
-                return animalPet.inventoryMax
+                itemDetails = await self.__chatterInventorySettings.getAnimalPetItemDetails()
 
             case ChatterItemType.BANANA:
-                banana = await self.__chatterInventorySettings.getBananaItemDetails()
-                return banana.inventoryMax
+                itemDetails = await self.__chatterInventorySettings.getBananaItemDetails()
 
             case ChatterItemType.CASSETTE_TAPE:
-                cassetteTape = await self.__chatterInventorySettings.getCassetteTapeItemDetails()
-                return cassetteTape.inventoryMax
+                itemDetails = await self.__chatterInventorySettings.getCassetteTapeItemDetails()
 
             case ChatterItemType.CROWD_MIC:
-                crowdMic = await self.__chatterInventorySettings.getCrowdMicItemDetails()
-                return crowdMic.inventoryMax
+                itemDetails = await self.__chatterInventorySettings.getCrowdMicItemDetails()
 
             case ChatterItemType.GASHAPON:
-                return None
+                itemDetails = await self.__chatterInventorySettings.getGashaponItemDetails()
 
             case ChatterItemType.GRENADE:
-                grenade = await self.__chatterInventorySettings.getGrenadeItemDetails()
-                return grenade.inventoryMax
+                itemDetails = await self.__chatterInventorySettings.getGrenadeItemDetails()
 
             case ChatterItemType.TM_36:
-                tm36 = await self.__chatterInventorySettings.getTm36ItemDetails()
-                return tm36.inventoryMax
+                itemDetails = await self.__chatterInventorySettings.getTm36ItemDetails()
 
             case ChatterItemType.VORE:
-                vore = await self.__chatterInventorySettings.getVoreItemDetails()
-                return vore.inventoryMax
+                itemDetails = await self.__chatterInventorySettings.getVoreItemDetails()
+
+        if itemDetails is None:
+            return None
+        else:
+            return itemDetails.getInventoryMax()
 
     async def invoke(
         self,
@@ -163,17 +164,19 @@ class GashaponItemUseCase(GashaponItemUseCaseInterface):
 
             awardedItems[itemType] = awardedAmount
 
-        if not itemsWereAwarded:
-            return GashaponItemUseCaseInterface.NoItemsReceivedResult(
-                ripBozoEmote = await self.__trollmojiHelper.getGottemEmoteOrBackup(),
-            )
-
         await self.__chatterInventoryRepository.update(
             itemType = ChatterItemType.GASHAPON,
             changeAmount = -1,
             chatterUserId = action.chatterUserId,
             twitchChannelId = action.twitchChannelId,
         )
+
+        if not itemsWereAwarded:
+            self.__timber.log('GashaponItemUseCase', f'No gashapon items were awarded ({awardedItems=}) ({gashaponTier=}) ({action=})')
+
+            return GashaponItemUseCaseInterface.NoItemsReceivedResult(
+                ripBozoEmote = await self.__trollmojiHelper.getGottemEmoteOrBackup(),
+            )
 
         for itemType in enabledItemTypes:
             changeAmount = awardedItems.get(itemType, 0)
@@ -198,7 +201,7 @@ class GashaponItemUseCase(GashaponItemUseCaseInterface):
             twitchChannelId = action.twitchChannelId,
         )
 
-        self.__timber.log('GashaponItemUseCase', f'Awarded gashapon items ({awardedItems=}) ({gashaponTier=}) ({action=})')
+        self.__timber.log('GashaponItemUseCase', f'Awarded gashapon items ({updatedInventory=}) ({awardedItems=}) ({gashaponTier=}) ({action=})')
 
         return GashaponItemUseCaseInterface.ItemsReceivedResult(
             updatedInventory = updatedInventory,

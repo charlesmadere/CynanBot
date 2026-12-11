@@ -128,6 +128,11 @@ class TestTwitchJsonMapper:
         assert result is TwitchApiScope.CHANNEL_MANAGE_POLLS
 
     @pytest.mark.asyncio
+    async def test_parseApiScope_withChannelManagePowerUpsString(self):
+        result = await self.jsonMapper.parseApiScope('channel:manage:power_ups')
+        assert result is TwitchApiScope.CHANNEL_MANAGE_POWER_UPS
+
+    @pytest.mark.asyncio
     async def test_parseApiScope_withChannelManagePredictionsString(self):
         result = await self.jsonMapper.parseApiScope('channel:manage:predictions')
         assert result is TwitchApiScope.CHANNEL_MANAGE_PREDICTIONS

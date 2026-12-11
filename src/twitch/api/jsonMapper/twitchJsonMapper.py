@@ -211,6 +211,7 @@ class TwitchJsonMapper(TwitchJsonMapperInterface):
             case 'channel:manage:broadcast': return TwitchApiScope.CHANNEL_MANAGE_BROADCAST
             case 'channel:manage:moderators': return TwitchApiScope.CHANNEL_MANAGE_MODERATORS
             case 'channel:manage:polls': return TwitchApiScope.CHANNEL_MANAGE_POLLS
+            case 'channel:manage:power_ups': return TwitchApiScope.CHANNEL_MANAGE_POWER_UPS
             case 'channel:manage:predictions': return TwitchApiScope.CHANNEL_MANAGE_PREDICTIONS
             case 'channel:manage:redemptions': return TwitchApiScope.CHANNEL_MANAGE_REDEMPTIONS
             case 'channel:manage:vips': return TwitchApiScope.CHANNEL_MANAGE_VIPS

@@ -14,11 +14,13 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         cynanBotUserId: str | None = '546457893',
         cynanBotTtsUserId: str | None = '977636741',
         disappointBotUserId: str | None = '169809959',
+        fossaBotUserId: str | None = '237719657',
         frostyToolsDotComUserId: str | None = '955237329',
         funtoonUserId: str | None = '477393386',
         guwuBotUserId: str | None = '275323528',
         kazekiiBotUserId: str | None = '925014762',
         kiawaBotUserId: str | None = '786820295',
+        kofiStreamBot: str | None = '431199284',
         mandooBotUserId: str | None = '761337972',
         minecraftUserId: str | None = '112568845',
         moobotUserId: str | None = '1564983',
@@ -39,6 +41,7 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         twitchAccountUserId: str = '12826',
         twitchAnonymousGifterUserId: str = '274598607',
         valorantUserId: str | None = '490592527',
+        wizeBotUserId: str | None = '52268235',
         zeldoBotUserId: str | None = '54866013',
         zoiiBotUserId: str | None = '188093207',
     ):
@@ -48,12 +51,14 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
             raise TypeError(f'blerpUserId argument is malformed: \"{blerpUserId}\"')
         elif boatWaifuUserId is not None and not isinstance(boatWaifuUserId, str):
             raise TypeError(f'boatWaifuUserId argument is malformed: \"{boatWaifuUserId}\"')
-        elif disappointBotUserId is not None and not isinstance(disappointBotUserId, str):
-            raise TypeError(f'disappointBotUserId argument is malformed: \"{disappointBotUserId}\"')
         elif cynanBotUserId is not None and not isinstance(cynanBotUserId, str):
             raise TypeError(f'cynanBotUserId argument is malformed: \"{cynanBotUserId}\"')
         elif cynanBotTtsUserId is not None and not isinstance(cynanBotTtsUserId, str):
             raise TypeError(f'cynanBotTtsUserId argument is malformed: \"{cynanBotTtsUserId}\"')
+        elif disappointBotUserId is not None and not isinstance(disappointBotUserId, str):
+            raise TypeError(f'disappointBotUserId argument is malformed: \"{disappointBotUserId}\"')
+        elif fossaBotUserId is not None and not isinstance(fossaBotUserId, str):
+            raise TypeError(f'fossaBotUserId argument is malformed: \"{fossaBotUserId}\"')
         elif frostyToolsDotComUserId is not None and not isinstance(frostyToolsDotComUserId, str):
             raise TypeError(f'frostyToolsDotComUserId argument is malformed: \"{frostyToolsDotComUserId}\"')
         elif funtoonUserId is not None and not isinstance(funtoonUserId, str):
@@ -64,6 +69,8 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
             raise TypeError(f'kazekiiBotUserId argument is malformed: \"{kazekiiBotUserId}\"')
         elif kiawaBotUserId is not None and not isinstance(kiawaBotUserId, str):
             raise TypeError(f'kiawaBotUserId argument is malformed: \"{kiawaBotUserId}\"')
+        elif kofiStreamBot is not None and not isinstance(kofiStreamBot, str):
+            raise TypeError(f'kofiStreamBot argument is malformed: \"{kofiStreamBot}\"')
         elif mandooBotUserId is not None and not isinstance(mandooBotUserId, str):
             raise TypeError(f'mandooBotUserId argument is malformed: \"{mandooBotUserId}\"')
         elif minecraftUserId is not None and not isinstance(minecraftUserId, str):
@@ -104,6 +111,8 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
             raise TypeError(f'twitchAnonymousGifterUserId argument is malformed: \"{twitchAnonymousGifterUserId}\"')
         elif valorantUserId is not None and not isinstance(valorantUserId, str):
             raise TypeError(f'valorantUserId argument is malformed: \"{valorantUserId}\"')
+        elif wizeBotUserId is not None and not isinstance(wizeBotUserId, str):
+            raise TypeError(f'wizeBotUserId argument is malformed: \"{wizeBotUserId}\"')
         elif zeldoBotUserId is not None and not isinstance(zeldoBotUserId, str):
             raise TypeError(f'zeldoBotUserId argument is malformed: \"{zeldoBotUserId}\"')
         elif zoiiBotUserId is not None and not isinstance(zoiiBotUserId, str):
@@ -115,10 +124,13 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         self.__cynanBotUserId: Final[str | None] = cynanBotUserId
         self.__cynanBotTtsUserId: Final[str | None] = cynanBotTtsUserId
         self.__disappointBotUserId: Final[str | None] = disappointBotUserId
+        self.__fossaBotUserId: Final[str | None] = fossaBotUserId
         self.__frostyToolsDotComUserId: Final[str | None] = frostyToolsDotComUserId
         self.__funtoonUserId: Final[str | None] = funtoonUserId
         self.__guwuBotUserId: Final[str | None] = guwuBotUserId
         self.__kazekiiBotUserId: Final[str | None] = kazekiiBotUserId
+        self.__kiawaBotUserId: Final[str | None] = kiawaBotUserId
+        self.__kofiStreamBot: Final[str | None] = kofiStreamBot
         self.__mandooBotUserId: Final[str | None] = mandooBotUserId
         self.__minecraftUserId: Final[str | None] = minecraftUserId
         self.__moobotUserId: Final[str | None] = moobotUserId
@@ -139,6 +151,7 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         self.__twitchAccountUserId: Final[str] = twitchAccountUserId
         self.__twitchAnonymousGifterUserId: Final[str] = twitchAnonymousGifterUserId
         self.__valorantUserId: Final[str | None] = valorantUserId
+        self.__wizeBotUserId: Final[str | None] = wizeBotUserId
         self.__zeldoBotUserId: Final[str | None] = zeldoBotUserId
         self.__zoiiBotUserId: Final[str | None] = zoiiBotUserId
 
@@ -169,6 +182,10 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         if utils.isValidStr(disappointBotUserId):
             allUserIds.add(disappointBotUserId)
 
+        fossaBotUserId = await self.getFossaBotUserId()
+        if utils.isValidStr(fossaBotUserId):
+            allUserIds.add(fossaBotUserId)
+
         frostyToolsDotComUserId = await self.getFrostyToolsDotComUserId()
         if utils.isValidStr(frostyToolsDotComUserId):
             allUserIds.add(frostyToolsDotComUserId)
@@ -180,6 +197,14 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         kazekiiBotUserId = await self.getKazekiiBotUserId()
         if utils.isValidStr(kazekiiBotUserId):
             allUserIds.add(kazekiiBotUserId)
+
+        kiawaBotUserId = await self.getKiawaBotUserId()
+        if utils.isValidStr(kiawaBotUserId):
+            allUserIds.add(kiawaBotUserId)
+
+        kofiStreamBot = await self.getKofiStreamBot()
+        if utils.isValidStr(kofiStreamBot):
+            allUserIds.add(kofiStreamBot)
 
         mandooBotUserId = await self.getMandooBotUserId()
         if utils.isValidStr(mandooBotUserId):
@@ -255,6 +280,10 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         if utils.isValidStr(valorantUserId):
             allUserIds.add(valorantUserId)
 
+        wizeBotUserId = await self.getWizeBotUserId()
+        if utils.isValidStr(wizeBotUserId):
+            allUserIds.add(wizeBotUserId)
+
         zeldoBotUserId = await self.getZeldoBotUserId()
         if utils.isValidStr(zeldoBotUserId):
             allUserIds.add(zeldoBotUserId)
@@ -283,6 +312,9 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
     async def getDisappointBotUserId(self) -> str | None:
         return self.__disappointBotUserId
 
+    async def getFossaBotUserId(self) -> str | None:
+        return self.__fossaBotUserId
+
     async def getFrostyToolsDotComUserId(self) -> str | None:
         return self.__frostyToolsDotComUserId
 
@@ -294,6 +326,12 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
 
     async def getKazekiiBotUserId(self) -> str | None:
         return self.__kazekiiBotUserId
+
+    async def getKiawaBotUserId(self) -> str | None:
+        return self.__kiawaBotUserId
+
+    async def getKofiStreamBot(self) -> str | None:
+        return self.__kofiStreamBot
 
     async def getMandooBotUserId(self) -> str | None:
         return self.__mandooBotUserId
@@ -354,6 +392,9 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
 
     async def getValorantUserId(self) -> str | None:
         return self.__valorantUserId
+
+    async def getWizeBotUserId(self) -> str | None:
+        return self.__wizeBotUserId
 
     async def getZeldoBotUserId(self) -> str | None:
         return self.__zeldoBotUserId
