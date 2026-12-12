@@ -22,7 +22,9 @@ class StartNewTriviaGameAction(AbsTriviaAction):
         userName: str,
         triviaFetchOptions: TriviaFetchOptions,
     ):
-        super().__init__(actionId = actionId)
+        super().__init__(
+            actionId = actionId,
+        )
 
         if not utils.isValidBool(isShinyTriviaEnabled):
             raise TypeError(f'isShinyTriviaEnabled argument is malformed: \"{isShinyTriviaEnabled}\"')

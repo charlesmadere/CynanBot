@@ -368,15 +368,15 @@ class TriviaGameMachine(TriviaGameMachineInterface):
 
         if state.isShiny():
             await self.__shinyTriviaHelper.shinyTriviaWin(
-                twitchChannel = state.getTwitchChannel(),
-                twitchChannelId = state.getTwitchChannelId(),
+                twitchChannel = action.twitchChannel,
+                twitchChannelId = action.twitchChannelId,
                 userId = action.userId,
                 userName = action.userName,
             )
         elif state.isToxic():
             await self.__toxicTriviaHelper.toxicTriviaWin(
-                twitchChannel = state.getTwitchChannel(),
-                twitchChannelId = state.getTwitchChannelId(),
+                twitchChannel = action.twitchChannel,
+                twitchChannelId = action.twitchChannelId,
                 userId = action.userId,
                 userName = action.userName,
             )
@@ -384,15 +384,15 @@ class TriviaGameMachine(TriviaGameMachineInterface):
         cutenessResult = await self.__cutenessHelper.fetchCutenessIncrementedBy(
             incrementAmount = state.pointsForWinning,
             chatterUserId = action.userId,
-            twitchChannelId = state.getTwitchChannelId(),
+            twitchChannelId = action.twitchChannelId,
         )
+
+        celebratoryTwitchEmote = await self.__triviaTwitchEmoteHelper.getCelebratoryEmote()
 
         triviaScoreResult = await self.__triviaScoreRepository.incrementTriviaWins(
             twitchChannelId = action.twitchChannelId,
             userId = action.userId,
         )
-
-        celebratoryTwitchEmote = await self.__triviaTwitchEmoteHelper.getCelebratoryEmote()
 
         await self.__submitEvent(CorrectAnswerTriviaEvent(
             triviaQuestion = state.triviaQuestion,
@@ -478,8 +478,8 @@ class TriviaGameMachine(TriviaGameMachineInterface):
 
         if state.isShiny():
             await self.__shinyTriviaHelper.shinyTriviaWin(
-                twitchChannel = state.getTwitchChannel(),
-                twitchChannelId = state.getTwitchChannelId(),
+                twitchChannel = action.twitchChannel,
+                twitchChannelId = action.twitchChannelId,
                 userId = action.userId,
                 userName = action.userName,
             )
@@ -491,30 +491,30 @@ class TriviaGameMachine(TriviaGameMachineInterface):
 
             if toxicTriviaPunishmentResult is not None:
                 await self.__toxicTriviaHelper.toxicTriviaWin(
-                    twitchChannel = state.getTwitchChannel(),
-                    twitchChannelId = state.getTwitchChannelId(),
+                    twitchChannel = action.twitchChannel,
+                    twitchChannelId = action.twitchChannelId,
                     userId = action.userId,
                     userName = action.userName,
                 )
 
                 pointsForWinning = pointsForWinning + toxicTriviaPunishmentResult.totalPointsStolen
 
-        cutenessResult = await self.__cutenessHelper.fetchCutenessIncrementedBy(
-            incrementAmount = pointsForWinning,
-            chatterUserId = action.userId,
-            twitchChannelId = state.getTwitchChannelId(),
-        )
-
         remainingQueueSize = await self.__queuedTriviaGameStore.getQueuedSuperGamesSize(
             twitchChannelId = action.twitchChannelId,
         )
+
+        cutenessResult = await self.__cutenessHelper.fetchCutenessIncrementedBy(
+            incrementAmount = pointsForWinning,
+            chatterUserId = action.userId,
+            twitchChannelId = action.twitchChannelId,
+        )
+
+        celebratoryTwitchEmote = await self.__triviaTwitchEmoteHelper.getCelebratoryEmote()
 
         triviaScoreResult = await self.__triviaScoreRepository.incrementSuperTriviaWins(
             twitchChannelId = action.twitchChannelId,
             userId = action.userId,
         )
-
-        celebratoryTwitchEmote = await self.__triviaTwitchEmoteHelper.getCelebratoryEmote()
 
         await self.__submitEvent(CorrectSuperAnswerTriviaEvent(
             triviaQuestion = state.triviaQuestion,
@@ -595,7 +595,7 @@ class TriviaGameMachine(TriviaGameMachineInterface):
                 triviaFetchOptions = action.triviaFetchOptions,
             )
         except TooManyTriviaFetchAttemptsException as e:
-            self.__timber.log('TriviaGameMachine', f'Reached limit on trivia fetch attempts without being able to successfully retrieve a trivia question for \"{action.getTwitchChannel()}\": {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaGameMachine', f'Reached limit on trivia fetch attempts without being able to successfully retrieve a trivia question ({action=})', e, traceback.format_exc())
 
         if triviaQuestion is None:
             await self.__submitEvent(FailedToFetchQuestionTriviaEvent(
@@ -686,8 +686,8 @@ class TriviaGameMachine(TriviaGameMachineInterface):
             action = action,
         )
 
-        if queueResult.amountAdded >= 1:
-            self.__timber.log('TriviaGameMachine', f'Queued new Super Trivia game(s) for \"{action.getTwitchChannel()}\" ({action.actionId=}): {queueResult}')
+        if queueResult.amountAdded > 0:
+            self.__timber.log('TriviaGameMachine', f'Queued new Super Trivia game(s) ({queueResult=}) ({action=})')
 
             await self.__submitEvent(NewQueuedSuperTriviaGameEvent(
                 numberOfGames = queueResult.amountAdded,
@@ -721,7 +721,7 @@ class TriviaGameMachine(TriviaGameMachineInterface):
                 triviaFetchOptions = action.triviaFetchOptions,
             )
         except TooManyTriviaFetchAttemptsException as e:
-            self.__timber.log('TriviaGameMachine', f'Reached limit on trivia fetch attempts without being able to successfully retrieve a super trivia question for \"{action.getTwitchChannel()}\" ({action.actionId=}): {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaGameMachine', f'Reached limit on trivia fetch attempts without being able to successfully retrieve a super trivia question ({action=})', e, traceback.format_exc())
 
         if triviaQuestion is None:
             await self.__submitEvent(FailedToFetchQuestionSuperTriviaEvent(

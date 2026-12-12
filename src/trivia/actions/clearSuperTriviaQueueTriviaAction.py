@@ -14,7 +14,9 @@ class ClearSuperTriviaQueueTriviaAction(AbsTriviaAction):
         twitchChannelId: str,
         twitchChatMessageId: str | None,
     ):
-        super().__init__(actionId = actionId)
+        super().__init__(
+            actionId = actionId,
+        )
 
         if not utils.isValidStr(twitchChannel):
             raise TypeError(f'twitchChannel argument is malformed: \"{twitchChannel}\"')
