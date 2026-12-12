@@ -24,7 +24,7 @@ class IncorrectAnswerTriviaEvent(AbsTriviaEvent):
         twitchChatMessageId: str | None,
         userId: str,
         userName: str,
-        wrongAnswerEmote: str | None,
+        wrongAnswerEmote: str,
         triviaScoreResult: TriviaScoreResult,
     ):
         super().__init__(
@@ -52,7 +52,7 @@ class IncorrectAnswerTriviaEvent(AbsTriviaEvent):
             raise TypeError(f'userId argument is malformed: \"{userId}\"')
         elif not utils.isValidStr(userName):
             raise TypeError(f'userName argument is malformed: \"{userName}\"')
-        elif wrongAnswerEmote is not None and not isinstance(wrongAnswerEmote, str):
+        elif not utils.isValidStr(wrongAnswerEmote):
             raise TypeError(f'wrongAnswerEmote argument is malformed: \"{wrongAnswerEmote}\"')
         elif not isinstance(triviaScoreResult, TriviaScoreResult):
             raise TypeError(f'triviaScoreResult argument is malformed: \"{triviaScoreResult}\"')
@@ -67,7 +67,7 @@ class IncorrectAnswerTriviaEvent(AbsTriviaEvent):
         self.__twitchChatMessageId: Final[str | None] = twitchChatMessageId
         self.__userId: Final[str] = userId
         self.__userName: Final[str] = userName
-        self.__wrongAnswerEmote: Final[str | None] = wrongAnswerEmote
+        self.__wrongAnswerEmote: Final[str] = wrongAnswerEmote
         self.__triviaScoreResult: Final[TriviaScoreResult] = triviaScoreResult
 
     @property
@@ -125,5 +125,5 @@ class IncorrectAnswerTriviaEvent(AbsTriviaEvent):
         return self.__userName
 
     @property
-    def wrongAnswerEmote(self) -> str | None:
+    def wrongAnswerEmote(self) -> str:
         return self.__wrongAnswerEmote

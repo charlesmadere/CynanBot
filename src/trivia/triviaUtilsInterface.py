@@ -36,7 +36,7 @@ class TriviaUtilsInterface(ABC):
         question: AbsTriviaQuestion,
         emote: str,
         userNameThatRedeemed: str,
-        wrongAnswerEmote: str | None,
+        wrongAnswerEmote: str,
         specialTriviaStatus: SpecialTriviaStatus | None = None,
         delimiter: str = '; ',
     ) -> str:

@@ -12,5 +12,5 @@ class TriviaTwitchEmoteHelperInterface(ABC):
         pass
 
     @abstractmethod
-    async def getWrongAnswerEmote(self) -> str | None:
+    async def getWrongAnswerEmote(self) -> str:
         pass

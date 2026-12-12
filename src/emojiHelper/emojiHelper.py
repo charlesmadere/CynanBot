@@ -67,6 +67,12 @@ class EmojiHelper(EmojiHelperInterface):
             category = 'Food & Drink',
         )
 
+    async def getRandomSadEmoji(self) -> EmojiData:
+        return await self.__getRandomCategoryEmoji(
+            category = 'Smileys & Emotion',
+            subCategory = 'face-concerned',
+        )
+
     async def replaceEmojisWithHumanNames(self, text: str) -> str:
         if not utils.isValidStr(text):
             raise TypeError(f'text argument is malformed: \"{text}\"')

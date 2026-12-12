@@ -2349,6 +2349,7 @@ triviaRepository: Final[TriviaRepositoryInterface] = TriviaRepository(
 )
 
 triviaTwitchEmoteHelper: Final[TriviaTwitchEmoteHelperInterface] = TriviaTwitchEmoteHelper(
+    emojiHelper = emojiHelper,
     trollmojiHelper = trollmojiHelper,
 )
 
