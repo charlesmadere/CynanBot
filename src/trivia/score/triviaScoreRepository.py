@@ -20,13 +20,10 @@ class TriviaScoreRepository(TriviaScoreRepositoryInterface):
 
     async def fetchTriviaScore(
         self,
-        twitchChannel: str,
         twitchChannelId: str,
         userId: str,
     ) -> TriviaScoreResult:
-        if not utils.isValidStr(twitchChannel):
-            raise TypeError(f'twitchChannel argument is malformed: \"{twitchChannel}\"')
-        elif not utils.isValidStr(twitchChannelId):
+        if not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
         elif not utils.isValidStr(userId):
             raise TypeError(f'userId argument is malformed: \"{userId}\"')
@@ -47,9 +44,8 @@ class TriviaScoreRepository(TriviaScoreRepositoryInterface):
                 superTriviaWins = record[1],
                 triviaLosses = record[2],
                 triviaWins = record[3],
-                twitchChannel = record[4],
                 twitchChannelId = twitchChannelId,
-                userId = record[5],
+                userId = record[4],
             )
 
             await connection.close()
@@ -70,7 +66,6 @@ class TriviaScoreRepository(TriviaScoreRepositoryInterface):
             superTriviaWins = 0,
             triviaLosses = 0,
             triviaWins = 0,
-            twitchChannel = twitchChannel,
             twitchChannelId = twitchChannelId,
             userId = userId,
         )
@@ -81,141 +76,123 @@ class TriviaScoreRepository(TriviaScoreRepositoryInterface):
 
     async def incrementSuperTriviaWins(
         self,
-        twitchChannel: str,
         twitchChannelId: str,
         userId: str,
     ) -> TriviaScoreResult:
-        if not utils.isValidStr(twitchChannel):
-            raise TypeError(f'twitchChannel argument is malformed: \"{twitchChannel}\"')
-        elif not utils.isValidStr(twitchChannelId):
+        if not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
         elif not utils.isValidStr(userId):
             raise TypeError(f'userId argument is malformed: \"{userId}\"')
 
         result = await self.fetchTriviaScore(
-            twitchChannel = twitchChannel,
             twitchChannelId = twitchChannelId,
             userId = userId,
         )
 
-        newSuperTriviaWins = result.getSuperTriviaWins() + 1
+        newSuperTriviaWins = result.superTriviaWins + 1
 
         newResult = TriviaScoreResult(
-            streak = result.getStreak(),
+            streak = result.streak,
             superTriviaWins = newSuperTriviaWins,
-            triviaLosses = result.getTriviaLosses(),
-            triviaWins = result.getTriviaWins(),
-            twitchChannel = result.getTwitchChannel(),
-            twitchChannelId = result.getTwitchChannelId(),
-            userId = result.getUserId(),
+            triviaLosses = result.triviaLosses,
+            triviaWins = result.triviaWins,
+            twitchChannelId = result.twitchChannelId,
+            userId = result.userId,
         )
 
         await self.__updateTriviaScore(
-            newStreak = newResult.getStreak(),
-            newSuperTriviaWins = newResult.getSuperTriviaWins(),
-            newTriviaLosses = newResult.getTriviaLosses(),
-            newTriviaWins = newResult.getTriviaWins(),
-            twitchChannel = newResult.getTwitchChannel(),
-            twitchChannelId = newResult.getTwitchChannelId(),
-            userId = newResult.getUserId(),
+            newStreak = newResult.streak,
+            newSuperTriviaWins = newResult.superTriviaWins,
+            newTriviaLosses = newResult.triviaLosses,
+            newTriviaWins = newResult.triviaWins,
+            twitchChannelId = newResult.twitchChannelId,
+            userId = newResult.userId,
         )
 
         return newResult
 
     async def incrementTriviaLosses(
         self,
-        twitchChannel: str,
         twitchChannelId: str,
         userId: str,
     ) -> TriviaScoreResult:
-        if not utils.isValidStr(twitchChannel):
-            raise TypeError(f'twitchChannel argument is malformed: \"{twitchChannel}\"')
-        elif not utils.isValidStr(twitchChannelId):
+        if not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
         elif not utils.isValidStr(userId):
             raise TypeError(f'userId argument is malformed: \"{userId}\"')
 
         result = await self.fetchTriviaScore(
-            twitchChannel = twitchChannel,
             twitchChannelId = twitchChannelId,
             userId = userId,
         )
 
         newStreak: int
-        if result.getStreak() <= -1:
-            newStreak = result.getStreak() - 1
+        if result.streak <= -1:
+            newStreak = result.streak - 1
         else:
             newStreak = -1
 
-        newTriviaLosses: int = result.getTriviaLosses() + 1
+        newTriviaLosses = result.triviaLosses + 1
 
         newResult = TriviaScoreResult(
             streak = newStreak,
-            superTriviaWins = result.getSuperTriviaWins(),
+            superTriviaWins = result.superTriviaWins,
             triviaLosses = newTriviaLosses,
-            triviaWins = result.getTriviaWins(),
-            twitchChannel = result.getTwitchChannel(),
-            twitchChannelId = result.getTwitchChannelId(),
-            userId = result.getUserId(),
+            triviaWins = result.triviaWins,
+            twitchChannelId = result.twitchChannelId,
+            userId = result.userId,
         )
 
         await self.__updateTriviaScore(
-            newStreak = newResult.getStreak(),
-            newSuperTriviaWins = newResult.getSuperTriviaWins(),
-            newTriviaLosses = newResult.getTriviaLosses(),
-            newTriviaWins = newResult.getTriviaWins(),
-            twitchChannel = newResult.getTwitchChannel(),
-            twitchChannelId = newResult.getTwitchChannelId(),
-            userId = newResult.getUserId(),
+            newStreak = newResult.streak,
+            newSuperTriviaWins = newResult.superTriviaWins,
+            newTriviaLosses = newResult.triviaLosses,
+            newTriviaWins = newResult.triviaWins,
+            twitchChannelId = newResult.twitchChannelId,
+            userId = newResult.userId,
         )
 
         return newResult
 
     async def incrementTriviaWins(
         self,
-        twitchChannel: str,
         twitchChannelId: str,
         userId: str,
     ) -> TriviaScoreResult:
-        if not utils.isValidStr(twitchChannel):
-            raise TypeError(f'twitchChannel argument is malformed: \"{twitchChannel}\"')
-        elif not utils.isValidStr(twitchChannelId):
+        if not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
         elif not utils.isValidStr(userId):
             raise TypeError(f'userId argument is malformed: \"{userId}\"')
 
         result = await self.fetchTriviaScore(
-            twitchChannel = twitchChannel,
             twitchChannelId = twitchChannelId,
             userId = userId,
         )
 
         newStreak: int
-        if result.getStreak() >= 1:
-            newStreak = result.getStreak() + 1
+        if result.streak >= 1:
+            newStreak = result.streak + 1
         else:
             newStreak = 1
 
-        newTriviaWins = result.getTriviaWins() + 1
+        newTriviaWins = result.triviaWins + 1
 
         newResult = TriviaScoreResult(
             streak = newStreak,
-            superTriviaWins = result.getSuperTriviaWins(),
-            triviaLosses = result.getTriviaLosses(),
+            superTriviaWins = result.superTriviaWins,
+            triviaLosses = result.triviaLosses,
             triviaWins = newTriviaWins,
-            twitchChannel = result.getTwitchChannel(),
-            twitchChannelId = result.getTwitchChannelId(),
-            userId = result.getUserId(),
+            twitchChannelId = result.twitchChannelId,
+            userId = result.userId,
         )
 
         await self.__updateTriviaScore(
-            newStreak = newResult.getStreak(),
-            newSuperTriviaWins = newResult.getSuperTriviaWins(),
-            newTriviaLosses = newResult.getTriviaLosses(),
-            newTriviaWins = newResult.getTriviaWins(),
-            twitchChannel = newResult.getTwitchChannel(),
-            twitchChannelId = newResult.getTwitchChannelId(),
-            userId = newResult.getUserId(),
+            newStreak = newResult.streak,
+            newSuperTriviaWins = newResult.superTriviaWins,
+            newTriviaLosses = newResult.triviaLosses,
+            newTriviaWins = newResult.triviaWins,
+            twitchChannelId = newResult.twitchChannelId,
+            userId = newResult.userId,
         )
 
         return newResult
@@ -269,7 +246,6 @@ class TriviaScoreRepository(TriviaScoreRepositoryInterface):
         newSuperTriviaWins: int,
         newTriviaLosses: int,
         newTriviaWins: int,
-        twitchChannel: str,
         twitchChannelId: str,
         userId: str,
     ):
@@ -289,8 +265,6 @@ class TriviaScoreRepository(TriviaScoreRepositoryInterface):
             raise TypeError(f'newTriviaWins argument is malformed: \"{newTriviaWins}\"')
         elif newTriviaWins < 0 or newTriviaLosses > utils.getIntMaxSafeSize():
             raise ValueError(f'newTriviaWins argument is out of bounds: {newTriviaWins}')
-        elif not utils.isValidStr(twitchChannel):
-            raise TypeError(f'twitchChannel argument is malformed: \"{twitchChannel}\"')
         elif not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
         elif not utils.isValidStr(userId):

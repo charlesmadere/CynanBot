@@ -114,7 +114,6 @@ class TriviaScoreChatCommand(AbsChatCommand):
         )
 
         triviaResult = await self.__triviaScoreRepository.fetchTriviaScore(
-            twitchChannel = chatMessage.twitchChannel,
             twitchChannelId = chatMessage.twitchChannelId,
             userId = arguments.chatterUserId,
         )

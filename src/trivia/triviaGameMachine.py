@@ -344,7 +344,6 @@ class TriviaGameMachine(TriviaGameMachineInterface):
             wrongAnswerEmote = await self.__triviaTwitchEmoteHelper.getWrongAnswerEmote()
 
             triviaScoreResult = await self.__triviaScoreRepository.incrementTriviaLosses(
-                twitchChannel = action.twitchChannel,
                 twitchChannelId = action.twitchChannelId,
                 userId = action.userId,
             )
@@ -389,7 +388,6 @@ class TriviaGameMachine(TriviaGameMachineInterface):
         )
 
         triviaScoreResult = await self.__triviaScoreRepository.incrementTriviaWins(
-            twitchChannel = action.twitchChannel,
             twitchChannelId = action.twitchChannelId,
             userId = action.userId,
         )
@@ -512,7 +510,6 @@ class TriviaGameMachine(TriviaGameMachineInterface):
         )
 
         triviaScoreResult = await self.__triviaScoreRepository.incrementSuperTriviaWins(
-            twitchChannel = action.twitchChannel,
             twitchChannelId = action.twitchChannelId,
             userId = action.userId,
         )
@@ -816,7 +813,6 @@ class TriviaGameMachine(TriviaGameMachineInterface):
         outOfTimeEmote = await self.__triviaTwitchEmoteHelper.getOutOfTimeEmote()
 
         triviaScoreResult = await self.__triviaScoreRepository.incrementTriviaLosses(
-            twitchChannel = state.getTwitchChannel(),
             twitchChannelId = state.getTwitchChannelId(),
             userId = state.getUserId(),
         )

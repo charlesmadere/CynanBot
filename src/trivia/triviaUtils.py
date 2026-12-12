@@ -536,40 +536,40 @@ class TriviaUtils(TriviaUtilsInterface):
         elif not isinstance(triviaResult, TriviaScoreResult):
             raise TypeError(f'triviaResult argument is malformed: \"{triviaResult}\"')
 
-        if triviaResult.getTotal() == 0 and triviaResult.getSuperTriviaWins() == 0:
+        if triviaResult.total == 0 and triviaResult.superTriviaWins == 0:
             return f'{utils.getRandomSadEmoji()} @{userName} has not played any trivia games…'
 
         introStr = f'ⓘ Trivia Score for @{userName} — '
         needsSemicolon = False
 
         triviaStr = ''
-        if triviaResult.getTotal() >= 1:
-            winLossStr = f'{triviaResult.getTriviaWinsStr()}-{triviaResult.getTriviaLossesStr()}'
-            winsRatioStr = f'{triviaResult.getWinPercentStr()} wins'
+        if triviaResult.total >= 1:
+            winLossStr = f'{triviaResult.triviaWinsStr}-{triviaResult.triviaLossesStr}'
+            winsRatioStr = f'{triviaResult.winPercentStr} wins'
 
-            if triviaResult.getTotal() == 1:
-                triviaStr = f' played {triviaResult.getTotalStr()} trivia game ({winLossStr}, {winsRatioStr})'
+            if triviaResult.total == 1:
+                triviaStr = f' played {triviaResult.totalStr} trivia game ({winLossStr}, {winsRatioStr})'
             else:
-                triviaStr = f' played {triviaResult.getTotalStr()} trivia games ({winLossStr}, {winsRatioStr})'
+                triviaStr = f' played {triviaResult.totalStr} trivia games ({winLossStr}, {winsRatioStr})'
 
-            if triviaResult.getStreak() >= 3:
-                triviaStr = f'{triviaStr}, and is on a {triviaResult.getAbsStreakStr()} game winning streak 😸'
-            elif triviaResult.getStreak() <= -3:
-                triviaStr = f'{triviaStr}, and is on a {triviaResult.getAbsStreakStr()} game losing streak 🙀'
+            if triviaResult.streak >= 3:
+                triviaStr = f'{triviaStr}, and is on a {triviaResult.absStreakStr} game winning streak 😸'
+            elif triviaResult.streak <= -3:
+                triviaStr = f'{triviaStr}, and is on a {triviaResult.absStreakStr} game losing streak 🙀'
 
             needsSemicolon = True
 
         superTriviaStr = ''
-        if triviaResult.getSuperTriviaWins() >= 1:
+        if triviaResult.superTriviaWins >= 1:
             if needsSemicolon:
                 superTriviaStr = ';'
             else:
                 needsSemicolon = True
 
-            if triviaResult.getSuperTriviaWins() == 1:
-                superTriviaStr = f'{superTriviaStr} {triviaResult.getSuperTriviaWinsStr()} super trivia win'
+            if triviaResult.superTriviaWins == 1:
+                superTriviaStr = f'{superTriviaStr} {triviaResult.superTriviaWinsStr} super trivia win'
             else:
-                superTriviaStr = f'{superTriviaStr} {triviaResult.getSuperTriviaWinsStr()} super trivia wins'
+                superTriviaStr = f'{superTriviaStr} {triviaResult.superTriviaWinsStr} super trivia wins'
 
         shinyStr = ''
         if shinyResult.newShinyCount >= 1:

@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Final
 
 from .absTriviaGameState import AbsTriviaGameState
 from .triviaGameType import TriviaGameType
@@ -36,7 +37,7 @@ class TriviaGameState(AbsTriviaGameState):
             emote = emote,
             gameId = gameId,
             twitchChannel = twitchChannel,
-            twitchChannelId = twitchChannelId
+            twitchChannelId = twitchChannelId,
         )
 
         if not utils.isValidStr(userId):
@@ -44,8 +45,8 @@ class TriviaGameState(AbsTriviaGameState):
         elif not utils.isValidStr(userName):
             raise TypeError(f'userName argument is malformed: \"{userName}\"')
 
-        self.__userId: str = userId
-        self.__userName: str = userName
+        self.__userId: Final[str] = userId
+        self.__userName: Final[str] = userName
 
     def getUserId(self) -> str:
         return self.__userId
