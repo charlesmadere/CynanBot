@@ -2808,6 +2808,7 @@ recurringActionsHelper: Final[RecurringActionsHelperInterface] = RecurringAction
 
 recurringActionsWizard: Final[RecurringActionsWizardInterface] = RecurringActionsWizard(
     timber = timber,
+    timeZoneRepository = timeZoneRepository,
 )
 
 
