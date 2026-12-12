@@ -18,5 +18,9 @@ class EmojiHelperInterface(ABC):
         pass
 
     @abstractmethod
+    async def getRandomSadEmoji(self) -> EmojiData:
+        pass
+
+    @abstractmethod
     async def replaceEmojisWithHumanNames(self, text: str) -> str:
         pass

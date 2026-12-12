@@ -1529,6 +1529,7 @@ triviaRepository: Final[TriviaRepositoryInterface] = TriviaRepository(
 )
 
 triviaTwitchEmoteHelper: Final[TriviaTwitchEmoteHelperInterface] = TriviaTwitchEmoteHelper(
+    emojiHelper = emojiHelper,
     trollmojiHelper = trollmojiHelper,
 )
 
@@ -1791,6 +1792,7 @@ recurringActionsHelper: Final[RecurringActionsHelperInterface] = RecurringAction
 
 recurringActionsWizard: Final[RecurringActionsWizardInterface] = RecurringActionsWizard(
     timber = timber,
+    timeZoneRepository = timeZoneRepository,
 )
 
 

@@ -1,4 +1,5 @@
-from datetime import timedelta
+from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Final
 
 from .actions.recurringActionType import RecurringActionType
@@ -8,37 +9,60 @@ from .wizards.cuteness.cutenessWizard import CutenessWizard
 from .wizards.superTrivia.superTriviaWizard import SuperTriviaWizard
 from .wizards.weather.weatherWizard import WeatherWizard
 from .wizards.wordOfTheDay.wordOfTheDayWizard import WordOfTheDayWizard
+from ..location.timeZoneRepositoryInterface import TimeZoneRepositoryInterface
 from ..misc import utils as utils
-from ..misc.timedDict import TimedDict
 from ..timber.timberInterface import TimberInterface
 
 
 class RecurringActionsWizard(RecurringActionsWizardInterface):
 
+    @dataclass(frozen = True, slots = True)
+    class WizardEntry:
+        wizard: AbsWizard
+        startDateTime: datetime
+        twitchChannelId: str
+
     def __init__(
         self,
         timber: TimberInterface,
-        timePerStep: timedelta = timedelta(minutes = 1),
+        timeZoneRepository: TimeZoneRepositoryInterface,
+        timePerStep: timedelta = timedelta(minutes = 1, seconds = 30),
     ):
         if not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
+        elif not isinstance(timeZoneRepository, TimeZoneRepositoryInterface):
+            raise TypeError(f'timeZoneRepository argument is malformed: \"{timeZoneRepository}\"')
         elif not isinstance(timePerStep, timedelta):
             raise TypeError(f'timePerStep argument is malformed: \"{timePerStep}\"')
 
         self.__timber: Final[TimberInterface] = timber
-        self.__wizards: Final[TimedDict[AbsWizard]] = TimedDict(timePerStep)
+        self.__timeZoneRepository: Final[TimeZoneRepositoryInterface] = timeZoneRepository
+        self.__timePerStep: Final[timedelta] = timePerStep
+
+        self.__wizards: Final[dict[str, RecurringActionsWizard.WizardEntry | None]] = dict()
 
     async def complete(self, twitchChannelId: str):
         if not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
 
-        del self.__wizards[twitchChannelId]
+        self.__wizards.pop(twitchChannelId, None)
 
     async def get(self, twitchChannelId: str) -> AbsWizard | None:
         if not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
 
-        return self.__wizards[twitchChannelId]
+        wizardEntry = self.__wizards.get(twitchChannelId, None)
+
+        if wizardEntry is None:
+            return None
+
+        now = self.__timeZoneRepository.getNow()
+
+        if wizardEntry.startDateTime + self.__timePerStep >= now:
+            return wizardEntry.wizard
+        else:
+            self.__wizards.pop(twitchChannelId, None)
+            return None
 
     async def start(
         self,
@@ -53,7 +77,9 @@ class RecurringActionsWizard(RecurringActionsWizardInterface):
         elif not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
 
-        existingWizard = self.__wizards[twitchChannelId]
+        existingWizard = await self.get(
+            twitchChannelId = twitchChannelId,
+        )
 
         if existingWizard is not None:
             self.__timber.log('RecurringActionsWizard', f'Starting a new wizard, which will clobber an existing wizard ({existingWizard=}) ({recurringActionType=}) ({twitchChannel=}) ({twitchChannelId=})')
@@ -101,8 +127,14 @@ class RecurringActionsWizard(RecurringActionsWizardInterface):
             twitchChannelId = twitchChannelId,
         )
 
-        self.__wizards[twitchChannelId] = wizard
-        self.__timber.log('RecurringActionsWizard', f'Started new Cuteness wizard for {twitchChannel}:{twitchChannelId}')
+        wizardEntry = RecurringActionsWizard.WizardEntry(
+            wizard = wizard,
+            startDateTime = self.__timeZoneRepository.getNow(),
+            twitchChannelId = twitchChannelId,
+        )
+
+        self.__wizards[twitchChannelId] = wizardEntry
+        self.__timber.log('RecurringActionsWizard', f'Started new Cuteness wizard ({wizardEntry=}) ({twitchChannelId=})')
 
         return wizard
 
@@ -121,8 +153,14 @@ class RecurringActionsWizard(RecurringActionsWizardInterface):
             twitchChannelId = twitchChannelId,
         )
 
-        self.__wizards[twitchChannelId] = wizard
-        self.__timber.log('RecurringActionsWizard', f'Started new Super Trivia wizard for {twitchChannel}:{twitchChannelId}')
+        wizardEntry = RecurringActionsWizard.WizardEntry(
+            wizard = wizard,
+            startDateTime = self.__timeZoneRepository.getNow(),
+            twitchChannelId = twitchChannelId,
+        )
+
+        self.__wizards[twitchChannelId] = wizardEntry
+        self.__timber.log('RecurringActionsWizard', f'Started new Super Trivia wizard ({wizardEntry=}) ({twitchChannelId=})')
 
         return wizard
 
@@ -141,8 +179,14 @@ class RecurringActionsWizard(RecurringActionsWizardInterface):
             twitchChannelId = twitchChannelId,
         )
 
-        self.__wizards[twitchChannelId] = wizard
-        self.__timber.log('RecurringActionsWizard', f'Started new Weather wizard for {twitchChannel}:{twitchChannelId}')
+        wizardEntry = RecurringActionsWizard.WizardEntry(
+            wizard = wizard,
+            startDateTime = self.__timeZoneRepository.getNow(),
+            twitchChannelId = twitchChannelId,
+        )
+
+        self.__wizards[twitchChannelId] = wizardEntry
+        self.__timber.log('RecurringActionsWizard', f'Started new Weather wizard ({wizardEntry=}) ({twitchChannelId=})')
 
         return wizard
 
@@ -161,7 +205,13 @@ class RecurringActionsWizard(RecurringActionsWizardInterface):
             twitchChannelId = twitchChannelId,
         )
 
-        self.__wizards[twitchChannelId] = wizard
-        self.__timber.log('RecurringActionsWizard', f'Started new Word Of The Day wizard for {twitchChannel}:{twitchChannelId}')
+        wizardEntry = RecurringActionsWizard.WizardEntry(
+            wizard = wizard,
+            startDateTime = self.__timeZoneRepository.getNow(),
+            twitchChannelId = twitchChannelId,
+        )
+
+        self.__wizards[twitchChannelId] = wizardEntry
+        self.__timber.log('RecurringActionsWizard', f'Started new Word of the Day wizard ({wizardEntry=}) ({twitchChannelId=})')
 
         return wizard
