@@ -28,7 +28,9 @@ class StartNewSuperTriviaGameAction(AbsTriviaAction):
         twitchChannelId: str,
         triviaFetchOptions: TriviaFetchOptions,
     ):
-        super().__init__(actionId = actionId)
+        super().__init__(
+            actionId = actionId,
+        )
 
         if not utils.isValidBool(isQueueActionConsumed):
             raise TypeError(f'isQueueActionConsumed argument is malformed: \"{isQueueActionConsumed}\"')

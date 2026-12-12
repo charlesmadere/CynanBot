@@ -18,7 +18,9 @@ class CheckSuperAnswerTriviaAction(AbsTriviaAction):
         userLogin: str,
         userName: str,
     ):
-        super().__init__(actionId = actionId)
+        super().__init__(
+            actionId = actionId,
+        )
 
         if answer is not None and not isinstance(answer, str):
             raise TypeError(f'answer argument is malformed: \"{answer}\"')
