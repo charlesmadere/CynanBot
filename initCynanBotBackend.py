@@ -1965,6 +1965,7 @@ pointRedemptions: Final[Collection[AbsChannelPointRedemption | None]] = frozense
     ),
     UpdateStreamTitleFoodEmojiPointRedemption(
         emojiHelper = emojiHelper,
+        randomUtils = randomUtils,
         timber = timber,
         twitchChannelInformationHelper = twitchChannelInformationHelper,
         twitchChatMessenger = twitchChatMessenger,
