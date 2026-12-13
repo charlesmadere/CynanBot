@@ -1412,7 +1412,7 @@ class TriviaAnswerChecker(TriviaAnswerCheckerInterface):
             yield 'acquit'
         if word == 'athiest':
             yield 'atheist'
-        if word == 'basicly':
+        if word in { 'basicly', 'basicaly' }:
             yield 'basically'
         if word in { 'brocolli', 'broccolli' }:
             yield 'broccoli'
@@ -1443,9 +1443,9 @@ class TriviaAnswerChecker(TriviaAnswerCheckerInterface):
             yield 'laid'
         if word in { 'manoover', 'menoover', 'meneuver' }:
             yield 'maneuver'
-        if word == 'mispell':
+        if word in { 'mispel', 'mispell' }:
             yield 'misspell'
-        if word in { 'ocassion', 'occassion' }:
+        if word in { 'ocasion', 'ocassion', 'occassion' }:
             yield 'occasion'
         if word in { 'plagarism', 'plagarize' }:
             yield 'plagiarism'
@@ -1458,6 +1458,10 @@ class TriviaAnswerChecker(TriviaAnswerCheckerInterface):
             yield 'separate'
         if word in { 'temperture', 'tempreture', 'temprature', 'temparature' }:
             yield 'temperature'
+        if word == 'th':
+            yield 'the'
+        if word in { 'their', 'ther', 'theyr', 'theyre' }:
+            yield 'there'
         if word in { 'tommorow', 'tommorrow' }:
             yield 'tomorrow'
         if word == 'untill':
@@ -1488,6 +1492,8 @@ class TriviaAnswerChecker(TriviaAnswerCheckerInterface):
             yield 'and'
         if word in { 'pow', 'powr', 'pwr' }:
             yield 'power'
+        if word in { 'wat', 'waht' }:
+            yield 'what'
 
         # other
         if word == 'ac':

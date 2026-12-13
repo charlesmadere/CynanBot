@@ -25,6 +25,18 @@ class EmojiHelper(EmojiHelperInterface):
         self.__emojiRepository: Final[EmojiRepositoryInterface] = emojiRepository
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
 
+    async def getAllFoodAndDrinkEmoji(self) -> frozenset[EmojiData]:
+        allCategoryEmoji = await self.__emojiRepository.fetchEmojiCategory(
+            category = 'Food & Drink',
+        )
+
+        frozenCategoryEmoji: frozenset[EmojiData] = frozenset(allCategoryEmoji)
+
+        if len(frozenCategoryEmoji) == 0:
+            raise RuntimeError(f'Failed to find any \"Food & Drink\" emoji ({frozenCategoryEmoji=})')
+
+        return frozenCategoryEmoji
+
     async def getHumanNameForEmoji(self, emoji: str | None) -> str | None:
         if not utils.isValidStr(emoji):
             return None

@@ -1,15 +1,17 @@
 import traceback
 from dataclasses import dataclass
-from typing import Final
+from typing import Collection, Final
 
 import emoji
 from emoji import Token
+from frozenlist import FrozenList
 
 from .absChannelPointsRedemption import AbsChannelPointRedemption
 from .pointsRedemptionResult import PointsRedemptionResult
 from ..emojiHelper.emojiData import EmojiData
 from ..emojiHelper.emojiHelperInterface import EmojiHelperInterface
 from ..misc import utils as utils
+from ..misc.randomUtilsInterface import RandomUtilsInterface
 from ..timber.timberInterface import TimberInterface
 from ..twitch.channelInformationHelper.twitchChannelInformationHelperInterface import \
     TwitchChannelInformationHelperInterface
@@ -22,19 +24,23 @@ class UpdateStreamTitleFoodEmojiPointRedemption(AbsChannelPointRedemption):
 
     @dataclass(frozen = True, slots = True)
     class TitleAndEmoji:
-        newEmoji: EmojiData
-        attempts: int
-        newTitle: str
+        oldTitleEmojis: Collection[Token]
+        newChosenEmoji: EmojiData
+        randomizerAttempts: int
+        newChosenTitle: str
 
     def __init__(
         self,
         emojiHelper: EmojiHelperInterface,
+        randomUtils: RandomUtilsInterface,
         timber: TimberInterface,
         twitchChannelInformationHelper: TwitchChannelInformationHelperInterface,
         twitchChatMessenger: TwitchChatMessengerInterface,
     ):
         if not isinstance(emojiHelper, EmojiHelperInterface):
             raise TypeError(f'emojiHelper argument is malformed: \"{emojiHelper}\"')
+        elif not isinstance(randomUtils, RandomUtilsInterface):
+            raise TypeError(f'randomUtils argument is malformed: \"{randomUtils}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(twitchChannelInformationHelper, TwitchChannelInformationHelperInterface):
@@ -43,32 +49,47 @@ class UpdateStreamTitleFoodEmojiPointRedemption(AbsChannelPointRedemption):
             raise TypeError(f'twitchChatMessenger argument is malformed: \"{twitchChatMessenger}\"')
 
         self.__emojiHelper: Final[EmojiHelperInterface] = emojiHelper
+        self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
         self.__timber: Final[TimberInterface] = timber
         self.__twitchChannelInformationHelper: Final[TwitchChannelInformationHelperInterface] = twitchChannelInformationHelper
         self.__twitchChatMessenger: Final[TwitchChatMessengerInterface] = twitchChatMessenger
 
     async def __determineNextTitleAndEmoji(self, currentTitle: str) -> TitleAndEmoji:
-        emojiList: list[Token] = list(emoji.analyze(currentTitle))
+        allFoodAndDrinkEmoji = await self.__emojiHelper.getAllFoodAndDrinkEmoji()
 
-        newEmoji = await self.__emojiHelper.getRandomFoodAndDrinkEmoji()
-        attempts = 0
-        newTitle: str
+        allFoodAndDrinkEmojiChars: set[str] = set()
+        for foodAndDrinkEmoji in allFoodAndDrinkEmoji:
+            allFoodAndDrinkEmojiChars.add(foodAndDrinkEmoji.emoji)
 
-        if len(emojiList) >= 1:
-            existingEmoji = emojiList[0]
+        newChosenEmoji = self.__randomUtils.choice(allFoodAndDrinkEmoji)
+        randomizerAttempts = 0
+        newChosenTitle: str
 
-            while newEmoji.emoji == existingEmoji.value.emoji:
-                newEmoji = await self.__emojiHelper.getRandomFoodAndDrinkEmoji()
-                attempts += 1
+        currentTitleEmojis: FrozenList[Token] = FrozenList(emoji.analyze(currentTitle))
+        currentTitleEmojis.freeze()
 
-            newTitle = f'{currentTitle[0:existingEmoji.value.start]}{newEmoji.emoji}{currentTitle[existingEmoji.value.end:]}'
+        currentTitleFoodAndDrinkEmojis: list[Token] = list()
+
+        for currentTitleEmoji in currentTitleEmojis:
+            if currentTitleEmoji.value.emoji in allFoodAndDrinkEmojiChars:
+                currentTitleFoodAndDrinkEmojis.append(currentTitleEmoji)
+
+        if len(currentTitleFoodAndDrinkEmojis) >= 1:
+            existingEmoji = currentTitleEmojis[0]
+
+            while newChosenEmoji.emoji == existingEmoji.value.emoji:
+                newChosenEmoji = self.__randomUtils.choice(allFoodAndDrinkEmoji)
+                randomizerAttempts += 1
+
+            newChosenTitle = f'{currentTitle[0:existingEmoji.value.start]}{newChosenEmoji.emoji}{currentTitle[existingEmoji.value.end:]}'
         else:
-            newTitle = f'{newEmoji.emoji} {currentTitle}'
+            newChosenTitle = f'{newChosenEmoji.emoji} {currentTitle}'
 
         return UpdateStreamTitleFoodEmojiPointRedemption.TitleAndEmoji(
-            newEmoji = newEmoji,
-            attempts = attempts,
-            newTitle = newTitle,
+            oldTitleEmojis = currentTitleEmojis,
+            newChosenEmoji = newChosenEmoji,
+            randomizerAttempts = randomizerAttempts,
+            newChosenTitle = newChosenTitle,
         )
 
     async def handlePointsRedemption(
@@ -93,7 +114,7 @@ class UpdateStreamTitleFoodEmojiPointRedemption(AbsChannelPointRedemption):
 
         try:
             newTitle = await self.__twitchChannelInformationHelper.setTitle(
-                title = nextTitleAndEmoji.newTitle,
+                title = nextTitleAndEmoji.newChosenTitle,
                 twitchChannelId = pointsRedemption.twitchChannelId,
             )
         except Exception as e:
@@ -105,7 +126,7 @@ class UpdateStreamTitleFoodEmojiPointRedemption(AbsChannelPointRedemption):
             return PointsRedemptionResult.CONSUMED
 
         self.__twitchChatMessenger.send(
-            text = f'ⓘ New stream title food emoji is {nextTitleAndEmoji.newEmoji.emoji} {nextTitleAndEmoji.newEmoji.name}',
+            text = f'ⓘ New stream title food emoji is {nextTitleAndEmoji.newChosenEmoji.emoji} {nextTitleAndEmoji.newChosenEmoji.name}',
             twitchChannelId = pointsRedemption.twitchChannelId,
         )
 

@@ -6,6 +6,10 @@ from .emojiData import EmojiData
 class EmojiHelperInterface(ABC):
 
     @abstractmethod
+    async def getAllFoodAndDrinkEmoji(self) -> frozenset[EmojiData]:
+        pass
+
+    @abstractmethod
     async def getHumanNameForEmoji(self, emoji: str | None) -> str | None:
         pass
 
