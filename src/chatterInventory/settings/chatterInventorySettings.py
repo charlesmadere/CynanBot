@@ -46,7 +46,7 @@ class ChatterInventorySettings(ChatterInventorySettingsInterface):
         ),
         defaultCrowdMicItemDetails: CrowdMicItemDetails = CrowdMicItemDetails(
             durationSeconds = 210, # 3 minutes 30 seconds
-            inventoryMax = None,
+            inventoryMax = 1,
         ),
         defaultGashaponItemDetails: GashaponItemDetails = GashaponItemDetails(
             pullRates = frozendict({
@@ -73,6 +73,12 @@ class ChatterInventorySettings(ChatterInventorySettingsInterface):
                     iterations = 1,
                     maximumPullAmount = 1,
                     minimumPullAmount = 1,
+                ),
+                ChatterItemType.CROWD_MIC: GashaponItemPullRate(
+                    pullRate = 0.002,
+                    iterations = 1,
+                    maximumPullAmount = 1,
+                    minimumPullAmount = 0,
                 ),
                 ChatterItemType.GASHAPON: GashaponItemPullRate(
                     pullRate = 0.01,

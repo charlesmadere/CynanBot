@@ -308,8 +308,29 @@ class ChatterItemEventHandler(ChatterItemEventListener):
         self,
         event: CrowdMicAlreadyStartedItemEvent,
     ):
+        crowdMicAmount: int | None = None
+
+        if event.updatedInventory is not None:
+            crowdMicAmount = event.updatedInventory[ChatterItemType.CROWD_MIC]
+
+        if crowdMicAmount is None or crowdMicAmount < 1:
+            self.__twitchChatMessenger.send(
+                text = f'⚠ Sorry, a crowd microphone is already in progress!',
+                twitchChannelId = event.twitchChannelId,
+                replyMessageId = event.twitchChatMessageId,
+            )
+            return
+
+        crowdMicAmountString = locale.format_string("%d", crowdMicAmount, grouping = True)
+        quantityString: str
+
+        if crowdMicAmount == 1:
+            quantityString = ChatterItemType.CROWD_MIC.humanName
+        else:
+            quantityString = ChatterItemType.CROWD_MIC.pluralHumanName
+
         self.__twitchChatMessenger.send(
-            text = f'⚠ Sorry, a crowd microphone is already in progress!',
+            text = f'🎤 You now have {crowdMicAmountString} {quantityString}!',
             twitchChannelId = event.twitchChannelId,
             replyMessageId = event.twitchChatMessageId,
         )
@@ -454,7 +475,7 @@ class ChatterItemEventHandler(ChatterItemEventListener):
 
         if gashaponAmount > 1:
             gashaponAmountString = locale.format_string("%d", gashaponAmount, grouping = True)
-            suffixString = f'You now have {gashaponAmountString} {ChatterItemType.GASHAPON.pluralHumanName}'
+            suffixString = f'You now have {gashaponAmountString} {ChatterItemType.GASHAPON.pluralHumanName}!'
 
         self.__twitchChatMessenger.send(
             text = f'{event.hypeEmote} Congrats, {ChatterItemType.GASHAPON.humanName} get! {suffixString}',
