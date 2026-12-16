@@ -115,7 +115,7 @@ class ChatterInventorySettings(ChatterInventorySettingsInterface):
         defaultMaxWatchStreakGashaponRewards: int = 3,
         defaultWatchStreakRewardInterval: int = 50,
         defaultTm36ItemDetails: Tm36ItemDetails = Tm36ItemDetails(
-            dudSpecialEffectChance = 0.08,
+            dudSpecialEffectChance = 0.03,
             inventoryMax = None,
             maxDurationSeconds = 300, # 5 minutes
             minDurationSeconds = 150, # 2 minutes 30 seconds
