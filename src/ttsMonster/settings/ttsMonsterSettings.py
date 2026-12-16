@@ -24,7 +24,7 @@ class TtsMonsterSettings(TtsMonsterSettingsInterface):
             TtsMonsterVoice.SPONGEBOB: 36,
             TtsMonsterVoice.SHADOW: 36,
         }),
-        defaultVoiceVolume: int | None = 62,
+        defaultVoiceVolume: int | None = 64,
         defaultDonationPrefixConfig: TtsMonsterDonationPrefixConfig = TtsMonsterDonationPrefixConfig.IF_MESSAGE_IS_BLANK,
         defaultVoice: TtsMonsterVoice = TtsMonsterVoice.BRIAN,
     ):
