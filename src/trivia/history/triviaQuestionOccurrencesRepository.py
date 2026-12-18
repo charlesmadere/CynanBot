@@ -174,7 +174,7 @@ class TriviaQuestionOccurrencesRepository(TriviaQuestionOccurrencesRepositoryInt
                             triviasource text NOT NULL,
                             PRIMARY KEY (triviaid, triviasource)
                         )
-                    '''
+                    ''',
                 )
 
             case DatabaseType.SQLITE:
@@ -186,7 +186,7 @@ class TriviaQuestionOccurrencesRepository(TriviaQuestionOccurrencesRepositoryInt
                             triviasource TEXT NOT NULL,
                             PRIMARY KEY (triviaid, triviasource)
                         ) STRICT
-                    '''
+                    ''',
                 )
 
             case _:
