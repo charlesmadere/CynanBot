@@ -134,31 +134,31 @@ class TriviaRepository(TriviaRepositoryInterface):
         elif triviaRetrySleepTimeSeconds < 0.25 or triviaRetrySleepTimeSeconds > 3:
             raise ValueError(f'triviaRetrySleepTimeSeconds argument is out of bounds: {triviaRetrySleepTimeSeconds}')
 
-        self.__backgroundTaskHelper: BackgroundTaskHelperInterface = backgroundTaskHelper
-        self.__bongoTriviaQuestionRepository: TriviaQuestionRepositoryInterface = bongoTriviaQuestionRepository
-        self.__funtoonTriviaQuestionRepository: TriviaQuestionRepositoryInterface = funtoonTriviaQuestionRepository
-        self.__glacialTriviaQuestionRepository: TriviaQuestionRepositoryInterface | None = glacialTriviaQuestionRepository
-        self.__jServiceTriviaQuestionRepository: TriviaQuestionRepositoryInterface | None = jServiceTriviaQuestionRepository
-        self.__lotrTriviaQuestionRepository: TriviaQuestionRepositoryInterface | None = lotrTriviaQuestionRepository
-        self.__millionaireTriviaQuestionRepository: TriviaQuestionRepositoryInterface = millionaireTriviaQuestionRepository
-        self.__openTriviaDatabaseTriviaQuestionRepository: TriviaQuestionRepositoryInterface = openTriviaDatabaseTriviaQuestionRepository
-        self.__openTriviaQaTriviaQuestionRepository: TriviaQuestionRepositoryInterface = openTriviaQaTriviaQuestionRepository
-        self.__pkmnTriviaQuestionRepository: TriviaQuestionRepositoryInterface = pkmnTriviaQuestionRepository
-        self.__quizApiTriviaQuestionRepository: TriviaQuestionRepositoryInterface | None = quizApiTriviaQuestionRepository
-        self.__timber: TimberInterface = timber
-        self.__triviaDatabaseTriviaQuestionRepository: TriviaQuestionRepositoryInterface = triviaDatabaseTriviaQuestionRepository
-        self.__triviaQuestionCompanyTriviaQuestionRepository: TriviaQuestionRepositoryInterface = triviaQuestionCompanyTriviaQuestionRepository
-        self.__triviaQuestionOccurrencesRepository: TriviaQuestionOccurrencesRepositoryInterface = triviaQuestionOccurrencesRepository
-        self.__triviaScraper: TriviaScraperInterface | None = triviaScraper
-        self.__triviaSettings: TriviaSettingsInterface = triviaSettings
-        self.__triviaSourceInstabilityHelper: TriviaSourceInstabilityHelper = triviaSourceInstabilityHelper
-        self.__triviaVerifier: TriviaVerifierInterface = triviaVerifier
-        self.__twitchHandleProvider: TwitchHandleProviderInterface = twitchHandleProvider
+        self.__backgroundTaskHelper: Final[BackgroundTaskHelperInterface] = backgroundTaskHelper
+        self.__bongoTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = bongoTriviaQuestionRepository
+        self.__funtoonTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = funtoonTriviaQuestionRepository
+        self.__glacialTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface | None] = glacialTriviaQuestionRepository
+        self.__jServiceTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface | None] = jServiceTriviaQuestionRepository
+        self.__lotrTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface | None] = lotrTriviaQuestionRepository
+        self.__millionaireTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = millionaireTriviaQuestionRepository
+        self.__openTriviaDatabaseTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = openTriviaDatabaseTriviaQuestionRepository
+        self.__openTriviaQaTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = openTriviaQaTriviaQuestionRepository
+        self.__pkmnTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = pkmnTriviaQuestionRepository
+        self.__quizApiTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface | None] = quizApiTriviaQuestionRepository
+        self.__timber: Final[TimberInterface] = timber
+        self.__triviaDatabaseTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = triviaDatabaseTriviaQuestionRepository
+        self.__triviaQuestionCompanyTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = triviaQuestionCompanyTriviaQuestionRepository
+        self.__triviaQuestionOccurrencesRepository: Final[TriviaQuestionOccurrencesRepositoryInterface] = triviaQuestionOccurrencesRepository
+        self.__triviaScraper: Final[TriviaScraperInterface | None] = triviaScraper
+        self.__triviaSettings: Final[TriviaSettingsInterface] = triviaSettings
+        self.__triviaSourceInstabilityHelper: Final[TriviaSourceInstabilityHelper] = triviaSourceInstabilityHelper
+        self.__triviaVerifier: Final[TriviaVerifierInterface] = triviaVerifier
+        self.__twitchHandleProvider: Final[TwitchHandleProviderInterface] = twitchHandleProvider
         self.__twitchUserIdsRepository: Final[TwitchUserIdsRepositoryInterface] = twitchUserIdsRepository
-        self.__willFryTriviaQuestionRepository: TriviaQuestionRepositoryInterface = willFryTriviaQuestionRepository
-        self.__wwtbamTriviaQuestionRepository: TriviaQuestionRepositoryInterface = wwtbamTriviaQuestionRepository
-        self.__spoolerLoopSleepTimeSeconds: float = spoolerLoopSleepTimeSeconds
-        self.__triviaRetrySleepTimeSeconds: float = triviaRetrySleepTimeSeconds
+        self.__willFryTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = willFryTriviaQuestionRepository
+        self.__wwtbamTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = wwtbamTriviaQuestionRepository
+        self.__spoolerLoopSleepTimeSeconds: Final[float] = spoolerLoopSleepTimeSeconds
+        self.__triviaRetrySleepTimeSeconds: Final[float] = triviaRetrySleepTimeSeconds
 
         self.__isSpoolerStarted: bool = False
         self.__triviaSourceToRepositoryMap: frozendict[TriviaSource, TriviaQuestionRepositoryInterface | None] = self.__createTriviaSourceToRepositoryMap()
@@ -196,8 +196,7 @@ class TriviaRepository(TriviaRepositoryInterface):
         randomlyChosenTriviaRepository = self.__triviaSourceToRepositoryMap[randomlyChosenTriviaSource]
 
         if not isinstance(randomlyChosenTriviaRepository, TriviaQuestionRepositoryInterface):
-            # this scenario should definitely be impossible, but the Python type checking was
-            # getting angry without this check
+            # this scenario should definitely be impossible, but the Python type checking was angry
             raise RuntimeError(f'Couldn\'t retrieve corresponding TriviaQuestionRepository from given randomlyChosenTriviaSource ({triviaFetchOptions=}) ({allTriviaSourcesAndProperties=}) ({currentlyInvalidTriviaSources=}) ({randomlyChosenTriviaSource=}) ({randomlyChosenTriviaRepository=}) ({self.__triviaSourceToRepositoryMap=})')
 
         return randomlyChosenTriviaRepository
@@ -234,16 +233,16 @@ class TriviaRepository(TriviaRepositoryInterface):
 
         if triviaFetchOptions.requiredTriviaSource is not None:
             invalidTriviaSources = await self.__getCurrentlyInvalidTriviaSources(
-                triviaFetchOptions = triviaFetchOptions
+                triviaFetchOptions = triviaFetchOptions,
             )
 
             if triviaFetchOptions.requiredTriviaSource in invalidTriviaSources:
-                raise UnavailableTriviaSourceException("Trivia source is currently invalid")
+                raise UnavailableTriviaSourceException(f'Required trivia source is currently invalid ({invalidTriviaSources=}) ({triviaFetchOptions=})')
 
             triviaSource = self.__triviaSourceToRepositoryMap[triviaFetchOptions.requiredTriviaSource]
 
             if triviaSource is None:
-                raise UnavailableTriviaSourceException("Unable to fetch trivia source from trivia source repository map")
+                raise UnavailableTriviaSourceException(f'Unable to fetch trivia source from trivia source repository map ({triviaSource=}) ({triviaFetchOptions=})')
             else:
                 return triviaSource
 
@@ -289,22 +288,24 @@ class TriviaRepository(TriviaRepositoryInterface):
                 try:
                     question = await triviaQuestionRepository.fetchTriviaQuestion(triviaFetchOptions)
                 except (NoTriviaCorrectAnswersException, NoTriviaMultipleChoiceResponsesException, NoTriviaQuestionException) as e:
-                    self.__timber.log('TriviaRepository', f'Failed to fetch trivia question due to malformed data (trivia source was \"{triviaSource}\")', e, traceback.format_exc())
+                    self.__timber.log('TriviaRepository', f'Failed to fetch trivia question due to malformed data ({triviaSource=})', e, traceback.format_exc())
                 except GenericTriviaNetworkException as e:
                     errorCount = self.__triviaSourceInstabilityHelper.incrementErrorCount(triviaSource)
-                    self.__timber.log('TriviaRepository', f'Encountered network Exception when fetching trivia question (trivia source was \"{triviaSource}\") (new error count is {errorCount})', e, traceback.format_exc())
+                    self.__timber.log('TriviaRepository', f'Encountered network Exception when fetching trivia question ({triviaSource=}) (new error count: {errorCount})', e, traceback.format_exc())
                 except MalformedTriviaJsonException as e:
                     errorCount = self.__triviaSourceInstabilityHelper.incrementErrorCount(triviaSource)
-                    self.__timber.log('TriviaRepository', f'Encountered malformed JSON Exception when fetching trivia question (trivia source was \"{triviaSource}\") (new error count is {errorCount})', e, traceback.format_exc())
+                    self.__timber.log('TriviaRepository', f'Encountered malformed JSON Exception when fetching trivia question ({triviaSource=}) (new error count: {errorCount})', e, traceback.format_exc())
                 except Exception as e:
                     errorCount = self.__triviaSourceInstabilityHelper.incrementErrorCount(triviaSource)
-                    self.__timber.log('TriviaRepository', f'Encountered unknown Exception when fetching trivia question (trivia source was \"{triviaSource}\") (new error count is {errorCount})', e, traceback.format_exc())
+                    self.__timber.log('TriviaRepository', f'Encountered unknown Exception when fetching trivia question ({triviaSource=}) (new error count: {errorCount})', e, traceback.format_exc())
 
             if question is not None and await self.__verifyTriviaQuestionContent(
                 question = question,
                 triviaFetchOptions = triviaFetchOptions,
             ):
-                await self.__scrapeAndStore(question)
+                await self.__scrapeAndStore(
+                    question = question,
+                )
 
                 if await self.__verifyTriviaQuestionIsNotDuplicate(
                     question = question,
@@ -357,10 +358,9 @@ class TriviaRepository(TriviaRepositoryInterface):
 
         currentlyUnstableTriviaSources = await self.__getCurrentlyUnstableTriviaSources()
         currentlyInvalidTriviaSources.update(currentlyUnstableTriviaSources)
-
         return frozenset(currentlyInvalidTriviaSources)
 
-    async def __getCurrentlyUnstableTriviaSources(self) -> set[TriviaSource]:
+    async def __getCurrentlyUnstableTriviaSources(self) -> frozenset[TriviaSource]:
         instabilityThreshold = await self.__triviaSettings.getTriviaSourceInstabilityThreshold()
         unstableTriviaSources: set[TriviaSource] = set()
 
@@ -368,7 +368,7 @@ class TriviaRepository(TriviaRepositoryInterface):
             if self.__triviaSourceInstabilityHelper[triviaSource] >= instabilityThreshold:
                 unstableTriviaSources.add(triviaSource)
 
-        return unstableTriviaSources
+        return frozenset(unstableTriviaSources)
 
     async def __getTwitchChannelId(self) -> str:
         twitchChannelId = self.__twitchChannelId
@@ -450,7 +450,9 @@ class TriviaRepository(TriviaRepositoryInterface):
         triviaScraper = self.__triviaScraper
 
         if triviaScraper is not None:
-            await triviaScraper.store(question)
+            await triviaScraper.store(
+                question = question,
+            )
 
     async def __spoolNewSuperTriviaQuestion(self):
         if self.__superTriviaQuestionSpool.qsize() >= await self.__triviaSettings.getMaxSuperTriviaQuestionSpoolSize():
@@ -459,7 +461,7 @@ class TriviaRepository(TriviaRepositoryInterface):
         triviaFetchOptions = TriviaFetchOptions(
             twitchChannel = await self.__twitchHandleProvider.getTwitchHandle(),
             twitchChannelId = await self.__getTwitchChannelId(),
-            questionAnswerTriviaConditions = QuestionAnswerTriviaConditions.REQUIRED
+            questionAnswerTriviaConditions = QuestionAnswerTriviaConditions.REQUIRED,
         )
 
         self.__timber.log('TriviaRepository', f'Spooling up a super trivia question (current qsize: {self.__superTriviaQuestionSpool.qsize()})')
@@ -470,33 +472,36 @@ class TriviaRepository(TriviaRepositoryInterface):
         try:
             question = await triviaQuestionRepository.fetchTriviaQuestion(triviaFetchOptions)
         except (NoTriviaCorrectAnswersException, NoTriviaMultipleChoiceResponsesException, NoTriviaQuestionException) as e:
-            self.__timber.log('TriviaRepository', f'Failed to fetch trivia question for spool due to malformed data ({triviaSource=}): {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaRepository', f'Failed to fetch trivia question for spool due to malformed data ({triviaSource=})', e, traceback.format_exc())
         except GenericTriviaNetworkException as e:
             self.__triviaSourceInstabilityHelper.incrementErrorCount(triviaSource)
-            self.__timber.log('TriviaRepository', f'Encountered network Exception when fetching super trivia question for spool ({triviaSource=}): {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaRepository', f'Encountered network Exception when fetching super trivia question for spool ({triviaSource=})', e, traceback.format_exc())
         except MalformedTriviaJsonException as e:
             self.__triviaSourceInstabilityHelper.incrementErrorCount(triviaSource)
-            self.__timber.log('TriviaRepository', f'Encountered malformed JSON Exception when fetching super trivia question for spool ({triviaSource=}): {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaRepository', f'Encountered malformed JSON Exception when fetching super trivia question for spool ({triviaSource=})', e, traceback.format_exc())
         except Exception as e:
             self.__triviaSourceInstabilityHelper.incrementErrorCount(triviaSource)
-            self.__timber.log('TriviaRepository', f'Encountered unknown Exception when fetching super trivia question for spool ({triviaSource=}): {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaRepository', f'Encountered unknown Exception when fetching super trivia question for spool ({triviaSource=})', e, traceback.format_exc())
 
         if question is None:
             return
         elif not isinstance(question, QuestionAnswerTriviaQuestion) or question.triviaType is not TriviaQuestionType.QUESTION_ANSWER:
-            self.__timber.log('TriviaRepository', f'Encountered unexpected super trivia question type when spooling a super trivia question ({question=})')
+            self.__timber.log('TriviaRepository', f'Encountered unexpected super trivia question type when spooling a super trivia question ({question=}) ({triviaFetchOptions=})')
             return
 
         if not await self.__verifyTriviaQuestionContent(
             question = question,
-            triviaFetchOptions = triviaFetchOptions
+            triviaFetchOptions = triviaFetchOptions,
         ):
-            self.__timber.log('TriviaRepository', f'Encountered bad trivia question content when spooling a super trivia question ({question=})')
+            self.__timber.log('TriviaRepository', f'Encountered bad trivia question content when spooling a super trivia question ({question=}) ({triviaFetchOptions=})')
             return
 
         self.__superTriviaQuestionSpool.put(question)
         self.__timber.log('TriviaRepository', f'Finished spooling up a super trivia question (new qsize: {self.__superTriviaQuestionSpool.qsize()})')
-        await self.__scrapeAndStore(question)
+
+        await self.__scrapeAndStore(
+            question = question,
+        )
 
     async def __spoolNewTriviaQuestion(self):
         if self.__triviaQuestionSpool.qsize() >= await self.__triviaSettings.getMaxTriviaQuestionSpoolSize():
@@ -505,7 +510,7 @@ class TriviaRepository(TriviaRepositoryInterface):
         triviaFetchOptions = TriviaFetchOptions(
             twitchChannel = await self.__twitchHandleProvider.getTwitchHandle(),
             twitchChannelId = await self.__getTwitchChannelId(),
-            questionAnswerTriviaConditions = QuestionAnswerTriviaConditions.NOT_ALLOWED
+            questionAnswerTriviaConditions = QuestionAnswerTriviaConditions.NOT_ALLOWED,
         )
 
         self.__timber.log('TriviaRepository', f'Spooling up a trivia question (current qsize: {self.__triviaQuestionSpool.qsize()})')
@@ -516,33 +521,36 @@ class TriviaRepository(TriviaRepositoryInterface):
         try:
             question = await triviaQuestionRepository.fetchTriviaQuestion(triviaFetchOptions)
         except (NoTriviaCorrectAnswersException, NoTriviaMultipleChoiceResponsesException, NoTriviaQuestionException) as e:
-            self.__timber.log('TriviaRepository', f'Failed to fetch trivia question for spool due to malformed data ({triviaSource=}): {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaRepository', f'Failed to fetch trivia question for spool due to malformed data ({triviaSource=})', e, traceback.format_exc())
         except GenericTriviaNetworkException as e:
             self.__triviaSourceInstabilityHelper.incrementErrorCount(triviaSource)
-            self.__timber.log('TriviaRepository', f'Encountered network Exception when fetching trivia question for spool ({triviaSource=}): {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaRepository', f'Encountered network Exception when fetching trivia question for spool ({triviaSource=})', e, traceback.format_exc())
         except MalformedTriviaJsonException as e:
             self.__triviaSourceInstabilityHelper.incrementErrorCount(triviaSource)
-            self.__timber.log('TriviaRepository', f'Encountered malformed JSON Exception when fetching trivia question for spool ({triviaSource=}): {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaRepository', f'Encountered malformed JSON Exception when fetching trivia question for spool ({triviaSource=})', e, traceback.format_exc())
         except Exception as e:
             self.__triviaSourceInstabilityHelper.incrementErrorCount(triviaSource)
-            self.__timber.log('TriviaRepository', f'Encountered unknown Exception when fetching trivia question for spool ({triviaSource=}): {e}', e, traceback.format_exc())
+            self.__timber.log('TriviaRepository', f'Encountered unknown Exception when fetching trivia question for spool ({triviaSource=})', e, traceback.format_exc())
 
         if question is None:
             return
         elif isinstance(question, QuestionAnswerTriviaQuestion) or question.triviaType is TriviaQuestionType.QUESTION_ANSWER:
-            self.__timber.log('TriviaRepository', f'Encountered unexpected trivia question type when spooling a trivia question ({question=})')
+            self.__timber.log('TriviaRepository', f'Encountered unexpected trivia question type when spooling a trivia question ({question=}) ({triviaFetchOptions=})')
             return
 
         if not await self.__verifyTriviaQuestionContent(
             question = question,
-            triviaFetchOptions = triviaFetchOptions
+            triviaFetchOptions = triviaFetchOptions,
         ):
-            self.__timber.log('TriviaRepository', f'Encountered bad trivia question content when spooling a trivia question ({question=})')
+            self.__timber.log('TriviaRepository', f'Encountered bad trivia question content when spooling a trivia question ({question=}) ({triviaFetchOptions=})')
             return
 
         self.__triviaQuestionSpool.put(question)
         self.__timber.log('TriviaRepository', f'Finished spooling up a trivia question (new qsize: {self.__triviaQuestionSpool.qsize()})')
-        await self.__scrapeAndStore(question)
+
+        await self.__scrapeAndStore(
+            question = question,
+        )
 
     def start(self):
         if self.__isSpoolerStarted:
@@ -579,7 +587,7 @@ class TriviaRepository(TriviaRepositoryInterface):
 
         triviaContentCode = await self.__triviaVerifier.checkContent(
             question = question,
-            triviaFetchOptions = triviaFetchOptions
+            triviaFetchOptions = triviaFetchOptions,
         )
 
         if triviaContentCode is TriviaContentCode.OK:
@@ -604,12 +612,12 @@ class TriviaRepository(TriviaRepositoryInterface):
         triviaContentCode = await self.__triviaVerifier.checkHistory(
             question = question,
             emote = emote,
-            triviaFetchOptions = triviaFetchOptions
+            triviaFetchOptions = triviaFetchOptions,
         )
 
         if triviaContentCode is TriviaContentCode.OK:
             await self.__triviaQuestionOccurrencesRepository.incrementOccurrencesFromQuestion(
-                triviaQuestion = question
+                triviaQuestion = question,
             )
 
             return True
