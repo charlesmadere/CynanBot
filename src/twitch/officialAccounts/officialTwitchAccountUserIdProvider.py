@@ -22,6 +22,7 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         kiawaBotUserId: str | None = '786820295',
         kofiStreamBot: str | None = '431199284',
         mandooBotUserId: str | None = '761337972',
+        marvelRivalsUserId: str | None = '993419763',
         minecraftUserId: str | None = '112568845',
         moobotUserId: str | None = '1564983',
         nightBotUserId: str | None = '19264788',
@@ -73,6 +74,8 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
             raise TypeError(f'kofiStreamBot argument is malformed: \"{kofiStreamBot}\"')
         elif mandooBotUserId is not None and not isinstance(mandooBotUserId, str):
             raise TypeError(f'mandooBotUserId argument is malformed: \"{mandooBotUserId}\"')
+        elif marvelRivalsUserId is not None and not isinstance(marvelRivalsUserId, str):
+            raise TypeError(f'marvelRivalsUserId argument is malformed: \"{marvelRivalsUserId}\"')
         elif minecraftUserId is not None and not isinstance(minecraftUserId, str):
             raise TypeError(f'minecraftUserId argument is malformed: \"{minecraftUserId}\"')
         elif moobotUserId is not None and not isinstance(moobotUserId, str):
@@ -132,6 +135,7 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         self.__kiawaBotUserId: Final[str | None] = kiawaBotUserId
         self.__kofiStreamBot: Final[str | None] = kofiStreamBot
         self.__mandooBotUserId: Final[str | None] = mandooBotUserId
+        self.__marvelRivalsUserId: Final[str | None] = marvelRivalsUserId
         self.__minecraftUserId: Final[str | None] = minecraftUserId
         self.__moobotUserId: Final[str | None] = moobotUserId
         self.__nightBotUserId: Final[str | None] = nightBotUserId
@@ -209,6 +213,10 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         mandooBotUserId = await self.getMandooBotUserId()
         if utils.isValidStr(mandooBotUserId):
             allUserIds.add(mandooBotUserId)
+
+        marvelRivalsUserId = await self.getMarvelRivalsUserId()
+        if utils.isValidStr(marvelRivalsUserId):
+            allUserIds.add(marvelRivalsUserId)
 
         minecraftUserId = await self.getMinecraftUserId()
         if utils.isValidStr(minecraftUserId):
@@ -335,6 +343,9 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
 
     async def getMandooBotUserId(self) -> str | None:
         return self.__mandooBotUserId
+
+    async def getMarvelRivalsUserId(self) -> str | None:
+        return self.__marvelRivalsUserId
 
     async def getMinecraftUserId(self) -> str | None:
         return self.__minecraftUserId
