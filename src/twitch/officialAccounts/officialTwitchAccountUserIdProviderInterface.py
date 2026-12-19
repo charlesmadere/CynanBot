@@ -64,6 +64,10 @@ class OfficialTwitchAccountUserIdProviderInterface(ABC):
         pass
 
     @abstractmethod
+    async def getMarvelRivalsUserId(self) -> str | None:
+        pass
+
+    @abstractmethod
     async def getMinecraftUserId(self) -> str | None:
         pass
 
