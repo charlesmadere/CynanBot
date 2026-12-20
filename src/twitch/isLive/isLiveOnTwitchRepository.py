@@ -115,7 +115,7 @@ class IsLiveOnTwitchRepository(IsLiveOnTwitchRepositoryInterface):
             self.__timber.log('IsLiveOnTwitchRepository', f'No Twitch access token available to check for live user details ({twitchChannelIdsToFetch=}) ({administratorUserId=})')
             return
 
-        now = datetime.now(self.__timeZoneRepository.getDefault())
+        now = self.__timeZoneRepository.getNow()
 
         try:
             streamsResponse = await self.__twitchApiService.fetchStreams(
@@ -160,7 +160,7 @@ class IsLiveOnTwitchRepository(IsLiveOnTwitchRepositoryInterface):
         twitchChannelIds: frozenset[str],
         twitchChannelIdToLiveStatus: dict[str, bool],
     ):
-        now = datetime.now(self.__timeZoneRepository.getDefault())
+        now = self.__timeZoneRepository.getNow()
 
         for twitchChannelId in twitchChannelIds:
             cachedEntry = self.__cache.get(twitchChannelId, None)

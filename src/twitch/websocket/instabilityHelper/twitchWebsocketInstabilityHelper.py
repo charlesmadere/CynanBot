@@ -34,7 +34,7 @@ class TwitchWebsocketInstabilityHelper(TwitchWebsocketInstabilityHelperInterface
         if not isinstance(key, TwitchWebsocketUser):
             raise TypeError(f'key argument is malformed: \"{key}\"')
 
-        now = datetime.now(self.__timeZoneRepository.getDefault())
+        now = self.__timeZoneRepository.getNow()
         lastErrorTime = self.__times.get(key, None)
 
         if lastErrorTime is not None and now - lastErrorTime <= self.__fallOffTimeDelta:
@@ -47,7 +47,7 @@ class TwitchWebsocketInstabilityHelper(TwitchWebsocketInstabilityHelperInterface
         if not isinstance(key, TwitchWebsocketUser):
             raise TypeError(f'key argument is malformed: \"{key}\"')
 
-        now = datetime.now(self.__timeZoneRepository.getDefault())
+        now = self.__timeZoneRepository.getNow()
         lastErrorTime = self.__times.get(key, None)
         self.__times[key] = now
         newErrorCount = 0

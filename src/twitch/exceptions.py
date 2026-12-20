@@ -1,7 +1,4 @@
-class TimeoutDurationSecondsTooLongException(Exception):
-
-    def __init__(self, message: str):
-        super().__init__(message)
+from typing import Final
 
 
 class TwitchAccessTokenMissingException(Exception):
@@ -38,7 +35,7 @@ class TwitchStatusCodeException(Exception):
 
     def __init__(self, statusCode: int, message: str):
         super().__init__(statusCode, message)
-        self.__statusCode: int = statusCode
+        self.__statusCode: Final[int] = statusCode
 
     @property
     def statusCode(self) -> int:
