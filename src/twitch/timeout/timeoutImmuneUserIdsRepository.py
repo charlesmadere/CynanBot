@@ -44,12 +44,10 @@ class TimeoutImmuneUserIdsRepository(TimeoutImmuneUserIdsRepositoryInterface):
 
         self.__immuneUserIds: frozenset[str] | None = None
         self.__otherImmuneUserIds: frozenset[str] | None = None
-        self.__twitchUserId: str | None = None
 
     async def clearCaches(self):
         self.__immuneUserIds = None
         self.__otherImmuneUserIds = None
-        self.__twitchUserId = None
         self.__timber.log('TimeoutImmuneUserIdsRepository', 'Caches cleared')
 
     async def getAllUserIds(self) -> frozenset[str]:
@@ -89,18 +87,6 @@ class TimeoutImmuneUserIdsRepository(TimeoutImmuneUserIdsRepositoryInterface):
         self.__otherImmuneUserIds = frozenUserIds
         return frozenUserIds
 
-    async def __getTwitchUserId(self) -> str:
-        twitchUserId = self.__twitchUserId
-
-        if twitchUserId is None:
-            twitchUserId = await self.__twitchUserIdsRepository.requireIdByLoginOrName(
-                userLoginOrName = await self.__twitchHandleProvider.getTwitchHandle(),
-            )
-
-            self.__twitchUserId = twitchUserId
-
-        return twitchUserId
-
     async def getUserIds(self) -> frozenset[str]:
         userIds = self.__immuneUserIds
 
@@ -108,7 +94,9 @@ class TimeoutImmuneUserIdsRepository(TimeoutImmuneUserIdsRepositoryInterface):
             return userIds
 
         newUserIds: set[str] = set()
-        newUserIds.add(await self.__getTwitchUserId())
+        newUserIds.add(await self.__twitchUserIdsRepository.requireIdByLoginOrName(
+            userLoginOrName = await self.__twitchHandleProvider.getTwitchHandle(),
+        ))
 
         aoyamabukiUserId = await self.__twitchFriendsUserIdProvider.getAoyamabukiUserId()
         if utils.isValidStr(aoyamabukiUserId):
