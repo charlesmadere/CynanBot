@@ -122,9 +122,9 @@ class MostRecentAnivMessageTimeoutHelper(MostRecentAnivMessageTimeoutHelperInter
         elif not isinstance(user, UserInterface):
             raise TypeError(f'user argument is malformed: \"{user}\"')
 
-        if not await self.__anivSettings.areCopyMessageTimeoutsEnabled():
+        if not user.isAnivMessageCopyTimeoutEnabled:
             return False
-        elif not user.isAnivMessageCopyTimeoutEnabled:
+        elif not await self.__anivSettings.areCopyMessageTimeoutsEnabled():
             return False
         elif await self.__isImmuneChatter(
             chatterUserId = chatterUserId,
@@ -164,7 +164,9 @@ class MostRecentAnivMessageTimeoutHelper(MostRecentAnivMessageTimeoutHelperInter
             self.__timber.log('MostRecentAnivMessageTimeoutHelper', f'In {user.handle}, failed to fetch Twitch access token when potentially trying to time out {chatterUserName}:{chatterUserId} for copying a message ({anivUserId=}) ({copiedAnivMessage=})')
             return False
 
-        timeoutRng = await self.__rollTimeoutRng(user)
+        timeoutRng = await self.__rollTimeoutRng(
+            user = user,
+        )
 
         if timeoutRng.randomNumber > timeoutRng.timeoutProbability:
             await self.__anivCopyMessageTimeoutScoreRepository.incrementDodgeScore(
@@ -214,11 +216,11 @@ class MostRecentAnivMessageTimeoutHelper(MostRecentAnivMessageTimeoutHelperInter
         exponent = await self.__anivSettings.getCopyMessageTimeoutExponent()
 
         minimumSeconds = user.anivMessageCopyTimeoutMinSeconds
-        if not utils.isValidInt(minimumSeconds):
+        if minimumSeconds is None:
             minimumSeconds = await self.__anivSettings.getCopyMessageTimeoutMinSeconds()
 
         maximumSeconds = user.anivMessageCopyTimeoutMaxSeconds
-        if not utils.isValidInt(maximumSeconds):
+        if maximumSeconds is None:
             maximumSeconds = await self.__anivSettings.getCopyMessageTimeoutMaxSeconds()
 
         return RandomExponentialTimeoutDuration(
@@ -232,7 +234,7 @@ class MostRecentAnivMessageTimeoutHelper(MostRecentAnivMessageTimeoutHelperInter
         user: UserInterface,
     ) -> TimeoutRoll:
         timeoutProbability = user.anivMessageCopyTimeoutProbability
-        if not utils.isValidNum(timeoutProbability):
+        if timeoutProbability is None:
             timeoutProbability = await self.__anivSettings.getCopyMessageTimeoutProbability()
 
         randomNumber = self.__randomUtils.float()
@@ -297,7 +299,7 @@ class MostRecentAnivMessageTimeoutHelper(MostRecentAnivMessageTimeoutHelperInter
         now = self.__timeZoneRepository.getNow()
 
         maxAgeSeconds = user.anivMessageCopyMaxAgeSeconds
-        if not utils.isValidInt(maxAgeSeconds):
+        if maxAgeSeconds is None:
             maxAgeSeconds = await self.__anivSettings.getCopyMessageMaxAgeSeconds()
 
         for mostRecentMessage in anivMessages.values():
