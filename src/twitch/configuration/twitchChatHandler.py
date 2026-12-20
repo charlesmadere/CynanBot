@@ -329,7 +329,7 @@ class TwitchChatHandler(AbsTwitchChatHandler):
 
                 match result:
                     case ChatActionResult.CONSUMED: return
-                    case ChatActionResult.HANDLED: pass
+                    case ChatActionResult.HANDLED: continue
                     case ChatActionResult.IGNORED: pass
             except Exception as e:
                 self.__timber.log('TwitchChatHandler', f'Encountered an unexpected error while handling a chat action ({index=}) ({chatAction=}) ({chatMessage=}) ({mostRecentChat=})', e, traceback.format_exc())
@@ -351,7 +351,7 @@ class TwitchChatHandler(AbsTwitchChatHandler):
 
                     match result:
                         case ChatCommandResult.CONSUMED: return
-                        case ChatCommandResult.HANDLED: break
+                        case ChatCommandResult.HANDLED: continue
                         case ChatCommandResult.IGNORED: pass
             except Exception as e:
                 self.__timber.log('TwitchChatHandler', f'Encountered an unexpected error while handling a chat command ({index=}) ({chatCommand=}) ({chatMessage=})', e, traceback.format_exc())
