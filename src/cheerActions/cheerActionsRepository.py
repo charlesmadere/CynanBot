@@ -129,7 +129,7 @@ class CheerActionsRepository(CheerActionsRepositoryInterface):
         )
 
         if action is None:
-            self.__timber.log('CheerActionsRepository', f'Attempted to delete cheer action \"{bits}\" for \"{twitchChannelId}\", but it does not exist in the database')
+            self.__timber.log('CheerActionsRepository', f'Attempted to delete cheer action but it does not exist in the database ({action=}) ({bits=}) ({twitchChannelId=})')
             return None
 
         connection = await self.__getDatabaseConnection()
@@ -143,7 +143,7 @@ class CheerActionsRepository(CheerActionsRepositoryInterface):
 
         await connection.close()
         self.__cache.pop(twitchChannelId, None)
-        self.__timber.log('CheerActionsRepository', f'Deleted cheer action ({bits=}) ({twitchChannelId=}) ({action=})')
+        self.__timber.log('CheerActionsRepository', f'Deleted cheer action ({action=}) ({bits=}) ({twitchChannelId=})')
 
         return action
 
@@ -254,10 +254,7 @@ class CheerActionsRepository(CheerActionsRepositoryInterface):
             twitchChannelId = twitchChannelId,
         )
 
-        if actions is None:
-            return None
-        else:
-            return actions.get(bits, None)
+        return actions.get(bits, None)
 
     async def getActions(self, twitchChannelId: str) -> frozendict[int, AbsCheerAction]:
         if not utils.isValidStr(twitchChannelId):
@@ -283,18 +280,16 @@ class CheerActionsRepository(CheerActionsRepositoryInterface):
 
         if records is not None and len(records) >= 1:
             for record in records:
-                isEnabled = utils.numToBool(record[0])
                 bits: int = record[1]
                 actionType = await self.__cheerActionJsonMapper.requireCheerActionType(record[2])
-                configurationJson: str | None = record[3]
                 streamStatusRequirement = await self.__cheerActionJsonMapper.requireCheerActionStreamStatusRequirement(record[4])
 
                 cheerAction = await self.__createCheerAction(
-                    isEnabled = isEnabled,
+                    isEnabled = utils.numToBool(record[0]),
                     bits = bits,
                     actionType = actionType,
                     streamStatusRequirement = streamStatusRequirement,
-                    configurationJson = configurationJson,
+                    configurationJson = record[3],
                     twitchChannelId = twitchChannelId,
                 )
 
@@ -362,7 +357,7 @@ class CheerActionsRepository(CheerActionsRepositoryInterface):
         maximumPerTwitchChannel = await self.__cheerActionSettingsRepository.getMaximumPerTwitchChannel()
 
         if len(actions) + 1 > maximumPerTwitchChannel:
-            raise TooManyCheerActionsException(f'Attempted to add new cheer action for {action.getTwitchChannelId()=} but they already have the maximum number of cheer actions (actions len: {len(actions)}) ({maximumPerTwitchChannel=})')
+            raise TooManyCheerActionsException(f'Attempted to add new cheer action but this channel already has the maximum number of cheer actions (actions len: {len(actions)}) ({action=}) ({maximumPerTwitchChannel=})')
 
         existingAction = await self.getAction(
             bits = action.getBits(),
@@ -370,11 +365,11 @@ class CheerActionsRepository(CheerActionsRepositoryInterface):
         )
 
         if existingAction is not None:
-            raise CheerActionAlreadyExistsException(f'Attempted to add new cheer action for {action.getTwitchChannelId()=} but they already have a cheer action that requires the given bit amount ({existingAction=}) ({action=})')
+            raise CheerActionAlreadyExistsException(f'Attempted to add new cheer action but this channel already has one that requires the same bit amount ({existingAction=}) ({action=})')
 
         isEnabled = utils.numToBool(action.isEnabled())
         actionTypeString = await self.__cheerActionJsonMapper.serializeCheerActionType(action.actionType)
-        configurationJson: str | None = await self.__cheerActionJsonMapper.serializeAbsCheerAction(action)
+        configurationJson = await self.__cheerActionJsonMapper.serializeAbsCheerAction(action)
         streamStatusRequirementString = await self.__cheerActionJsonMapper.serializeCheerActionStreamStatusRequirement(action.getStreamStatusRequirement())
 
         connection = await self.__getDatabaseConnection()

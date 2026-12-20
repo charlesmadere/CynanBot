@@ -1,6 +1,6 @@
 import traceback
 import urllib.parse
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Final
 
 from frozenlist import FrozenList
@@ -160,22 +160,26 @@ class TwitchApiService(TwitchApiServiceInterface):
         jsonResponse = await response.json()
         await response.close()
 
-        if responseStatusCode == 500 and utils.isValidInt(banRequest.duration):
-            # DUMB EDGE CASE ALERT
+        if responseStatusCode == 500 and banRequest.duration is not None:
+            ##########################
+            ## DUMB EDGE CASE ALERT ##
+            ##########################
             # Sometimes Twitch seems to successfully time a user out, but still fails in some
             # way internally. So the user becomes timed out, we just unfortunately don't receive
             # a proper API response of this actually happening, and instead just receive notice
             # that the server internally ran into an issue (error code 500). So let's make an
             # assumption that whenever we are notified of error 500, that the timeout did
             # actually successfully complete.
-            # DUMB EDGE CASE ALERT
+            ##########################
+            ## DUMB EDGE CASE ALERT ##
+            ##########################
 
             self.__timber.log('TwitchApiService', f'Encountered 500 HTTP status code when timing out user; assuming a timeout successfully happened in order to recover ({banRequest=}) ({response=}) ({responseStatusCode=}) ({jsonResponse=})')
 
             # Make up this timeout's createdAt and endTime. These are just educated guesses
             # and are probably off by a few seconds.
-            createdAt = datetime.now(self.__timeZoneRepository.getDefault()) - timedelta(seconds = 3)
-            endTime = createdAt + timedelta(seconds = banRequest.duration)
+            createdAt = self.__timeZoneRepository.getNow() - timedelta(seconds = 2)
+            endTime = createdAt + timedelta(seconds = banRequest.duration) + timedelta(seconds = 3)
 
             frozenEntries: FrozenList[TwitchBanResponseEntry] = FrozenList()
             frozenEntries.append(TwitchBanResponseEntry(
