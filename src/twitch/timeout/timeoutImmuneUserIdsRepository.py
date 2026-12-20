@@ -70,7 +70,7 @@ class TimeoutImmuneUserIdsRepository(TimeoutImmuneUserIdsRepositoryInterface):
             try:
                 lines = await self.__otherImmuneUserIdsLinesReader.readLinesAsync()
             except Exception as e:
-                self.__timber.log('TimeoutImmuneUserIdsRepository', f'Encountered an exception when trying to read in other immune user IDs ({self.__otherImmuneUserIdsLinesReader=}): {e}', e, traceback.format_exc())
+                self.__timber.log('TimeoutImmuneUserIdsRepository', f'Encountered an exception when trying to read in other immune user IDs ({self.__otherImmuneUserIdsLinesReader=})', e, traceback.format_exc())
 
             if lines is not None and len(lines) >= 1:
                 for index, line in enumerate(lines):
