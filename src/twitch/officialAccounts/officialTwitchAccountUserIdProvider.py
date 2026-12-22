@@ -341,6 +341,9 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
     async def getFuntoonUserId(self) -> str | None:
         return self.__funtoonUserId
 
+    async def getGigaScamBotUserId(self) -> str | None:
+        return self.__gigaScamBotUserId
+
     async def getGuwuBotUserId(self) -> str | None:
         return self.__guwuBotUserId
 
