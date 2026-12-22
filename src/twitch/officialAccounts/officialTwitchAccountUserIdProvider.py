@@ -206,6 +206,10 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         if utils.isValidStr(gigaScamBotUserId):
             allUserIds.add(gigaScamBotUserId)
 
+        guwuBotUserId = await self.getGuwuBotUserId()
+        if utils.isValidStr(guwuBotUserId):
+            allUserIds.add(guwuBotUserId)
+
         kazekiiBotUserId = await self.getKazekiiBotUserId()
         if utils.isValidStr(kazekiiBotUserId):
             allUserIds.add(kazekiiBotUserId)
