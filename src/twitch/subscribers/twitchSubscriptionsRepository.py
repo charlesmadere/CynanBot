@@ -100,6 +100,7 @@ class TwitchSubscriptionsRepository(TwitchSubscriptionsRepositoryInterface):
             return None
 
         subscriptionStatus = TwitchSubscriptionStatus(
+            isFreeTrial = userSubscription.isFreeTrial,
             isGift = userSubscription.isGift,
             broadcasterId = userSubscription.broadcasterId,
             broadcasterLogin = userSubscription.broadcasterLogin,
@@ -169,6 +170,7 @@ class TwitchSubscriptionsRepository(TwitchSubscriptionsRepositoryInterface):
             return None
 
         subscriptionStatus = TwitchSubscriptionStatus(
+            isFreeTrial = broadcasterSubscription.isFreeTrial,
             isGift = broadcasterSubscription.isGift,
             broadcasterId = broadcasterSubscription.broadcasterId,
             broadcasterLogin = broadcasterSubscription.broadcasterLogin,

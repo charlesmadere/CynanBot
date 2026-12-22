@@ -57,6 +57,7 @@ from src.twitch.api.models.twitchStartCommercialDetails import TwitchStartCommer
 from src.twitch.api.models.twitchStreamType import TwitchStreamType
 from src.twitch.api.models.twitchSub import TwitchSub
 from src.twitch.api.models.twitchSubscriberTier import TwitchSubscriberTier
+from src.twitch.api.models.twitchUserSubscription import TwitchUserSubscription
 from src.twitch.api.models.twitchUserType import TwitchUserType
 from src.twitch.api.models.twitchWebsocketCondition import TwitchWebsocketCondition
 from src.twitch.api.models.twitchWebsocketConnectionStatus import TwitchWebsocketConnectionStatus
@@ -406,6 +407,7 @@ class TestTwitchJsonMapper:
     @pytest.mark.asyncio
     async def test_parseBroadcasterSubscription(self):
         broadcasterSubscription = TwitchBroadcasterSubscription(
+            isFreeTrial = False,
             isGift = False,
             broadcasterId = '111111111',
             broadcasterLogin = 'smcharles',
@@ -420,24 +422,25 @@ class TestTwitchJsonMapper:
             tier = TwitchSubscriberTier.TIER_THREE,
         )
 
-        jsonResponse: dict[str, Any] = {
+        result = await self.jsonMapper.parseBroadcasterSubscription({
+            'is_free_trial': broadcasterSubscription.isFreeTrial,
+            'is_gift': broadcasterSubscription.isGift,
             'broadcaster_id': broadcasterSubscription.broadcasterId,
             'broadcaster_login': broadcasterSubscription.broadcasterLogin,
             'broadcaster_name': broadcasterSubscription.broadcasterName,
             'gifter_id': broadcasterSubscription.gifterId,
             'gifter_login': broadcasterSubscription.gifterLogin,
             'gifter_name': broadcasterSubscription.gifterName,
-            'is_gift': broadcasterSubscription.isGift,
             'plan_name': broadcasterSubscription.planName,
-            'tier': await self.jsonMapper.serializeSubscriberTier(broadcasterSubscription.tier),
             'user_id': broadcasterSubscription.userId,
             'user_login': broadcasterSubscription.userLogin,
             'user_name': broadcasterSubscription.userName,
-        }
+            'tier': await self.jsonMapper.serializeSubscriberTier(broadcasterSubscription.tier),
+        })
 
-        result = await self.jsonMapper.parseBroadcasterSubscription(jsonResponse)
         assert isinstance(result, TwitchBroadcasterSubscription)
         assert result == broadcasterSubscription
+        assert result.isFreeTrial == broadcasterSubscription.isFreeTrial
         assert result.isGift == broadcasterSubscription.isGift
         assert result.broadcasterId == broadcasterSubscription.broadcasterId
         assert result.broadcasterLogin == broadcasterSubscription.broadcasterLogin
@@ -2309,6 +2312,38 @@ class TestTwitchJsonMapper:
     async def test_parseTransportMethod_withWhitespaceString(self):
         result = await self.jsonMapper.parseTransportMethod(' ')
         assert result is None
+
+    @pytest.mark.asyncio
+    async def test_parseUserSubscription(self):
+        userSubscription = TwitchUserSubscription(
+            isFreeTrial = False,
+            isGift = False,
+            broadcasterId = '123456',
+            broadcasterLogin = 'stashiocat',
+            broadcasterName = 'stashiocat',
+            gifterId = None,
+            gifterLogin = None,
+            gifterName = None,
+            tier = TwitchSubscriberTier.TIER_ONE,
+        )
+
+        result = await self.jsonMapper.parseUserSubscription({
+            'broadcaster_id': userSubscription.broadcasterId,
+            'broadcaster_login': userSubscription.broadcasterLogin,
+            'broadcaster_name': userSubscription.broadcasterName,
+            'is_free_trial': userSubscription.isFreeTrial,
+            'is_gift': userSubscription.isGift,
+            'tier': await self.jsonMapper.serializeSubscriberTier(userSubscription.tier),
+        })
+
+        assert isinstance(result, TwitchUserSubscription)
+        assert result == userSubscription
+        assert result.isFreeTrial == userSubscription.isFreeTrial
+        assert result.isGift == userSubscription.isGift
+        assert result.broadcasterId == userSubscription.broadcasterId
+        assert result.broadcasterLogin == userSubscription.broadcasterLogin
+        assert result.broadcasterName == userSubscription.broadcasterName
+        assert result.tier == userSubscription.tier
 
     @pytest.mark.asyncio
     async def test_parseUserSubscription_withEmptyDictionary(self):

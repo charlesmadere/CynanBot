@@ -460,7 +460,8 @@ class TwitchJsonMapper(TwitchJsonMapperInterface):
         if not isinstance(jsonResponse, dict) or len(jsonResponse) == 0:
             return None
 
-        isGift = utils.getBoolFromDict(jsonResponse, 'is_gift')
+        isFreeTrial = utils.getBoolFromDict(jsonResponse, 'is_free_trial', fallback = False)
+        isGift = utils.getBoolFromDict(jsonResponse, 'is_gift', fallback = False)
         broadcasterId = utils.getStrFromDict(jsonResponse, 'broadcaster_id')
         broadcasterLogin = utils.getStrFromDict(jsonResponse, 'broadcaster_login')
         broadcasterName = utils.getStrFromDict(jsonResponse, 'broadcaster_name')
@@ -488,6 +489,7 @@ class TwitchJsonMapper(TwitchJsonMapperInterface):
         tier = await self.requireSubscriberTier(utils.getStrFromDict(jsonResponse, 'tier'))
 
         return TwitchBroadcasterSubscription(
+            isFreeTrial = isFreeTrial,
             isGift = isGift,
             broadcasterId = broadcasterId,
             broadcasterLogin = broadcasterLogin,
@@ -2660,6 +2662,7 @@ class TwitchJsonMapper(TwitchJsonMapperInterface):
         if not isinstance(jsonResponse, dict) or len(jsonResponse) == 0:
             return None
 
+        isFreeTrial = utils.getBoolFromDict(jsonResponse, 'is_free_trial', fallback = False)
         isGift = utils.getBoolFromDict(jsonResponse, 'is_gift', fallback = False)
         broadcasterId = utils.getStrFromDict(jsonResponse, 'broadcaster_id')
         broadcasterLogin = utils.getStrFromDict(jsonResponse, 'broadcaster_login')
@@ -2680,6 +2683,7 @@ class TwitchJsonMapper(TwitchJsonMapperInterface):
         tier = await self.requireSubscriberTier(utils.getStrFromDict(jsonResponse, 'tier'))
 
         return TwitchUserSubscription(
+            isFreeTrial = isFreeTrial,
             isGift = isGift,
             broadcasterId = broadcasterId,
             broadcasterLogin = broadcasterLogin,

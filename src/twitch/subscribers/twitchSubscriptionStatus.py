@@ -5,6 +5,7 @@ from ..api.models.twitchSubscriberTier import TwitchSubscriberTier
 
 @dataclass(frozen = True, slots = True)
 class TwitchSubscriptionStatus:
+    isFreeTrial: bool
     isGift: bool
     broadcasterId: str
     broadcasterLogin: str
