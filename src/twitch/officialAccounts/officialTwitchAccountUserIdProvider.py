@@ -17,6 +17,7 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         fossaBotUserId: str | None = '237719657',
         frostyToolsDotComUserId: str | None = '955237329',
         funtoonUserId: str | None = '477393386',
+        gigaScamBotUserId: str | None = '1591593701',
         guwuBotUserId: str | None = '275323528',
         kazekiiBotUserId: str | None = '925014762',
         kiawaBotUserId: str | None = '786820295',
@@ -64,6 +65,8 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
             raise TypeError(f'frostyToolsDotComUserId argument is malformed: \"{frostyToolsDotComUserId}\"')
         elif funtoonUserId is not None and not isinstance(funtoonUserId, str):
             raise TypeError(f'funtoonUserId argument is malformed: \"{funtoonUserId}\"')
+        elif gigaScamBotUserId is not None and not isinstance(gigaScamBotUserId, str):
+            raise TypeError(f'gigaScamBotUserId argument is malformed: \"{gigaScamBotUserId}\"')
         elif guwuBotUserId is not None and not isinstance(guwuBotUserId, str):
             raise TypeError(f'guwuBotUserId argument is malformed: \"{guwuBotUserId}\"')
         elif kazekiiBotUserId is not None and not isinstance(kazekiiBotUserId, str):
@@ -130,6 +133,7 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         self.__fossaBotUserId: Final[str | None] = fossaBotUserId
         self.__frostyToolsDotComUserId: Final[str | None] = frostyToolsDotComUserId
         self.__funtoonUserId: Final[str | None] = funtoonUserId
+        self.__gigaScamBotUserId: Final[str | None] = gigaScamBotUserId
         self.__guwuBotUserId: Final[str | None] = guwuBotUserId
         self.__kazekiiBotUserId: Final[str | None] = kazekiiBotUserId
         self.__kiawaBotUserId: Final[str | None] = kiawaBotUserId
@@ -197,6 +201,14 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         funtoonUserId = await self.getFuntoonUserId()
         if utils.isValidStr(funtoonUserId):
             allUserIds.add(funtoonUserId)
+
+        gigaScamBotUserId = await self.getGigaScamBotUserId()
+        if utils.isValidStr(gigaScamBotUserId):
+            allUserIds.add(gigaScamBotUserId)
+
+        guwuBotUserId = await self.getGuwuBotUserId()
+        if utils.isValidStr(guwuBotUserId):
+            allUserIds.add(guwuBotUserId)
 
         kazekiiBotUserId = await self.getKazekiiBotUserId()
         if utils.isValidStr(kazekiiBotUserId):
