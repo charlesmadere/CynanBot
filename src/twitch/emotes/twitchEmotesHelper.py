@@ -91,14 +91,14 @@ class TwitchEmotesHelper(TwitchEmotesHelperInterface):
                 twitchChannelId = twitchChannelId,
             )
         except (GenericNetworkException, TwitchJsonException, TwitchStatusCodeException) as e:
-            self.__timber.log('TwitchEmotesHelper', f'Encountered network error when fetching either subscription status or emotes ({twitchChannelId=}) ({emotesResponse=}) ({subscriptionStatus=})', e, traceback.format_exc())
+            self.__timber.log('TwitchEmotesHelper', f'Encountered network error when fetching either subscription status or emotes ({twitchChannelId=}) ({twitchHandle=}) ({emotesResponse=}) ({subscriptionStatus=})', e, traceback.format_exc())
 
         viableEmoteNames = await self.__processTwitchResponseIntoViableSubscriptionEmotes(
             emotesResponse = emotesResponse,
             subscriptionStatus = subscriptionStatus,
         )
 
-        self.__timber.log('TwitchEmotesHelper', f'Fetched {len(viableEmoteNames)} viable emote name(s) ({twitchChannelId=}) ({subscriptionStatus=}) ({viableEmoteNames=})')
+        self.__timber.log('TwitchEmotesHelper', f'Fetched {len(viableEmoteNames)} viable emote name(s) ({twitchChannelId=}) ({twitchHandle=}) ({viableEmoteNames=}) ({emotesResponse=}) ({subscriptionStatus=})')
 
         return TwitchEmotesHelper.Entry(
             fetchDateTime = self.__timeZoneRepository.getNow(),
@@ -160,7 +160,7 @@ class TwitchEmotesHelper(TwitchEmotesHelperInterface):
         elif subscriptionStatus is not None and not isinstance(subscriptionStatus, TwitchSubscriptionStatus):
             raise TypeError(f'userSubscription argument is malformed: \"{subscriptionStatus}\"')
 
-        if subscriptionStatus is None or emotesResponse is None or len(emotesResponse.emoteData) == 0:
+        if emotesResponse is None or len(emotesResponse.emoteData) == 0 or subscriptionStatus is None:
             return frozenset()
 
         viableEmoteNames: set[str] = set()
