@@ -44,6 +44,10 @@ class OfficialTwitchAccountUserIdProviderInterface(ABC):
         pass
 
     @abstractmethod
+    async def getGigaScamBotUserId(self) -> str | None:
+        pass
+
+    @abstractmethod
     async def getGuwuBotUserId(self) -> str | None:
         pass
 
