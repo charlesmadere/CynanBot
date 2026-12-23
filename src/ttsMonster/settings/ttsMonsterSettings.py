@@ -61,10 +61,14 @@ class TtsMonsterSettings(TtsMonsterSettingsInterface):
         defaultVoiceString = utils.getStrFromDict(
             d = jsonContents,
             key = 'default_voice',
-            fallback = await self.__ttsMonsterPrivateApiJsonMapper.serializeVoice(self.__defaultVoice),
+            fallback = await self.__ttsMonsterPrivateApiJsonMapper.serializeVoice(
+                voice = self.__defaultVoice,
+            ),
         )
 
-        return await self.__ttsMonsterPrivateApiJsonMapper.requireVoice(defaultVoiceString)
+        return await self.__ttsMonsterPrivateApiJsonMapper.requireVoice(
+            string = defaultVoiceString,
+        )
 
     async def getDefaultVoiceVolume(self) -> int | None:
         jsonContents = await self.__readJson()
@@ -81,10 +85,14 @@ class TtsMonsterSettings(TtsMonsterSettingsInterface):
         donationPrefixConfigString = utils.getStrFromDict(
             d = jsonContents,
             key = 'donation_prefix_config',
-            fallback = await self.__ttsMonsterPrivateApiJsonMapper.serializeDonationPrefixConfig(self.__defaultDonationPrefixConfig),
+            fallback = await self.__ttsMonsterPrivateApiJsonMapper.serializeDonationPrefixConfig(
+                donationPrefixConfig = self.__defaultDonationPrefixConfig,
+            ),
         )
 
-        return await self.__ttsMonsterPrivateApiJsonMapper.requireDonationPrefixConfig(donationPrefixConfigString)
+        return await self.__ttsMonsterPrivateApiJsonMapper.requireDonationPrefixConfig(
+            string = donationPrefixConfigString,
+        )
 
     async def getFileExtension(self) -> str:
         jsonContents = await self.__readJson()
@@ -110,7 +118,10 @@ class TtsMonsterSettings(TtsMonsterSettingsInterface):
 
         if rawVoiceToVolume is not None and len(rawVoiceToVolume) >= 1:
             for voiceString, volume in rawVoiceToVolume.items():
-                voice = await self.__ttsMonsterPrivateApiJsonMapper.requireVoice(voiceString)
+                voice = await self.__ttsMonsterPrivateApiJsonMapper.requireVoice(
+                    string = voiceString,
+                )
+
                 voiceToVolume[voice] = volume
 
         return frozendict(voiceToVolume)

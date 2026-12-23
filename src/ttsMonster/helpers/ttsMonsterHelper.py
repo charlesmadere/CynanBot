@@ -176,7 +176,9 @@ class TtsMonsterHelper(TtsMonsterHelperInterface):
         if voice is not None:
             fullMessage = f'{voice.inMessageName}: {fullMessage}'
 
-        messageVoices = await self.__determineMessageVoices(fullMessage)
+        messageVoices = await self.__determineMessageVoices(
+            message = fullMessage,
+        )
 
         glacialFile = await self.__glacialTtsFileRetriever.findFile(
             message = fullMessage,

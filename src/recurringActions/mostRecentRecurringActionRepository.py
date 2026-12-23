@@ -93,7 +93,7 @@ class MostRecentRecurringActionRepository(MostRecentRecurringActionRepositoryInt
                             datetime text NOT NULL,
                             twitchchannelid text NOT NULL PRIMARY KEY
                         )
-                    '''
+                    ''',
                 )
 
             case DatabaseType.SQLITE:
@@ -104,7 +104,7 @@ class MostRecentRecurringActionRepository(MostRecentRecurringActionRepositoryInt
                             datetime TEXT NOT NULL,
                             twitchchannelid TEXT NOT NULL PRIMARY KEY
                         ) STRICT
-                    '''
+                    ''',
                 )
 
             case _:
