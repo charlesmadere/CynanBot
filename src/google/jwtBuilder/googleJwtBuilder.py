@@ -48,6 +48,7 @@ class GoogleJwtBuilder(GoogleJwtBuilderInterface):
 
     async def __buildHeadersDictionary(self) -> dict[str, Any]:
         keyId = await self.__googleCloudCredentialsProvider.getGoogleCloudProjectKeyId()
+
         if not utils.isValidStr(keyId):
             raise GoogleCloudProjectKeyIdUnavailableException(f'No Google Cloud Project Key ID is available: \"{keyId}\"')
 
@@ -57,12 +58,13 @@ class GoogleJwtBuilder(GoogleJwtBuilderInterface):
         }
 
     async def buildJwt(self) -> str:
-        payload = await self.__buildPayloadDictionary()
-        headers = await self.__buildHeadersDictionary()
-
         privateKey = await self.__googleCloudCredentialsProvider.getGoogleCloudProjectPrivateKey()
+
         if not utils.isValidStr(privateKey):
             raise GoogleCloudProjectPrivateKeyUnavailableException(f'No Google Cloud Project Private Key is available: \"{privateKey}\"')
+
+        payload = await self.__buildPayloadDictionary()
+        headers = await self.__buildHeadersDictionary()
 
         return jwt.encode(
             algorithm = 'RS256',
@@ -94,7 +96,10 @@ class GoogleJwtBuilder(GoogleJwtBuilderInterface):
         scopeString = self.__scopeString
 
         if scopeString is None:
-            scopeString = await self.__googleJsonMapper.serializeScopes(self.__googleScopes)
+            scopeString = await self.__googleJsonMapper.serializeScopes(
+                scopes = self.__googleScopes,
+            )
+
             self.__scopeString = scopeString
 
         return scopeString

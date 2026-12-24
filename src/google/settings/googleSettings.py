@@ -88,7 +88,7 @@ class GoogleSettings(GoogleSettingsInterface):
         )
 
         return await self.__googleJsonMapper.requireVoiceAudioEncoding(
-            jsonString = audioEncodingString
+            jsonString = audioEncodingString,
         )
 
     async def getVolumeGainDb(self) -> float | None:
