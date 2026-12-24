@@ -74,6 +74,6 @@ class TwitchWebsocketAllowedUsersRepository(TwitchWebsocketAllowedUsersRepositor
             ))
 
         frozenEnabledUsers: frozenset[TwitchWebsocketUser] = frozenset(enabledUsers)
-        self.__timber.log('TwitchWebsocketAllowedUsersRepository', f'Finished building up Twitch websocket user(s) ({len(frozenEnabledUsers)=}) ({frozenEnabledUsers=}) ({len(disabledUsers)=}) ({disabledUsers=})')
+        self.__timber.log('TwitchWebsocketAllowedUsersRepository', f'Finished building up Twitch websocket user(s) ({len(frozenEnabledUsers)=}) ({frozenEnabledUsers=}) ({len(disabledUsers.items())=}) ({disabledUsers.items()=})')
 
         return frozenEnabledUsers
