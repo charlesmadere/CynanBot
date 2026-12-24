@@ -16,7 +16,7 @@ class GoogleSettings(GoogleSettingsInterface):
         defaultChirp3VoicesEnabled: bool = True,
         defaultVoiceAudioEncoding: GoogleVoiceAudioEncoding = GoogleVoiceAudioEncoding.MP3,
         defaultMaxConsecutiveEmojis: int = 8,
-        defaultMediaPlayerVolume: int = 46,
+        defaultMediaPlayerVolume: int = 48,
     ):
         if not isinstance(googleJsonMapper, GoogleJsonMapperInterface):
             raise TypeError(f'googleJsonMapper argument is malformed: \"{googleJsonMapper}\"')
