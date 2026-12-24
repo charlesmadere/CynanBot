@@ -51,17 +51,15 @@ class TtsMonsterTokensRepository(TtsMonsterTokensRepositoryInterface):
         self.__seedFileReader = None
 
         if not await seedFileReader.fileExistsAsync():
-            self.__timber.log('TtsMonsterTokensRepository', f'Seed file does not exist ({seedFileReader=})')
             return
 
-        jsonContents: dict[str, dict[str, Any]] | None = await seedFileReader.readJsonAsync()
+        self.__timber.log('TtsMonsterTokensRepository', f'Reading in seed file... ({seedFileReader=})')
+        jsonContents = await seedFileReader.readJsonAsync()
         await seedFileReader.deleteFileAsync()
 
         if not isinstance(jsonContents, dict) or len(jsonContents) == 0:
-            self.__timber.log('TtsMonsterTokensRepository', f'Seed file is empty ({seedFileReader=})')
+            self.__timber.log('TtsMonsterTokensRepository', f'Seed file is empty ({jsonContents=}) ({seedFileReader=})')
             return
-
-        self.__timber.log('TtsMonsterTokensRepository', f'Reading in seed file ({seedFileReader=})...')
 
         for twitchChannel, tokensJson in jsonContents.items():
             try:

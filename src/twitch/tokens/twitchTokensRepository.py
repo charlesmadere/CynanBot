@@ -169,20 +169,19 @@ class TwitchTokensRepository(TwitchTokensRepositoryInterface):
         self.__seedFileReader = None
 
         if not await seedFileReader.fileExistsAsync():
-            self.__timber.log('TwitchTokensRepository', f'Seed file does not exist ({seedFileReader=})')
             return
 
         self.__timber.log('TwitchTokensRepository', f'Reading in seed file... ({seedFileReader=})')
-        jsonContents: dict[str, dict[str, Any]] | Any | None = await seedFileReader.readJsonAsync()
+        jsonContents = await seedFileReader.readJsonAsync()
         await seedFileReader.deleteFileAsync()
 
         if not isinstance(jsonContents, dict) or len(jsonContents) == 0:
-            self.__timber.log('TwitchTokensRepository', f'Seed file is empty ({seedFileReader=}) ({jsonContents=})')
+            self.__timber.log('TwitchTokensRepository', f'Seed file is empty ({jsonContents=}) ({seedFileReader=})')
             return
 
         for twitchChannel, tokensDetailsJson in jsonContents.items():
             if not utils.isValidStr(twitchChannel) or not isinstance(tokensDetailsJson, dict):
-                self.__timber.log('TwitchTokensRepository', f'Encountered malformed data structure within seed file ({seedFileReader=}) ({twitchChannel=}) ({tokensDetailsJson=})')
+                self.__timber.log('TwitchTokensRepository', f'Encountered malformed data structure within seed file ({twitchChannel=}) ({tokensDetailsJson=}) ({seedFileReader=})')
                 continue
 
             tokensDetails: TwitchTokensDetails | None = None
@@ -191,7 +190,9 @@ class TwitchTokensRepository(TwitchTokensRepositoryInterface):
                 code = utils.getStrFromDict(tokensDetailsJson, 'code')
 
                 try:
-                    tokensDetails = await self.__twitchApiService.fetchTokens(code = code)
+                    tokensDetails = await self.__twitchApiService.fetchTokens(
+                        code = code,
+                    )
                 except GenericNetworkException as e:
                     self.__timber.log('TwitchTokensRepository', f'Unable to fetch tokens ({twitchChannel=}) ({code=})', e, traceback.format_exc())
             else:

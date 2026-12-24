@@ -51,21 +51,21 @@ class FuntoonTokensRepository(FuntoonTokensRepositoryInterface):
         self.__seedFileReader = None
 
         if not await seedFileReader.fileExistsAsync():
-            self.__timber.log('FuntoonTokensRepository', f'Seed file does not exist ({seedFileReader=})')
             return
 
+        self.__timber.log('FuntoonTokensRepository', f'Reading in seed file... ({seedFileReader=})')
         jsonContents = await seedFileReader.readJsonAsync()
         await seedFileReader.deleteFileAsync()
 
         if not isinstance(jsonContents, dict) or len(jsonContents) == 0:
-            self.__timber.log('FuntoonTokensRepository', f'Seed file is empty ({seedFileReader=})')
+            self.__timber.log('FuntoonTokensRepository', f'Seed file is empty ({jsonContents=}) ({seedFileReader=})')
             return
-
-        self.__timber.log('FuntoonTokensRepository', f'Reading in seed file ({seedFileReader=})...')
 
         for twitchChannel, token in jsonContents.items():
             try:
-                twitchChannelId = await self.__twitchUserIdsRepository.requireIdByLoginOrName(twitchChannel)
+                twitchChannelId = await self.__twitchUserIdsRepository.requireIdByLoginOrName(
+                    userLoginOrName = twitchChannel,
+                )
             except Exception as e:
                 self.__timber.log('FuntoonTokensRepository', f'Failed to fetch Twitch channel ID ({twitchChannel=}) ({seedFileReader=})', e, traceback.format_exc())
                 continue

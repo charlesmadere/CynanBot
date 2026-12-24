@@ -50,17 +50,15 @@ class StreamElementsUserKeyRepository(StreamElementsUserKeyRepositoryInterface):
         self.__seedFileReader = None
 
         if not await seedFileReader.fileExistsAsync():
-            self.__timber.log('StreamElementsUserKeyRepository', f'Seed file does not exist ({seedFileReader=})')
             return
 
+        self.__timber.log('StreamElementsUserKeyRepository', f'Reading in seed file... ({seedFileReader=})')
         jsonContents = await seedFileReader.readJsonAsync()
         await seedFileReader.deleteFileAsync()
 
         if not isinstance(jsonContents, dict) or len(jsonContents) == 0:
-            self.__timber.log('StreamElementsUserKeyRepository', f'Seed file is empty ({seedFileReader=})')
+            self.__timber.log('StreamElementsUserKeyRepository', f'Seed file is empty ({jsonContents=}) ({seedFileReader=})')
             return
-
-        self.__timber.log('StreamElementsUserKeyRepository', f'Reading in seed file ({seedFileReader=})...')
 
         for twitchChannel, userKey in jsonContents.items():
             try:
