@@ -333,14 +333,17 @@ class TwitchWebsocketClient(TwitchWebsocketClientInterface):
 
     async def __startWebsocketConnections(self):
         users = await self.__twitchWebsocketAllowedUsersRepository.getUsers()
-        self.__timber.log('TwitchWebsocketClient', f'Retrieved {len(users)} websocket user(s) ({users=})')
+        frozenUsers: FrozenList[TwitchWebsocketUser] = FrozenList(users)
+        frozenUsers.freeze()
 
-        for user in users:
+        self.__timber.log('TwitchWebsocketClient', f'Retrieved Twitch websocket user(s) ({len(frozenUsers)=}) ({frozenUsers=})')
+
+        for user in frozenUsers:
             self.__backgroundTaskHelper.createTask(self.__startWebsocketConnectionFor(user))
             await asyncio.sleep(self.__websocketCreationDelayTimeSeconds)
 
         await asyncio.sleep(self.__websocketCreationDelayTimeSeconds)
-        self.__timber.log('TwitchWebsocketClient', f'Finished establishing websocket connections')
+        self.__timber.log('TwitchWebsocketClient', f'Finished establishing Twitch websocket connection(s)')
 
         connectionsFinishedListener = self.__connectionsFinishedListener
 
@@ -349,7 +352,7 @@ class TwitchWebsocketClient(TwitchWebsocketClientInterface):
         else:
             userIds: set[str] = set()
 
-            for user in users:
+            for user in frozenUsers:
                 userIds.add(user.userId)
 
             await connectionsFinishedListener.onWebsocketConnectionsFinished(

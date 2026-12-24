@@ -1,4 +1,6 @@
-from typing import Final
+from collections import defaultdict
+from enum import Enum, auto
+from typing import Collection, Final
 
 from .twitchWebsocketAllowedUsersRepositoryInterface import TwitchWebsocketAllowedUsersRepositoryInterface
 from .twitchWebsocketUser import TwitchWebsocketUser
@@ -6,10 +8,16 @@ from ..tokens.twitchTokensRepositoryInterface import TwitchTokensRepositoryInter
 from ..userIds.twitchUserIdsHelperInterface import TwitchUserIdsHelperInterface
 from ...misc import utils as utils
 from ...timber.timberInterface import TimberInterface
+from ...users.userInterface import UserInterface
 from ...users.usersRepositoryInterface import UsersRepositoryInterface
 
 
 class TwitchWebsocketAllowedUsersRepository(TwitchWebsocketAllowedUsersRepositoryInterface):
+
+    class DisabledUserReason(Enum):
+        IS_DISABLED = auto()
+        NO_TWITCH_ACCESS_TOKEN = auto()
+        NO_USER_DATA = auto()
 
     def __init__(
         self,
@@ -32,54 +40,40 @@ class TwitchWebsocketAllowedUsersRepository(TwitchWebsocketAllowedUsersRepositor
         self.__twitchUserIdsHelper: Final[TwitchUserIdsHelperInterface] = twitchUserIdsHelper
         self.__usersRepository: Final[UsersRepositoryInterface] = usersRepository
 
-    async def __buildTwitchWebsocketUsers(
-        self,
-        enabledUserNames: set[str],
-    ) -> set[TwitchWebsocketUser]:
-        users: set[TwitchWebsocketUser] = set()
+    async def getUsers(self) -> Collection[TwitchWebsocketUser]:
+        allUsers = await self.__usersRepository.getUsersAsync()
+        enabledUsers: Final[set[TwitchWebsocketUser]] = set()
+        disabledUsers: Final[dict[TwitchWebsocketAllowedUsersRepository.DisabledUserReason, set[UserInterface]]] = defaultdict(lambda: set())
 
-        if len(enabledUserNames) == 0:
-            return users
+        for user in allUsers:
+            if not user.isEnabled:
+                disabledUsers[TwitchWebsocketAllowedUsersRepository.DisabledUserReason.IS_DISABLED].add(user)
+                continue
 
-        for index, userName in enumerate(enabledUserNames):
             twitchAccessToken = await self.__twitchTokensRepository.getAccessToken(
-                twitchChannel = userName,
+                twitchChannel = user.handle,
             )
 
             if not utils.isValidStr(twitchAccessToken):
+                disabledUsers[TwitchWebsocketAllowedUsersRepository.DisabledUserReason.NO_TWITCH_ACCESS_TOKEN].add(user)
                 continue
 
             userData = await self.__twitchUserIdsHelper.getByLoginOrName(
-                userLoginOrName = userName,
+                userLoginOrName = user.handle,
                 twitchAccessToken = twitchAccessToken,
             )
 
             if userData is None:
-                self.__timber.log('TwitchWebsocketAllowedUsersRepository', f'Unable to find user data when building up Twitch Websocket user list ({userName=}) ({index=}) ({userData=})')
+                disabledUsers[TwitchWebsocketAllowedUsersRepository.DisabledUserReason.NO_USER_DATA].add(user)
                 continue
 
-            users.add(TwitchWebsocketUser(
+            enabledUsers.add(TwitchWebsocketUser(
                 userId = userData.userId,
                 userLogin = userData.userLogin,
                 userName = userData.userName,
             ))
 
-        return users
+        frozenEnabledUsers: frozenset[TwitchWebsocketUser] = frozenset(enabledUsers)
+        self.__timber.log('TwitchWebsocketAllowedUsersRepository', f'Finished building up Twitch websocket user(s) ({frozenEnabledUsers=}) ({disabledUsers=})')
 
-    async def __getEnabledUserNames(self) -> set[str]:
-        enabledUsers: set[str] = set()
-        users = await self.__usersRepository.getUsersAsync()
-
-        for user in users:
-            if user.isEnabled:
-                enabledUsers.add(user.handle)
-
-        return enabledUsers
-
-    async def getUsers(self) -> frozenset[TwitchWebsocketUser]:
-        enabledUserNames = await self.__getEnabledUserNames()
-        users = await self.__buildTwitchWebsocketUsers(enabledUserNames)
-
-        self.__timber.log('TwitchWebsocketAllowedUsersRepository', f'Built up a list of {len(users)} user(s) that are eligible for websocket connections')
-
-        return frozenset(users)
+        return frozenEnabledUsers

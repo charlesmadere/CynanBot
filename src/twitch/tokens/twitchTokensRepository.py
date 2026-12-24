@@ -1,7 +1,7 @@
 import asyncio
 import traceback
 from datetime import datetime, timedelta
-from typing import Any, Final
+from typing import Final
 
 from .twitchTokensRepositoryInterface import TwitchTokensRepositoryInterface
 from .twitchTokensStorageInterface import TwitchTokensStorageInterface
