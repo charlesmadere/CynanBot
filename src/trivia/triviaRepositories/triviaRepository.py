@@ -63,7 +63,7 @@ class TriviaRepository(TriviaRepositoryInterface):
         quizApiTriviaQuestionRepository: QuizApiTriviaQuestionRepository | None,
         openTriviaDatabaseTriviaQuestionRepository: OpenTriviaDatabaseTriviaQuestionRepository,
         openTriviaQaTriviaQuestionRepository: OpenTriviaQaTriviaQuestionRepository,
-        pkmnTriviaQuestionRepository: PkmnTriviaQuestionRepository,
+        pkmnTriviaQuestionRepository: PkmnTriviaQuestionRepository | None,
         timber: TimberInterface,
         triviaDatabaseTriviaQuestionRepository: TriviaDatabaseTriviaQuestionRepository,
         triviaQuestionCompanyTriviaQuestionRepository: TriviaQuestionCompanyTriviaQuestionRepository,
@@ -97,7 +97,7 @@ class TriviaRepository(TriviaRepositoryInterface):
             raise TypeError(f'openTriviaDatabaseTriviaQuestionRepository argument is malformed: \"{openTriviaDatabaseTriviaQuestionRepository}\"')
         elif not isinstance(openTriviaQaTriviaQuestionRepository, OpenTriviaQaTriviaQuestionRepository):
             raise TypeError(f'openTriviaQaTriviaQuestionRepository argument is malformed: \"{openTriviaQaTriviaQuestionRepository}\"')
-        elif not isinstance(pkmnTriviaQuestionRepository, PkmnTriviaQuestionRepository):
+        elif pkmnTriviaQuestionRepository is not None and not isinstance(pkmnTriviaQuestionRepository, PkmnTriviaQuestionRepository):
             raise TypeError(f'pkmnTriviaQuestionRepository argument is malformed: \"{pkmnTriviaQuestionRepository}\"')
         elif quizApiTriviaQuestionRepository is not None and not isinstance(quizApiTriviaQuestionRepository, QuizApiTriviaQuestionRepository):
             raise TypeError(f'quizApiTriviaQuestionRepository argument is malformed: \"{quizApiTriviaQuestionRepository}\"')
@@ -143,7 +143,7 @@ class TriviaRepository(TriviaRepositoryInterface):
         self.__millionaireTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = millionaireTriviaQuestionRepository
         self.__openTriviaDatabaseTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = openTriviaDatabaseTriviaQuestionRepository
         self.__openTriviaQaTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = openTriviaQaTriviaQuestionRepository
-        self.__pkmnTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = pkmnTriviaQuestionRepository
+        self.__pkmnTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface | None] = pkmnTriviaQuestionRepository
         self.__quizApiTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface | None] = quizApiTriviaQuestionRepository
         self.__timber: Final[TimberInterface] = timber
         self.__triviaDatabaseTriviaQuestionRepository: Final[TriviaQuestionRepositoryInterface] = triviaDatabaseTriviaQuestionRepository
