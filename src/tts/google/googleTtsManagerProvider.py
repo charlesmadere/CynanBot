@@ -4,7 +4,7 @@ from .googleTtsManager import GoogleTtsManager
 from .googleTtsManagerInterface import GoogleTtsManagerInterface
 from .googleTtsManagerProviderInterface import GoogleTtsManagerProviderInterface
 from ..commandBuilder.ttsCommandBuilderInterface import TtsCommandBuilderInterface
-from ..settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import ChatterPreferredTtsHelperInterface
 from ...google.googleTtsMessageCleanerInterface import GoogleTtsMessageCleanerInterface
 from ...google.helpers.googleTtsHelperInterface import GoogleTtsHelperInterface
@@ -30,7 +30,7 @@ class GoogleTtsManagerProvider(GoogleTtsManagerProviderInterface):
         soundPlayerManagerProvider: SoundPlayerManagerProviderInterface,
         timber: TimberInterface,
         ttsCommandBuilder: TtsCommandBuilderInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(chatterPreferredTtsHelper, ChatterPreferredTtsHelperInterface):
             raise TypeError(f'chatterPreferredTtsHelper argument is malformed: \"{chatterPreferredTtsHelper}\"')
@@ -50,8 +50,8 @@ class GoogleTtsManagerProvider(GoogleTtsManagerProviderInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(ttsCommandBuilder, TtsCommandBuilderInterface):
             raise TypeError(f'ttsCommandBuilder argument is malformed: \"{ttsCommandBuilder}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__googleSettings: Final[GoogleSettingsInterface] = googleSettings
@@ -62,7 +62,7 @@ class GoogleTtsManagerProvider(GoogleTtsManagerProviderInterface):
         self.__soundPlayerManagerProvider: Final[SoundPlayerManagerProviderInterface] = soundPlayerManagerProvider
         self.__timber: Final[TimberInterface] = timber
         self.__ttsCommandBuilder: Final[TtsCommandBuilderInterface] = ttsCommandBuilder
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__sharedInstance: GoogleTtsManagerInterface | None = None
 
@@ -90,7 +90,7 @@ class GoogleTtsManagerProvider(GoogleTtsManagerProviderInterface):
             soundPlayerManager = soundPlayerManager,
             timber = self.__timber,
             ttsCommandBuilder = self.__ttsCommandBuilder,
-            ttsSettingsRepository = self.__ttsSettingsRepository,
+            ttsSettings= self.__ttsSettings,
         )
 
     def getSharedInstance(self) -> GoogleTtsManagerInterface | None:

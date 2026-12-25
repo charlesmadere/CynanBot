@@ -21,8 +21,8 @@ from src.timber.timberInterface import TimberInterface
 from src.timber.timberStub import TimberStub
 from src.tts.jsonMapper.ttsJsonMapper import TtsJsonMapper
 from src.tts.jsonMapper.ttsJsonMapperInterface import TtsJsonMapperInterface
-from src.tts.settings.ttsSettingsRepository import TtsSettingsRepository
-from src.tts.settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from src.tts.settings.ttsSettings import TtsSettings
+from src.tts.settings.ttsSettingsInterface import TtsSettingsInterface
 
 
 class TestDecTalkMessageCleaner:
@@ -92,14 +92,14 @@ class TestDecTalkMessageCleaner:
         timber = timber,
     )
 
-    ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = TtsSettingsRepository(
+    ttsSettings: Final[TtsSettingsInterface] = TtsSettings(
         settingsJsonReader = JsonStaticReader(dict()),
         ttsJsonMapper = ttsJsonMapper,
     )
 
     cleaner: Final[GoogleTtsMessageCleanerInterface] = GoogleTtsMessageCleaner(
         googleSettings = googleSettings,
-        ttsSettingsRepository = ttsSettingsRepository,
+        ttsSettings = ttsSettings,
     )
 
     @pytest.mark.asyncio

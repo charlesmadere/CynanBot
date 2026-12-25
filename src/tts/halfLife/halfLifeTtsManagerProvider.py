@@ -3,7 +3,7 @@ from typing import Final
 from .halfLifeTtsManager import HalfLifeTtsManager
 from .halfLifeTtsManagerInterface import HalfLifeTtsManagerInterface
 from .halfLifeTtsManagerProviderInterface import HalfLifeTtsManagerProviderInterface
-from ..settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import ChatterPreferredTtsHelperInterface
 from ...halfLife.halfLifeMessageCleanerInterface import HalfLifeMessageCleanerInterface
 from ...halfLife.helper.halfLifeTtsHelperInterface import HalfLifeTtsHelperInterface
@@ -24,7 +24,7 @@ class HalfLifeTtsManagerProvider(HalfLifeTtsManagerProviderInterface):
         halfLifeTtsHelper: HalfLifeTtsHelperInterface,
         soundPlayerManagerProvider: SoundPlayerManagerProviderInterface,
         timber: TimberInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface
+        ttsSettings: TtsSettingsInterface
     ):
         if not isinstance(chatterPreferredTtsHelper, ChatterPreferredTtsHelperInterface):
             raise TypeError(f'chatterPreferredTtsHelper argument is malformed: \"{chatterPreferredTtsHelper}\"')
@@ -38,8 +38,8 @@ class HalfLifeTtsManagerProvider(HalfLifeTtsManagerProviderInterface):
             raise TypeError(f'soundPlayerManagerProvider argument is malformed: \"{soundPlayerManagerProvider}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__halfLifeMessageCleaner: Final[HalfLifeMessageCleanerInterface] = halfLifeMessageCleaner
@@ -47,7 +47,7 @@ class HalfLifeTtsManagerProvider(HalfLifeTtsManagerProviderInterface):
         self.__halfLifeTtsHelper: Final[HalfLifeTtsHelperInterface] = halfLifeTtsHelper
         self.__soundPlayerManagerProvider: Final[SoundPlayerManagerProviderInterface] = soundPlayerManagerProvider
         self.__timber: Final[TimberInterface] = timber
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__sharedInstance: HalfLifeTtsManagerInterface | None = None
 
@@ -72,7 +72,7 @@ class HalfLifeTtsManagerProvider(HalfLifeTtsManagerProviderInterface):
             halfLifeTtsHelper = self.__halfLifeTtsHelper,
             soundPlayerManager = soundPlayerManager,
             timber = self.__timber,
-            ttsSettingsRepository = self.__ttsSettingsRepository
+            ttsSettings = self.__ttsSettings
         )
 
     def getSharedInstance(self) -> HalfLifeTtsManagerInterface | None:

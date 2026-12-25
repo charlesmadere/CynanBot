@@ -8,7 +8,7 @@ from .decTalkMessageCleanerInterface import DecTalkMessageCleanerInterface
 from ..emojiHelper.emojiHelperInterface import EmojiHelperInterface
 from ..misc import utils as utils
 from ..timber.timberInterface import TimberInterface
-from ..tts.settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..tts.settings.ttsSettingsInterface import TtsSettingsInterface
 
 
 class DecTalkMessageCleaner(DecTalkMessageCleanerInterface):
@@ -17,21 +17,21 @@ class DecTalkMessageCleaner(DecTalkMessageCleanerInterface):
         self,
         emojiHelper: EmojiHelperInterface,
         timber: TimberInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
         isUnrestricted: bool = False,
     ):
         if not isinstance(emojiHelper, EmojiHelperInterface):
             raise TypeError(f'emojiHelper argument is malformed: \"{emojiHelper}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
         elif not isinstance(isUnrestricted, bool):
             raise TypeError(f'isUnrestricted argument is malformed: \"{isUnrestricted}\"')
 
         self.__emojiHelper: Final[EmojiHelperInterface] = emojiHelper
         self.__timber: Final[TimberInterface] = timber
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
         self.__isUnrestricted: Final[bool] = isUnrestricted
 
         self.__decTalkInlineCommandRegExes: Final[Collection[Pattern]] = self.__buildDecTalkInlineCommandRegExes()
@@ -163,13 +163,14 @@ class DecTalkMessageCleaner(DecTalkMessageCleanerInterface):
             if not utils.isValidStr(message):
                 return None
 
-        message = utils.cleanStr(await self.__emojiHelper.replaceEmojisWithHumanNames(message))
+        message = await self.__emojiHelper.replaceEmojisWithHumanNames(message)
+        message = utils.cleanStr(message)
 
         # this shouldn't be necessary but Python sux at type checking
         if not utils.isValidStr(message):
             return None
 
-        maximumMessageSize = await self.__ttsSettingsRepository.getMaximumMessageSize()
+        maximumMessageSize = await self.__ttsSettings.getMaximumMessageSize()
 
         if len(message) > maximumMessageSize:
             message = utils.cleanStr(message[0:maximumMessageSize])

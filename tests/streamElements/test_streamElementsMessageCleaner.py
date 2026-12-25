@@ -1,3 +1,5 @@
+from typing import Final
+
 import pytest
 
 from src.storage.jsonStaticReader import JsonStaticReader
@@ -7,25 +9,25 @@ from src.timber.timberInterface import TimberInterface
 from src.timber.timberStub import TimberStub
 from src.tts.jsonMapper.ttsJsonMapper import TtsJsonMapper
 from src.tts.jsonMapper.ttsJsonMapperInterface import TtsJsonMapperInterface
-from src.tts.settings.ttsSettingsRepository import TtsSettingsRepository
-from src.tts.settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from src.tts.settings.ttsSettings import TtsSettings
+from src.tts.settings.ttsSettingsInterface import TtsSettingsInterface
 
 
 class TestStreamElementsMessageCleaner:
 
-    timber: TimberInterface = TimberStub()
+    timber: Final[TimberInterface] = TimberStub()
 
-    ttsJsonMapper: TtsJsonMapperInterface = TtsJsonMapper(
+    ttsJsonMapper: Final[TtsJsonMapperInterface] = TtsJsonMapper(
         timber = timber,
     )
 
-    ttsSettingsRepository: TtsSettingsRepositoryInterface = TtsSettingsRepository(
+    ttsSettings: Final[TtsSettingsInterface] = TtsSettings(
         settingsJsonReader = JsonStaticReader(dict()),
         ttsJsonMapper = ttsJsonMapper,
     )
 
-    cleaner: StreamElementsMessageCleanerInterface = StreamElementsMessageCleaner(
-        ttsSettingsRepository = ttsSettingsRepository,
+    cleaner: Final[StreamElementsMessageCleanerInterface] = StreamElementsMessageCleaner(
+        ttsSettings = ttsSettings,
     )
 
     @pytest.mark.asyncio
@@ -57,3 +59,8 @@ class TestStreamElementsMessageCleaner:
     async def test_clean_withWhitespaceString(self):
         result = await self.cleaner.clean(' ')
         assert result is None
+
+    def test_sanity(self):
+        assert self.cleaner is not None
+        assert isinstance(self.cleaner, StreamElementsMessageCleaner)
+        assert isinstance(self.cleaner, StreamElementsMessageCleanerInterface)

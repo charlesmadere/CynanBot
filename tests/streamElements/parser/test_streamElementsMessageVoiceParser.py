@@ -1,3 +1,5 @@
+from typing import Final
+
 import pytest
 
 from src.streamElements.models.streamElementsVoice import StreamElementsVoice
@@ -11,10 +13,10 @@ from src.streamElements.parser.streamElementsMessageVoiceParserInterface import 
 
 class TestStreamElementsMessageVoiceParser:
 
-    streamElementsJsonParser: StreamElementsJsonParserInterface = StreamElementsJsonParser()
+    streamElementsJsonParser: Final[StreamElementsJsonParserInterface] = StreamElementsJsonParser()
 
-    parser: StreamElementsMessageVoiceParserInterface = StreamElementsMessageVoiceParser(
-        streamElementsJsonParser = streamElementsJsonParser
+    parser: Final[StreamElementsMessageVoiceParserInterface] = StreamElementsMessageVoiceParser(
+        streamElementsJsonParser = streamElementsJsonParser,
     )
 
     @pytest.mark.asyncio

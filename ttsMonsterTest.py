@@ -94,8 +94,8 @@ ttsMonsterPrivateApiService: Final[TtsMonsterPrivateApiServiceInterface] = TtsMo
 
 ttsMonsterPrivateApiHelper: Final[TtsMonsterPrivateApiHelperInterface] = TtsMonsterPrivateApiHelper(
     timber = timber,
-    ttsMonsterTokensRepository = ttsMonsterTokensRepository,
     ttsMonsterPrivateApiService = ttsMonsterPrivateApiService,
+    ttsMonsterTokensRepository = ttsMonsterTokensRepository,
 )
 
 ttsMonsterSettings: Final[TtsMonsterSettingsInterface] = TtsMonsterSettings(

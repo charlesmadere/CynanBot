@@ -7,7 +7,7 @@ from ..commandBuilder.ttsCommandBuilderInterface import TtsCommandBuilderInterfa
 from ..models.ttsEvent import TtsEvent
 from ..models.ttsProvider import TtsProvider
 from ..models.ttsProviderOverridableStatus import TtsProviderOverridableStatus
-from ..settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import ChatterPreferredTtsHelperInterface
 from ...chatterPreferredTts.models.google.googleTtsProperties import GoogleTtsProperties
 from ...google.googleTtsMessageCleanerInterface import GoogleTtsMessageCleanerInterface
@@ -35,7 +35,7 @@ class GoogleTtsManager(GoogleTtsManagerInterface):
         soundPlayerManager: SoundPlayerManagerInterface,
         timber: TimberInterface,
         ttsCommandBuilder: TtsCommandBuilderInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(chatterPreferredTtsHelper, ChatterPreferredTtsHelperInterface):
             raise TypeError(f'chatterPreferredTtsHelper argument is malformed: \"{chatterPreferredTtsHelper}\"')
@@ -55,8 +55,8 @@ class GoogleTtsManager(GoogleTtsManagerInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(ttsCommandBuilder, TtsCommandBuilderInterface):
             raise TypeError(f'ttsCommandBuilder argument is malformed: \"{ttsCommandBuilder}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__googleSettings: Final[GoogleSettingsInterface] = googleSettings
@@ -67,7 +67,7 @@ class GoogleTtsManager(GoogleTtsManagerInterface):
         self.__soundPlayerManager: Final[SoundPlayerManagerInterface] = soundPlayerManager
         self.__timber: Final[TimberInterface] = timber
         self.__ttsCommandBuilder: Final[TtsCommandBuilderInterface] = ttsCommandBuilder
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__isLoadingOrPlaying: bool = False
         self.__isStopped: bool = False
@@ -105,7 +105,7 @@ class GoogleTtsManager(GoogleTtsManagerInterface):
 
     async def __executeTts(self, fileReference: GoogleTtsFileReference):
         volume = await self.__googleSettings.getMediaPlayerVolume()
-        timeoutSeconds = await self.__ttsSettingsRepository.getTtsTimeoutSeconds()
+        timeoutSeconds = await self.__ttsSettings.getTtsTimeoutSeconds()
 
         async def playSoundFile():
             await self.__soundPlayerManager.playSoundFile(
@@ -132,7 +132,7 @@ class GoogleTtsManager(GoogleTtsManagerInterface):
         if not isinstance(event, TtsEvent):
             raise TypeError(f'event argument is malformed: \"{event}\"')
 
-        if not await self.__ttsSettingsRepository.isEnabled():
+        if not await self.__ttsSettings.isEnabled():
             return
         elif self.isLoadingOrPlaying:
             self.__timber.log('GoogleTtsManager', f'There is already an ongoing TTS event!')

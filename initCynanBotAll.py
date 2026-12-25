@@ -644,8 +644,8 @@ from src.tts.microsoftSam.microsoftSamTtsManagerProvider import MicrosoftSamTtsM
 from src.tts.microsoftSam.microsoftSamTtsManagerProviderInterface import MicrosoftSamTtsManagerProviderInterface
 from src.tts.provider.compositeTtsManagerProvider import CompositeTtsManagerProvider
 from src.tts.provider.compositeTtsManagerProviderInterface import CompositeTtsManagerProviderInterface
-from src.tts.settings.ttsSettingsRepository import TtsSettingsRepository
-from src.tts.settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from src.tts.settings.ttsSettings import TtsSettings
+from src.tts.settings.ttsSettingsInterface import TtsSettingsInterface
 from src.tts.streamElements.streamElementsTtsManagerProvider import StreamElementsTtsManagerProvider
 from src.tts.streamElements.streamElementsTtsManagerProviderInterface import StreamElementsTtsManagerProviderInterface
 from src.tts.ttsMonster.ttsMonsterTtsManagerProvider import TtsMonsterTtsManagerProvider
@@ -1457,10 +1457,10 @@ chatterPreferredTtsPresenter: Final[ChatterPreferredTtsPresenter] = ChatterPrefe
 ## TTS initialization section ##
 ################################
 
-ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = TtsSettingsRepository(
+ttsSettings: Final[TtsSettingsInterface] = TtsSettings(
     settingsJsonReader = JsonFileReader(
         eventLoop = eventLoop,
-        fileName = '../config/ttsSettingsRepository.json',
+        fileName = '../config/ttsSettings.json',
     ),
     ttsJsonMapper = ttsJsonMapper,
 )
@@ -1521,7 +1521,7 @@ commodoreSamHelper: Final[CommodoreSamHelperInterface] = CommodoreSamHelper(
 )
 
 commodoreSamMessageCleaner: Final[CommodoreSamMessageCleanerInterface] = CommodoreSamMessageCleaner(
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 commodoreSamTtsManagerProvider: Final[CommodoreSamTtsManagerProviderInterface] = CommodoreSamTtsManagerProvider(
@@ -1531,7 +1531,7 @@ commodoreSamTtsManagerProvider: Final[CommodoreSamTtsManagerProviderInterface] =
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
     ttsCommandBuilder = ttsCommandBuilder,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 
@@ -1564,7 +1564,7 @@ decTalkHelper: Final[DecTalkHelperInterface] = DecTalkHelper(
 decTalkMessageCleaner: Final[DecTalkMessageCleanerInterface] = DecTalkMessageCleaner(
     emojiHelper = emojiHelper,
     timber = timber,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 decTalkTtsManagerProvider: Final[DecTalkTtsManagerProviderInterface] = DecTalkTtsManagerProvider(
@@ -1576,13 +1576,13 @@ decTalkTtsManagerProvider: Final[DecTalkTtsManagerProviderInterface] = DecTalkTt
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
     ttsCommandBuilder = ttsCommandBuilder,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 unrestrictedDecTalkMessageCleaner: Final[DecTalkMessageCleanerInterface] = DecTalkMessageCleaner(
     emojiHelper = emojiHelper,
     timber = timber,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
     isUnrestricted = True,
 )
 
@@ -1595,7 +1595,7 @@ unrestrictedDecTalkTtsManagerProvider: Final[DecTalkTtsManagerProviderInterface]
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
     ttsCommandBuilder = ttsCommandBuilder,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 
@@ -1607,7 +1607,7 @@ googleFileExtensionHelper: Final[GoogleFileExtensionHelperInterface] = GoogleFil
 
 googleTtsMessageCleaner: Final[GoogleTtsMessageCleanerInterface] = GoogleTtsMessageCleaner(
     googleSettings = googleSettings,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 googleApiAccessTokenStorage: Final[GoogleApiAccessTokenStorageInterface] = GoogleApiAccessTokenStorage(
@@ -1656,7 +1656,7 @@ googleTtsManagerProvider: Final[GoogleTtsManagerProviderInterface] = GoogleTtsMa
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
     ttsCommandBuilder = ttsCommandBuilder,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 
@@ -1690,7 +1690,7 @@ halfLifeTtsHelper: Final[HalfLifeTtsHelperInterface] = HalfLifeTtsHelper(
 )
 
 halfLifeMessageCleaner: Final[HalfLifeMessageCleanerInterface] = HalfLifeMessageCleaner(
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 halfLifeTtsManagerProvider: Final[HalfLifeTtsManagerProviderInterface] = HalfLifeTtsManagerProvider(
@@ -1700,7 +1700,7 @@ halfLifeTtsManagerProvider: Final[HalfLifeTtsManagerProviderInterface] = HalfLif
     halfLifeTtsHelper = halfLifeTtsHelper,
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 
@@ -1741,7 +1741,7 @@ microsoftSamHelper: Final[MicrosoftSamHelperInterface] = MicrosoftSamHelper(
 )
 
 microsoftSamMessageCleaner: Final[MicrosoftSamMessageCleanerInterface] = MicrosoftSamMessageCleaner(
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 microsoftSamTtsManagerProvider: Final[MicrosoftSamTtsManagerProviderInterface] = MicrosoftSamTtsManagerProvider(
@@ -1753,7 +1753,7 @@ microsoftSamTtsManagerProvider: Final[MicrosoftSamTtsManagerProviderInterface] =
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
     ttsCommandBuilder = ttsCommandBuilder,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 
@@ -1767,7 +1767,7 @@ streamElementsApiService: Final[StreamElementsApiServiceInterface] = StreamEleme
 )
 
 streamElementsMessageCleaner: Final[StreamElementsMessageCleanerInterface] = StreamElementsMessageCleaner(
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 streamElementsMessageVoiceParser: Final[StreamElementsMessageVoiceParserInterface] = StreamElementsMessageVoiceParser(
@@ -1817,7 +1817,7 @@ streamElementsTtsManagerProvider: Final[StreamElementsTtsManagerProviderInterfac
     streamElementsSettingsRepository = streamElementsSettingsRepository,
     timber = timber,
     ttsCommandBuilder = ttsCommandBuilder,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 
@@ -1852,7 +1852,7 @@ ttsMonsterPrivateApiService: Final[TtsMonsterPrivateApiServiceInterface] = TtsMo
 ttsMonsterPrivateApiHelper: Final[TtsMonsterPrivateApiHelperInterface] = TtsMonsterPrivateApiHelper(
     timber = timber,
     ttsMonsterPrivateApiService = ttsMonsterPrivateApiService,
-    ttsMonsterTokensRepository = ttsMonsterTokensRepository
+    ttsMonsterTokensRepository = ttsMonsterTokensRepository,
 )
 
 ttsMonsterMessageChunkParser: Final[TtsMonsterMessageChunkParserInterface] = TtsMonsterMessageChunkParser()
@@ -1867,7 +1867,7 @@ ttsMonsterHelper: Final[TtsMonsterHelperInterface] = TtsMonsterHelper(
 )
 
 ttsMonsterMessageCleaner: Final[TtsMonsterMessageCleanerInterface] = TtsMonsterMessageCleaner(
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 ttsMonsterTtsManagerProvider: Final[TtsMonsterTtsManagerProviderInterface] = TtsMonsterTtsManagerProvider(
@@ -1879,7 +1879,7 @@ ttsMonsterTtsManagerProvider: Final[TtsMonsterTtsManagerProviderInterface] = Tts
     ttsMonsterHelper = ttsMonsterHelper,
     ttsMonsterMessageCleaner = ttsMonsterMessageCleaner,
     ttsMonsterSettings = ttsMonsterSettings,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 
@@ -1900,7 +1900,7 @@ compositeTtsManagerProvider: Final[CompositeTtsManagerProviderInterface] = Compo
     streamElementsTtsManagerProvider = streamElementsTtsManagerProvider,
     timber = timber,
     ttsMonsterTtsManagerProvider = ttsMonsterTtsManagerProvider,
-    ttsSettingsRepository = ttsSettingsRepository,
+    ttsSettings = ttsSettings,
 )
 
 
