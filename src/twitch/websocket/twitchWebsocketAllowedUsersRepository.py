@@ -1,4 +1,4 @@
-from collections import defaultdict
+from dataclasses import dataclass
 from enum import Enum, auto
 from typing import Collection, Final
 
@@ -8,16 +8,20 @@ from ..tokens.twitchTokensRepositoryInterface import TwitchTokensRepositoryInter
 from ..userIds.twitchUserIdsHelperInterface import TwitchUserIdsHelperInterface
 from ...misc import utils as utils
 from ...timber.timberInterface import TimberInterface
-from ...users.userInterface import UserInterface
 from ...users.usersRepositoryInterface import UsersRepositoryInterface
 
 
 class TwitchWebsocketAllowedUsersRepository(TwitchWebsocketAllowedUsersRepositoryInterface):
 
     class DisabledUserReason(Enum):
+        FAILED_FETCHING_USER_DATA = auto()
         IS_DISABLED = auto()
         NO_TWITCH_ACCESS_TOKEN = auto()
-        NO_USER_DATA = auto()
+
+    @dataclass(frozen = True, slots = True)
+    class DisabledUser:
+        userHandle: str
+        reason: TwitchWebsocketAllowedUsersRepository.DisabledUserReason
 
     def __init__(
         self,
@@ -42,12 +46,15 @@ class TwitchWebsocketAllowedUsersRepository(TwitchWebsocketAllowedUsersRepositor
 
     async def getUsers(self) -> Collection[TwitchWebsocketUser]:
         allUsers = await self.__usersRepository.getUsersAsync()
-        enabledUsers: Final[set[TwitchWebsocketUser]] = set()
-        disabledUsers: Final[dict[TwitchWebsocketAllowedUsersRepository.DisabledUserReason, set[UserInterface]]] = defaultdict(lambda: set())
+        enabledUsers: set[TwitchWebsocketUser] = set()
+        disabledUsers: set[TwitchWebsocketAllowedUsersRepository.DisabledUser] = set()
 
         for user in allUsers:
             if not user.isEnabled:
-                disabledUsers[TwitchWebsocketAllowedUsersRepository.DisabledUserReason.IS_DISABLED].add(user)
+                disabledUsers.add(TwitchWebsocketAllowedUsersRepository.DisabledUser(
+                    userHandle = user.handle,
+                    reason = TwitchWebsocketAllowedUsersRepository.DisabledUserReason.IS_DISABLED,
+                ))
                 continue
 
             twitchAccessToken = await self.__twitchTokensRepository.getAccessToken(
@@ -55,7 +62,10 @@ class TwitchWebsocketAllowedUsersRepository(TwitchWebsocketAllowedUsersRepositor
             )
 
             if not utils.isValidStr(twitchAccessToken):
-                disabledUsers[TwitchWebsocketAllowedUsersRepository.DisabledUserReason.NO_TWITCH_ACCESS_TOKEN].add(user)
+                disabledUsers.add(TwitchWebsocketAllowedUsersRepository.DisabledUser(
+                    userHandle = user.handle,
+                    reason = TwitchWebsocketAllowedUsersRepository.DisabledUserReason.NO_TWITCH_ACCESS_TOKEN,
+                ))
                 continue
 
             userData = await self.__twitchUserIdsHelper.getByLoginOrName(
@@ -64,7 +74,10 @@ class TwitchWebsocketAllowedUsersRepository(TwitchWebsocketAllowedUsersRepositor
             )
 
             if userData is None:
-                disabledUsers[TwitchWebsocketAllowedUsersRepository.DisabledUserReason.NO_USER_DATA].add(user)
+                disabledUsers.add(TwitchWebsocketAllowedUsersRepository.DisabledUser(
+                    userHandle = user.handle,
+                    reason = TwitchWebsocketAllowedUsersRepository.DisabledUserReason.FAILED_FETCHING_USER_DATA,
+                ))
                 continue
 
             enabledUsers.add(TwitchWebsocketUser(
@@ -73,7 +86,5 @@ class TwitchWebsocketAllowedUsersRepository(TwitchWebsocketAllowedUsersRepositor
                 userName = userData.userName,
             ))
 
-        frozenEnabledUsers: frozenset[TwitchWebsocketUser] = frozenset(enabledUsers)
-        self.__timber.log('TwitchWebsocketAllowedUsersRepository', f'Finished building up Twitch websocket user(s) ({len(frozenEnabledUsers)=}) ({frozenEnabledUsers=}) ({len(disabledUsers.items())=}) ({disabledUsers.items()=})')
-
-        return frozenEnabledUsers
+        self.__timber.log('TwitchWebsocketAllowedUsersRepository', f'Finished building up Twitch websocket user(s) ({len(enabledUsers)=}) ({enabledUsers=}) ({len(disabledUsers)=}) ({disabledUsers=})')
+        return frozenset(enabledUsers)
