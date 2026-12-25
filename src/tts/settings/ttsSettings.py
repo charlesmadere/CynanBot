@@ -1,6 +1,6 @@
 from typing import Any, Final
 
-from .ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from .ttsSettingsInterface import TtsSettingsInterface
 from ..jsonMapper.ttsJsonMapperInterface import TtsJsonMapperInterface
 from ..models.shotgun.shotgunProviderUseParameters import ShotgunProviderUseParameters
 from ..models.shotgun.useAllShotgunParameters import UseAllShotgunParameters
@@ -9,7 +9,7 @@ from ...misc import utils as utils
 from ...storage.jsonReaderInterface import JsonReaderInterface
 
 
-class TtsSettingsRepository(TtsSettingsRepositoryInterface):
+class TtsSettings(TtsSettingsInterface):
 
     def __init__(
         self,

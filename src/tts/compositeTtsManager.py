@@ -14,7 +14,7 @@ from .models.shotgun.useRandomAmountShotgunParameters import UseRandomAmountShot
 from .models.ttsEvent import TtsEvent
 from .models.ttsProvider import TtsProvider
 from .models.ttsProviderOverridableStatus import TtsProviderOverridableStatus
-from .settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from .settings.ttsSettingsInterface import TtsSettingsInterface
 from .streamElements.streamElementsTtsManagerInterface import StreamElementsTtsManagerInterface
 from .ttsManagerInterface import TtsManagerInterface
 from .ttsMonster.ttsMonsterTtsManagerInterface import TtsMonsterTtsManagerInterface
@@ -40,7 +40,7 @@ class CompositeTtsManager(CompositeTtsManagerInterface):
         streamElementsTtsManager: StreamElementsTtsManagerInterface | None,
         timber: TimberInterface,
         ttsMonsterTtsManager: TtsMonsterTtsManagerInterface | None,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(backgroundTaskHelper, BackgroundTaskHelperInterface):
             raise TypeError(f'backgroundTaskHelper argument is malformed: \"{backgroundTaskHelper}\"')
@@ -66,14 +66,14 @@ class CompositeTtsManager(CompositeTtsManagerInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif ttsMonsterTtsManager is not None and not isinstance(ttsMonsterTtsManager, TtsMonsterTtsManagerInterface):
             raise TypeError(f'ttsMonsterTtsManager argument is malformed: \"{ttsMonsterTtsManager}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__backgroundTaskHelper: Final[BackgroundTaskHelperInterface] = backgroundTaskHelper
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface | None] = chatterPreferredTtsHelper
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
         self.__timber: Final[TimberInterface] = timber
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__ttsProviderToManagerMap: Final[frozendict[TtsProvider, TtsManagerInterface | None]] = frozendict({
             TtsProvider.COMMODORE_SAM: commodoreSamTtsManager,
@@ -104,7 +104,7 @@ class CompositeTtsManager(CompositeTtsManagerInterface):
 
         if preferredTts.provider is TtsProvider.RANDO_TTS:
             availableProviders: set[TtsProvider] = set()
-            randoEnabledProviders = await self.__ttsSettingsRepository.getRandoEnabledProviders()
+            randoEnabledProviders = await self.__ttsSettings.getRandoEnabledProviders()
 
             for provider, manager in self.__ttsProviderToManagerMap.items():
                 if provider in randoEnabledProviders and manager is not None:
@@ -119,7 +119,7 @@ class CompositeTtsManager(CompositeTtsManagerInterface):
         return preferredTts.properties.provider
 
     async def __handleShotgunTtsEvent(self, event: TtsEvent) -> bool:
-        parameters = await self.__ttsSettingsRepository.getShotgunProviderUseParameters()
+        parameters = await self.__ttsSettings.getShotgunProviderUseParameters()
 
         if isinstance(parameters, UseAllShotgunParameters):
             return await self.__handleShotgunUseAllTtsEvent(
@@ -151,7 +151,7 @@ class CompositeTtsManager(CompositeTtsManagerInterface):
         if not isinstance(parameters, UseAllShotgunParameters):
             raise TypeError(f'parameters argument is malformed: \"{parameters}\"')
 
-        enabledProviders = await self.__ttsSettingsRepository.getShotgunEnabledProviders()
+        enabledProviders = await self.__ttsSettings.getShotgunEnabledProviders()
         chosenProviders: dict[TtsProvider, TtsManagerInterface] = dict()
 
         for provider, manager in self.__ttsProviderToManagerMap.items():
@@ -188,7 +188,7 @@ class CompositeTtsManager(CompositeTtsManagerInterface):
         if not isinstance(parameters, UseExactAmountShotgunParameters):
             raise TypeError(f'parameters argument is malformed: \"{parameters}\"')
 
-        enabledProviders = await self.__ttsSettingsRepository.getShotgunEnabledProviders()
+        enabledProviders = await self.__ttsSettings.getShotgunEnabledProviders()
         availableProviders: list[TtsProvider] = list()
 
         for provider, manager in self.__ttsProviderToManagerMap.items():
@@ -224,7 +224,7 @@ class CompositeTtsManager(CompositeTtsManagerInterface):
         if not isinstance(parameters, UseRandomAmountShotgunParameters):
             raise TypeError(f'parameters argument is malformed: \"{parameters}\"')
 
-        enabledProviders = await self.__ttsSettingsRepository.getShotgunEnabledProviders()
+        enabledProviders = await self.__ttsSettings.getShotgunEnabledProviders()
         availableProviders: list[TtsProvider] = list()
 
         for provider, manager in self.__ttsProviderToManagerMap.items():
@@ -273,7 +273,7 @@ class CompositeTtsManager(CompositeTtsManagerInterface):
         if not isinstance(event, TtsEvent):
             raise TypeError(f'event argument is malformed: \"{event}\"')
 
-        if not await self.__ttsSettingsRepository.isEnabled():
+        if not await self.__ttsSettings.isEnabled():
             return False
         elif self.isLoadingOrPlaying:
             self.__timber.log('CompositeTtsManager', f'Will not play the given TTS event as there is one already an ongoing! ({event=})')

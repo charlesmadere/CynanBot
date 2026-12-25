@@ -15,8 +15,8 @@ from src.timber.timberInterface import TimberInterface
 from src.timber.timberStub import TimberStub
 from src.tts.jsonMapper.ttsJsonMapper import TtsJsonMapper
 from src.tts.jsonMapper.ttsJsonMapperInterface import TtsJsonMapperInterface
-from src.tts.settings.ttsSettingsRepository import TtsSettingsRepository
-from src.tts.settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from src.tts.settings.ttsSettings import TtsSettings
+from src.tts.settings.ttsSettingsInterface import TtsSettingsInterface
 
 
 class TestDecTalkMessageCleaner:
@@ -72,7 +72,7 @@ class TestDecTalkMessageCleaner:
         timber = timber,
     )
 
-    ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = TtsSettingsRepository(
+    ttsSettings: Final[TtsSettingsInterface] = TtsSettings(
         settingsJsonReader = JsonStaticReader(dict()),
         ttsJsonMapper = ttsJsonMapper,
     )
@@ -80,7 +80,7 @@ class TestDecTalkMessageCleaner:
     cleaner: Final[DecTalkMessageCleanerInterface] = DecTalkMessageCleaner(
         emojiHelper = emojiHelper,
         timber = timber,
-        ttsSettingsRepository = ttsSettingsRepository,
+        ttsSettings = ttsSettings,
     )
 
     @pytest.mark.asyncio
@@ -204,7 +204,7 @@ class TestDecTalkMessageCleaner:
 
     @pytest.mark.asyncio
     async def test_clean_withOverlyLongMessage(self):
-        ttsSettingsRepository: TtsSettingsRepositoryInterface = TtsSettingsRepository(
+        ttsSettings: TtsSettingsInterface = TtsSettings(
             settingsJsonReader = JsonStaticReader({
                 'maxMessageSize': 11
             }),
@@ -214,12 +214,12 @@ class TestDecTalkMessageCleaner:
         cleaner: DecTalkMessageCleanerInterface = DecTalkMessageCleaner(
             emojiHelper = self.emojiHelper,
             timber = self.timber,
-            ttsSettingsRepository = ttsSettingsRepository,
+            ttsSettings = ttsSettings,
         )
 
         result = await cleaner.clean('Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec ac velit neque. Suspendisse sed scelerisque metus, eget ultrices mi. Quisque accumsan laoreet sapien, eget euismod ex hendrerit a. Ut mattis ipsum enim, eget ultrices nisl pulvinar at. Sed eu ornare neque. Quisque nec commodo enim. Interdum et malesuada fames ac ante ipsum primis in faucibus. Maecenas efficitur odio arcu, vel vestibulum metus porttitor ac. Mauris sollicitudin, velit in malesuada scelerisque, magna nisi posuere nisi, ac sodales dolor massa vitae ex. Sed fermentum purus vel purus efficitur varius id ut lacus. Duis eu neque dapibus, ornare mauris porta, placerat enim. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Ut et nisi mi. Donec efficitur sapien a bibendum tincidunt.')
         assert result == 'Lorem ipsum'
-        assert len(result) == await ttsSettingsRepository.getMaximumMessageSize()
+        assert len(result) == await ttsSettings.getMaximumMessageSize()
 
     @pytest.mark.asyncio
     async def test_clean_withPeriodPauseInlineCommand(self):

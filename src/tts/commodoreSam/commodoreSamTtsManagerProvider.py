@@ -4,7 +4,7 @@ from .commodoreSamTtsManager import CommodoreSamTtsManager
 from .commodoreSamTtsManagerInterface import CommodoreSamTtsManagerInterface
 from .commodoreSamTtsManagerProviderInterface import CommodoreSamTtsManagerProviderInterface
 from ..commandBuilder.ttsCommandBuilderInterface import TtsCommandBuilderInterface
-from ..settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ...commodoreSam.commodoreSamMessageCleanerInterface import CommodoreSamMessageCleanerInterface
 from ...commodoreSam.helper.commodoreSamHelperInterface import CommodoreSamHelperInterface
 from ...commodoreSam.settings.commodoreSamSettingsRepositoryInterface import CommodoreSamSettingsRepositoryInterface
@@ -24,7 +24,7 @@ class CommodoreSamTtsManagerProvider(CommodoreSamTtsManagerProviderInterface):
         soundPlayerManagerProvider: SoundPlayerManagerProviderInterface,
         timber: TimberInterface,
         ttsCommandBuilder: TtsCommandBuilderInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(commodoreSamHelper, CommodoreSamHelperInterface):
             raise TypeError(f'commodoreSamHelper argument is malformed: \"{commodoreSamHelper}\"')
@@ -38,8 +38,8 @@ class CommodoreSamTtsManagerProvider(CommodoreSamTtsManagerProviderInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(ttsCommandBuilder, TtsCommandBuilderInterface):
             raise TypeError(f'ttsCommandBuilder argument is malformed: \"{ttsCommandBuilder}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__commodoreSamHelper: Final[CommodoreSamHelperInterface] = commodoreSamHelper
         self.__commodoreSamMessageCleaner: Final[CommodoreSamMessageCleanerInterface] = commodoreSamMessageCleaner
@@ -47,7 +47,7 @@ class CommodoreSamTtsManagerProvider(CommodoreSamTtsManagerProviderInterface):
         self.__soundPlayerManagerProvider: Final[SoundPlayerManagerProviderInterface] = soundPlayerManagerProvider
         self.__timber: Final[TimberInterface] = timber
         self.__ttsCommandBuilder: Final[TtsCommandBuilderInterface] = ttsCommandBuilder
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__sharedInstance: CommodoreSamTtsManagerInterface | None = None
 
@@ -72,7 +72,7 @@ class CommodoreSamTtsManagerProvider(CommodoreSamTtsManagerProviderInterface):
             soundPlayerManager = soundPlayerManager,
             timber = self.__timber,
             ttsCommandBuilder = self.__ttsCommandBuilder,
-            ttsSettingsRepository = self.__ttsSettingsRepository,
+            ttsSettings = self.__ttsSettings,
         )
 
     def getSharedInstance(self) -> CommodoreSamTtsManagerInterface | None:

@@ -5,7 +5,7 @@ from ..models.ttsProvider import TtsProvider
 from ...misc.clearable import Clearable
 
 
-class TtsSettingsRepositoryInterface(Clearable, ABC):
+class TtsSettingsInterface(Clearable, ABC):
 
     @abstractmethod
     async def getRandoEnabledProviders(self) -> frozenset[TtsProvider]:

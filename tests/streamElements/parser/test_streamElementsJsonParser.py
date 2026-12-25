@@ -1,3 +1,5 @@
+from typing import Final
+
 import pytest
 
 from src.streamElements.models.streamElementsVoice import StreamElementsVoice
@@ -7,7 +9,7 @@ from src.streamElements.parser.streamElementsJsonParserInterface import StreamEl
 
 class TestStreamElementsJsonParser:
 
-    parser: StreamElementsJsonParserInterface = StreamElementsJsonParser()
+    parser: Final[StreamElementsJsonParserInterface] = StreamElementsJsonParser()
 
     @pytest.mark.asyncio
     async def test_parseVoice_withAmy(self):
@@ -90,6 +92,11 @@ class TestStreamElementsJsonParser:
             result = await self.parser.requireVoice(' ')
 
         assert result is None
+
+    def test_sanity(self):
+        assert self.parser is not None
+        assert isinstance(self.parser, StreamElementsJsonParser)
+        assert isinstance(self.parser, StreamElementsJsonParserInterface)
 
     @pytest.mark.asyncio
     async def test_serializeVoice(self):

@@ -8,7 +8,7 @@ from ..decTalk.decTalkTtsManagerProviderInterface import DecTalkTtsManagerProvid
 from ..google.googleTtsManagerProviderInterface import GoogleTtsManagerProviderInterface
 from ..halfLife.halfLifeTtsManagerProviderInterface import HalfLifeTtsManagerProviderInterface
 from ..microsoftSam.microsoftSamTtsManagerProviderInterface import MicrosoftSamTtsManagerProviderInterface
-from ..settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ..streamElements.streamElementsTtsManagerProviderInterface import StreamElementsTtsManagerProviderInterface
 from ..ttsMonster.ttsMonsterTtsManagerProviderInterface import TtsMonsterTtsManagerProviderInterface
 from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import ChatterPreferredTtsHelperInterface
@@ -34,7 +34,7 @@ class CompositeTtsManagerProvider(CompositeTtsManagerProviderInterface):
         streamElementsTtsManagerProvider: StreamElementsTtsManagerProviderInterface,
         timber: TimberInterface,
         ttsMonsterTtsManagerProvider: TtsMonsterTtsManagerProviderInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(backgroundTaskHelper, BackgroundTaskHelperInterface):
             raise TypeError(f'backgroundTaskHelper argument is malformed: \"{backgroundTaskHelper}\"')
@@ -60,8 +60,8 @@ class CompositeTtsManagerProvider(CompositeTtsManagerProviderInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(ttsMonsterTtsManagerProvider, TtsMonsterTtsManagerProviderInterface):
             raise TypeError(f'ttsMonsterTtsManagerProvider argument is malformed: \"{ttsMonsterTtsManagerProvider}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__backgroundTaskHelper: Final[BackgroundTaskHelperInterface] = backgroundTaskHelper
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface | None] = chatterPreferredTtsHelper
@@ -75,7 +75,7 @@ class CompositeTtsManagerProvider(CompositeTtsManagerProviderInterface):
         self.__streamElementsTtsManagerProvider: Final[StreamElementsTtsManagerProviderInterface] = streamElementsTtsManagerProvider
         self.__timber: Final[TimberInterface] = timber
         self.__ttsMonsterTtsManagerProvider: Final[TtsMonsterTtsManagerProviderInterface] = ttsMonsterTtsManagerProvider
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__sharedInstance: CompositeTtsManagerInterface | None = None
 
@@ -131,7 +131,7 @@ class CompositeTtsManagerProvider(CompositeTtsManagerProviderInterface):
             streamElementsTtsManager = streamElementsTtsManager,
             timber = self.__timber,
             ttsMonsterTtsManager = ttsMonsterTtsManager,
-            ttsSettingsRepository = self.__ttsSettingsRepository,
+            ttsSettings= self.__ttsSettings,
         )
 
     def getSharedInstance(self) -> CompositeTtsManagerInterface:
@@ -162,7 +162,7 @@ class CompositeTtsManagerProvider(CompositeTtsManagerProviderInterface):
             streamElementsTtsManager = streamElementsTtsManager,
             timber = self.__timber,
             ttsMonsterTtsManager = ttsMonsterTtsManager,
-            ttsSettingsRepository = self.__ttsSettingsRepository,
+            ttsSettings= self.__ttsSettings,
         )
 
         self.__sharedInstance = sharedInstance

@@ -7,7 +7,7 @@ from ..commandBuilder.ttsCommandBuilderInterface import TtsCommandBuilderInterfa
 from ..models.ttsEvent import TtsEvent
 from ..models.ttsProvider import TtsProvider
 from ..models.ttsProviderOverridableStatus import TtsProviderOverridableStatus
-from ..settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import ChatterPreferredTtsHelperInterface
 from ...chatterPreferredTts.models.streamElements.streamElementsTtsProperties import StreamElementsTtsProperties
 from ...misc.randomUtilsInterface import RandomUtilsInterface
@@ -33,7 +33,7 @@ class StreamElementsTtsManager(StreamElementsTtsManagerInterface):
         streamElementsSettingsRepository: StreamElementsSettingsRepositoryInterface,
         timber: TimberInterface,
         ttsCommandBuilder: TtsCommandBuilderInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(chatterPreferredTtsHelper, ChatterPreferredTtsHelperInterface):
             raise TypeError(f'chatterPreferredTtsHelper argument is malformed: \"{chatterPreferredTtsHelper}\"')
@@ -51,8 +51,8 @@ class StreamElementsTtsManager(StreamElementsTtsManagerInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(ttsCommandBuilder, TtsCommandBuilderInterface):
             raise TypeError(f'ttsCommandBuilder argument is malformed: \"{ttsCommandBuilder}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
@@ -62,7 +62,7 @@ class StreamElementsTtsManager(StreamElementsTtsManagerInterface):
         self.__streamElementsSettingsRepository: Final[StreamElementsSettingsRepositoryInterface] = streamElementsSettingsRepository
         self.__timber: Final[TimberInterface] = timber
         self.__ttsCommandBuilder: Final[TtsCommandBuilderInterface] = ttsCommandBuilder
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__isLoadingOrPlaying: bool = False
         self.__isStopped: bool = False
@@ -90,7 +90,7 @@ class StreamElementsTtsManager(StreamElementsTtsManagerInterface):
 
     async def __executeTts(self, fileReference: StreamElementsFileReference):
         volume = await self.__streamElementsSettingsRepository.getMediaPlayerVolume()
-        timeoutSeconds = await self.__ttsSettingsRepository.getTtsTimeoutSeconds()
+        timeoutSeconds = await self.__ttsSettings.getTtsTimeoutSeconds()
 
         async def playSoundFile():
             await self.__soundPlayerManager.playSoundFile(
@@ -117,7 +117,7 @@ class StreamElementsTtsManager(StreamElementsTtsManagerInterface):
         if not isinstance(event, TtsEvent):
             raise TypeError(f'event argument is malformed: \"{event}\"')
 
-        if not await self.__ttsSettingsRepository.isEnabled():
+        if not await self.__ttsSettings.isEnabled():
             return
         elif self.isLoadingOrPlaying:
             self.__timber.log('StreamElementsTtsManager', f'There is already an ongoing TTS event!')

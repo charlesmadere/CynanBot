@@ -2,19 +2,19 @@ from typing import Any, Final
 
 from .microsoftSamMessageCleanerInterface import MicrosoftSamMessageCleanerInterface
 from ..misc import utils as utils
-from ..tts.settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..tts.settings.ttsSettingsInterface import TtsSettingsInterface
 
 
 class MicrosoftSamMessageCleaner(MicrosoftSamMessageCleanerInterface):
 
     def __init__(
         self,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
-        if not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        if not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
     async def clean(self, message: str | Any | None) -> str | None:
         if not utils.isValidStr(message):
@@ -26,7 +26,7 @@ class MicrosoftSamMessageCleaner(MicrosoftSamMessageCleanerInterface):
         if not utils.isValidStr(message):
             return None
 
-        maximumMessageSize = await self.__ttsSettingsRepository.getMaximumMessageSize()
+        maximumMessageSize = await self.__ttsSettings.getMaximumMessageSize()
 
         if len(message) > maximumMessageSize:
             message = message[0:maximumMessageSize].strip()

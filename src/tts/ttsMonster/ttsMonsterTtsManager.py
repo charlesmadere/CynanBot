@@ -7,7 +7,7 @@ from ..commandBuilder.ttsCommandBuilderInterface import TtsCommandBuilderInterfa
 from ..models.ttsEvent import TtsEvent
 from ..models.ttsProvider import TtsProvider
 from ..models.ttsProviderOverridableStatus import TtsProviderOverridableStatus
-from ..settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import ChatterPreferredTtsHelperInterface
 from ...chatterPreferredTts.models.ttsMonster.ttsMonsterTtsProperties import TtsMonsterTtsProperties
 from ...misc.randomUtilsInterface import RandomUtilsInterface
@@ -32,7 +32,7 @@ class TtsMonsterTtsManager(TtsMonsterTtsManagerInterface):
         ttsMonsterHelper: TtsMonsterHelperInterface,
         ttsMonsterMessageCleaner: TtsMonsterMessageCleanerInterface,
         ttsMonsterSettings: TtsMonsterSettingsInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(chatterPreferredTtsHelper, ChatterPreferredTtsHelperInterface):
             raise TypeError(f'chatterPreferredTtsHelper argument is malformed: \"{chatterPreferredTtsHelper}\"')
@@ -50,8 +50,8 @@ class TtsMonsterTtsManager(TtsMonsterTtsManagerInterface):
             raise TypeError(f'ttsMonsterMessageCleaner argument is malformed: \"{ttsMonsterMessageCleaner}\"')
         elif not isinstance(ttsMonsterSettings, TtsMonsterSettingsInterface):
             raise TypeError(f'ttsMonsterSettings argument is malformed: \"{ttsMonsterSettings}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
@@ -61,7 +61,7 @@ class TtsMonsterTtsManager(TtsMonsterTtsManagerInterface):
         self.__ttsMonsterMessageCleaner: Final[TtsMonsterMessageCleanerInterface] = ttsMonsterMessageCleaner
         self.__ttsMonsterHelper: Final[TtsMonsterHelperInterface] = ttsMonsterHelper
         self.__ttsMonsterSettings: Final[TtsMonsterSettingsInterface] = ttsMonsterSettings
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__isLoadingOrPlaying: bool = False
         self.__isStopped: bool = False
@@ -105,7 +105,7 @@ class TtsMonsterTtsManager(TtsMonsterTtsManagerInterface):
 
     async def __executeTts(self, fileReference: TtsMonsterFileReference):
         volume = await self.__determineVolume(fileReference)
-        timeoutSeconds = await self.__ttsSettingsRepository.getTtsTimeoutSeconds()
+        timeoutSeconds = await self.__ttsSettings.getTtsTimeoutSeconds()
 
         async def playPlaylist():
             await self.__soundPlayerManager.playSoundFile(
@@ -132,7 +132,7 @@ class TtsMonsterTtsManager(TtsMonsterTtsManagerInterface):
         if not isinstance(event, TtsEvent):
             raise TypeError(f'event argument is malformed: \"{event}\"')
 
-        if not await self.__ttsSettingsRepository.isEnabled():
+        if not await self.__ttsSettings.isEnabled():
             return
         elif self.isLoadingOrPlaying:
             self.__timber.log('TtsMonsterTtsManager', f'There is already an ongoing TTS event!')

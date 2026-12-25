@@ -5,7 +5,7 @@ import emoji
 from .googleTtsMessageCleanerInterface import GoogleTtsMessageCleanerInterface
 from .settings.googleSettingsInterface import GoogleSettingsInterface
 from ..misc import utils as utils
-from ..tts.settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..tts.settings.ttsSettingsInterface import TtsSettingsInterface
 
 
 class GoogleTtsMessageCleaner(GoogleTtsMessageCleanerInterface):
@@ -13,15 +13,15 @@ class GoogleTtsMessageCleaner(GoogleTtsMessageCleanerInterface):
     def __init__(
         self,
         googleSettings: GoogleSettingsInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(googleSettings, GoogleSettingsInterface):
             raise TypeError(f'googleSettings argument is malformed: \"{googleSettings}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__googleSettings: Final[GoogleSettingsInterface] = googleSettings
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
     async def clean(self, message: str | Any | None) -> str | None:
         if not utils.isValidStr(message):
@@ -33,7 +33,7 @@ class GoogleTtsMessageCleaner(GoogleTtsMessageCleanerInterface):
         if not utils.isValidStr(message):
             return None
 
-        maximumMessageSize = await self.__ttsSettingsRepository.getMaximumMessageSize()
+        maximumMessageSize = await self.__ttsSettings.getMaximumMessageSize()
 
         if len(message) > maximumMessageSize:
             message = message[0:maximumMessageSize].strip()

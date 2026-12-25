@@ -5,19 +5,19 @@ from frozenlist import FrozenList
 
 from .commodoreSamMessageCleanerInterface import CommodoreSamMessageCleanerInterface
 from ..misc import utils as utils
-from ..tts.settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..tts.settings.ttsSettingsInterface import TtsSettingsInterface
 
 
 class CommodoreSamMessageCleaner(CommodoreSamMessageCleanerInterface):
 
     def __init__(
         self,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
-        if not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        if not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__commodoreSamInputArgumentRegExes: Final[Collection[Pattern]] = self.__buildCommodoreSamInputArgumentRegExes()
         self.__terminalExploitRegExes: Final[Collection[Pattern]] = self.__buildTerminalExploitRegExes()
@@ -72,7 +72,7 @@ class CommodoreSamMessageCleaner(CommodoreSamMessageCleanerInterface):
         if not utils.isValidStr(message):
             return None
 
-        maximumMessageSize = await self.__ttsSettingsRepository.getMaximumMessageSize()
+        maximumMessageSize = await self.__ttsSettings.getMaximumMessageSize()
 
         if len(message) > maximumMessageSize:
             message = message[0:maximumMessageSize].strip()

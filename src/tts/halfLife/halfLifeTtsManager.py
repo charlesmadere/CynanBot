@@ -8,7 +8,7 @@ from .halfLifeTtsManagerInterface import HalfLifeTtsManagerInterface
 from ..models.ttsEvent import TtsEvent
 from ..models.ttsProvider import TtsProvider
 from ..models.ttsProviderOverridableStatus import TtsProviderOverridableStatus
-from ..settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import ChatterPreferredTtsHelperInterface
 from ...chatterPreferredTts.models.halfLife.halfLifeTtsProperties import HalfLifeTtsProperties
 from ...halfLife.halfLifeMessageCleanerInterface import HalfLifeMessageCleanerInterface
@@ -31,7 +31,7 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
         halfLifeTtsHelper: HalfLifeTtsHelperInterface,
         soundPlayerManager: SoundPlayerManagerInterface,
         timber: TimberInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(chatterPreferredTtsHelper, ChatterPreferredTtsHelperInterface):
             raise TypeError(f'chatterPreferredTtsHelper argument is malformed: \"{chatterPreferredTtsHelper}\"')
@@ -45,8 +45,8 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
             raise TypeError(f'soundPlayerManager argument is malformed: \"{soundPlayerManager}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__halfLifeMessageCleaner: Final[HalfLifeMessageCleanerInterface] = halfLifeMessageCleaner
@@ -54,7 +54,7 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
         self.__halfLifeTtsHelper: Final[HalfLifeTtsHelperInterface] = halfLifeTtsHelper
         self.__soundPlayerManager: Final[SoundPlayerManagerInterface] = soundPlayerManager
         self.__timber: Final[TimberInterface] = timber
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__isLoadingOrPlaying: bool = False
 
@@ -80,7 +80,7 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
             return None
 
     async def __executeTts(self, playlist: SoundPlayerPlaylist):
-        timeoutSeconds = await self.__ttsSettingsRepository.getTtsTimeoutSeconds()
+        timeoutSeconds = await self.__ttsSettings.getTtsTimeoutSeconds()
 
         async def playPlaylist():
             await self.__soundPlayerManager.playPlaylist(
@@ -106,7 +106,7 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
         if not isinstance(event, TtsEvent):
             raise TypeError(f'event argument is malformed: \"{event}\"')
 
-        if not await self.__ttsSettingsRepository.isEnabled():
+        if not await self.__ttsSettings.isEnabled():
             return
         elif self.isLoadingOrPlaying:
             self.__timber.log('HalfLifeTtsManager', f'There is already an ongoing TTS event!')

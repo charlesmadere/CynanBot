@@ -4,7 +4,7 @@ from .ttsMonsterTtsManager import TtsMonsterTtsManager
 from .ttsMonsterTtsManagerInterface import TtsMonsterTtsManagerInterface
 from .ttsMonsterTtsManagerProviderInterface import TtsMonsterTtsManagerProviderInterface
 from ..commandBuilder.ttsCommandBuilderInterface import TtsCommandBuilderInterface
-from ..settings.ttsSettingsRepositoryInterface import TtsSettingsRepositoryInterface
+from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import ChatterPreferredTtsHelperInterface
 from ...misc import utils as utils
 from ...misc.randomUtilsInterface import RandomUtilsInterface
@@ -28,7 +28,7 @@ class TtsMonsterTtsManagerProvider(TtsMonsterTtsManagerProviderInterface):
         ttsMonsterHelper: TtsMonsterHelperInterface,
         ttsMonsterMessageCleaner: TtsMonsterMessageCleanerInterface,
         ttsMonsterSettings: TtsMonsterSettingsInterface,
-        ttsSettingsRepository: TtsSettingsRepositoryInterface,
+        ttsSettings: TtsSettingsInterface,
     ):
         if not isinstance(chatterPreferredTtsHelper, ChatterPreferredTtsHelperInterface):
             raise TypeError(f'chatterPreferredTtsHelper argument is malformed: \"{chatterPreferredTtsHelper}\"')
@@ -46,8 +46,8 @@ class TtsMonsterTtsManagerProvider(TtsMonsterTtsManagerProviderInterface):
             raise TypeError(f'ttsMonsterMessageCleaner argument is malformed: \"{ttsMonsterMessageCleaner}\"')
         elif not isinstance(ttsMonsterSettings, TtsMonsterSettingsInterface):
             raise TypeError(f'ttsMonsterSettings argument is malformed: \"{ttsMonsterSettings}\"')
-        elif not isinstance(ttsSettingsRepository, TtsSettingsRepositoryInterface):
-            raise TypeError(f'ttsSettingsRepository argument is malformed: \"{ttsSettingsRepository}\"')
+        elif not isinstance(ttsSettings, TtsSettingsInterface):
+            raise TypeError(f'ttsSettings argument is malformed: \"{ttsSettings}\"')
 
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
@@ -57,7 +57,7 @@ class TtsMonsterTtsManagerProvider(TtsMonsterTtsManagerProviderInterface):
         self.__ttsMonsterHelper: Final[TtsMonsterHelperInterface] = ttsMonsterHelper
         self.__ttsMonsterMessageCleaner: Final[TtsMonsterMessageCleanerInterface] = ttsMonsterMessageCleaner
         self.__ttsMonsterSettings: Final[TtsMonsterSettingsInterface] = ttsMonsterSettings
-        self.__ttsSettingsRepository: Final[TtsSettingsRepositoryInterface] = ttsSettingsRepository
+        self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
 
         self.__sharedInstance: TtsMonsterTtsManagerInterface | None = None
 
@@ -84,7 +84,7 @@ class TtsMonsterTtsManagerProvider(TtsMonsterTtsManagerProviderInterface):
             ttsMonsterHelper = self.__ttsMonsterHelper,
             ttsMonsterMessageCleaner = self.__ttsMonsterMessageCleaner,
             ttsMonsterSettings = self.__ttsMonsterSettings,
-            ttsSettingsRepository = self.__ttsSettingsRepository
+            ttsSettings = self.__ttsSettings
         )
 
     def getSharedInstance(self) -> TtsMonsterTtsManagerInterface | None:

@@ -19,6 +19,10 @@ class TestStreamElementsVoice:
         result = StreamElementsVoice.BRIAN.humanName
         assert result == 'Brian'
 
+    def test_humanName_withEmma(self):
+        result = StreamElementsVoice.EMMA.humanName
+        assert result == 'Emma'
+
     def test_humanName_withJoey(self):
         result = StreamElementsVoice.JOEY.humanName
         assert result == 'Joey'
@@ -38,6 +42,10 @@ class TestStreamElementsVoice:
     def test_urlValue_withBrian(self):
         result = StreamElementsVoice.BRIAN.urlValue
         assert result == 'Brian'
+
+    def test_urlValue_withEmma(self):
+        result = StreamElementsVoice.EMMA.urlValue
+        assert result == 'Emma'
 
     def test_urlValue_withJoey(self):
         result = StreamElementsVoice.JOEY.urlValue
