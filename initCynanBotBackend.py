@@ -370,10 +370,6 @@ from src.trivia.triviaRepositories.openTriviaQa.openTriviaQaQuestionTypeParser i
 from src.trivia.triviaRepositories.openTriviaQa.openTriviaQaQuestionTypeParserInterface import \
     OpenTriviaQaQuestionTypeParserInterface
 from src.trivia.triviaRepositories.openTriviaQaTriviaQuestionRepository import OpenTriviaQaTriviaQuestionRepository
-from src.trivia.triviaRepositories.pkmnTriviaQuestionRepository import PkmnTriviaQuestionRepository
-from src.trivia.triviaRepositories.pokepedia.pokepediaTriviaQuestionGenerator import PokepediaTriviaQuestionGenerator
-from src.trivia.triviaRepositories.pokepedia.pokepediaTriviaQuestionGeneratorInterface import \
-    PokepediaTriviaQuestionGeneratorInterface
 from src.trivia.triviaRepositories.quizApiTriviaQuestionRepository import QuizApiTriviaQuestionRepository
 from src.trivia.triviaRepositories.triviaDatabase.triviaDatabaseQuestionStorage import TriviaDatabaseQuestionStorage
 from src.trivia.triviaRepositories.triviaDatabase.triviaDatabaseQuestionStorageInterface import \
@@ -1450,11 +1446,6 @@ millionaireTriviaQuestionRepository = MillionaireTriviaQuestionRepository(
     triviaSettings = triviaSettings,
 )
 
-pokepediaTriviaQuestionGenerator: Final[PokepediaTriviaQuestionGeneratorInterface] = PokepediaTriviaQuestionGenerator(
-    pokepediaRepository = pokepediaRepository,
-    triviaSettings = triviaSettings,
-)
-
 triviaBanHelper: Final[TriviaBanHelperInterface] = TriviaBanHelper(
     bannedTriviaIdsRepository = bannedTriviaIdsRepository,
     funtoonHelper = funtoonHelper,
@@ -1498,12 +1489,7 @@ triviaRepository: Final[TriviaRepositoryInterface] = TriviaRepository(
     millionaireTriviaQuestionRepository = millionaireTriviaQuestionRepository,
     openTriviaDatabaseTriviaQuestionRepository = openTriviaDatabaseTriviaQuestionRepository,
     openTriviaQaTriviaQuestionRepository = openTriviaQaTriviaQuestionRepository,
-    pkmnTriviaQuestionRepository = PkmnTriviaQuestionRepository(
-        pokepediaTriviaQuestionGenerator = pokepediaTriviaQuestionGenerator,
-        triviaIdGenerator = triviaIdGenerator,
-        triviaQuestionCompiler = triviaQuestionCompiler,
-        triviaSettings = triviaSettings,
-    ),
+    pkmnTriviaQuestionRepository = None,
     quizApiTriviaQuestionRepository = quizApiTriviaQuestionRepository,
     timber = timber,
     triviaDatabaseTriviaQuestionRepository = triviaDatabaseTriviaQuestionRepository,
