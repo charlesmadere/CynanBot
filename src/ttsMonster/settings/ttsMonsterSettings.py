@@ -20,11 +20,11 @@ class TtsMonsterSettings(TtsMonsterSettingsInterface):
             TtsMonsterVoice.GLADOS: 36,
             TtsMonsterVoice.JAZZ: 28,
             TtsMonsterVoice.NARRATOR: 42,
-            TtsMonsterVoice.PIRATE: 56,
+            TtsMonsterVoice.PIRATE: 54,
             TtsMonsterVoice.SPONGEBOB: 36,
             TtsMonsterVoice.SHADOW: 36,
         }),
-        defaultVoiceVolume: int | None = 64,
+        defaultVoiceVolume: int | None = 62,
         defaultDonationPrefixConfig: TtsMonsterDonationPrefixConfig = TtsMonsterDonationPrefixConfig.IF_MESSAGE_IS_BLANK,
         defaultVoice: TtsMonsterVoice = TtsMonsterVoice.BRIAN,
     ):
