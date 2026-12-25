@@ -2328,11 +2328,14 @@ class TestTwitchJsonMapper:
         )
 
         result = await self.jsonMapper.parseUserSubscription({
+            'is_free_trial': userSubscription.isFreeTrial,
+            'is_gift': userSubscription.isGift,
             'broadcaster_id': userSubscription.broadcasterId,
             'broadcaster_login': userSubscription.broadcasterLogin,
             'broadcaster_name': userSubscription.broadcasterName,
-            'is_free_trial': userSubscription.isFreeTrial,
-            'is_gift': userSubscription.isGift,
+            'gifter_id': userSubscription.gifterId,
+            'gifter_login': userSubscription.gifterLogin,
+            'gifter_name': userSubscription.gifterName,
             'tier': await self.jsonMapper.serializeSubscriberTier(userSubscription.tier),
         })
 
@@ -2343,6 +2346,9 @@ class TestTwitchJsonMapper:
         assert result.broadcasterId == userSubscription.broadcasterId
         assert result.broadcasterLogin == userSubscription.broadcasterLogin
         assert result.broadcasterName == userSubscription.broadcasterName
+        assert result.gifterId == userSubscription.gifterId
+        assert result.gifterLogin == userSubscription.gifterLogin
+        assert result.gifterName == userSubscription.gifterName
         assert result.tier == userSubscription.tier
 
     @pytest.mark.asyncio
