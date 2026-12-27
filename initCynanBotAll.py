@@ -3548,12 +3548,10 @@ chatCommands: Final[Collection[AbsChatCommand | None]] = frozenset({
         twitchChatMessenger = twitchChatMessenger,
     ),
     PkMonChatCommand(
-        pokepediaRepository = pokepediaRepository,
         timber = timber,
         twitchChatMessenger = twitchChatMessenger,
     ),
     PkMoveChatCommand(
-        pokepediaRepository = pokepediaRepository,
         timber = timber,
         twitchChatMessenger = twitchChatMessenger,
     ),

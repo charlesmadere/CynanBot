@@ -62,19 +62,16 @@ class CynanBot(Startable, TwitchWebsocketConnectionsFinishedListener):
             emptyStartables.freeze()
             return emptyStartables
 
-        frozenStartables: FrozenList[Startable | Any | None] = FrozenList(startables)
-        frozenStartables.freeze()
-
         validStartables: FrozenList[Startable] = FrozenList()
 
-        for index, startable in enumerate(frozenStartables):
+        for index, startable in enumerate(startables):
             if startable is None:
                 continue
             elif isinstance(startable, Startable):
                 validStartables.append(startable)
             else:
-                exception = TypeError(f'Encountered an invalid Startable instance ({index=}) ({startable=}) ({frozenStartables=})')
-                self.__timber.log('CynanBot', f'Encountered an invalid Startable instance ({index=}) ({startable=}) ({frozenStartables=})', exception, traceback.format_exc())
+                exception = TypeError(f'Encountered an invalid Startable instance ({index=}) ({startable=}) ({startables=})')
+                self.__timber.log('CynanBot', f'Encountered an invalid Startable instance ({index=}) ({startable=}) ({startables=})', exception, traceback.format_exc())
                 raise exception
 
         validStartables.freeze()

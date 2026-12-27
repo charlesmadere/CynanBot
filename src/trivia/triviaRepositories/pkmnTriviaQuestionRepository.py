@@ -30,7 +30,7 @@ class PkmnTriviaQuestionRepository(AbsTriviaQuestionRepository):
         if not isinstance(fetchOptions, TriviaFetchOptions):
             raise TypeError(f'fetchOptions argument is malformed: \"{fetchOptions}\"')
 
-        raise UnavailableTriviaSourceException(f'Encountered unexpected fetch call into this PkmnTriviaQuestionRepository, which is currently off limits ({fetchOptions=})')
+        raise UnavailableTriviaSourceException(f'Encountered unexpected fetch call into PkmnTriviaQuestionRepository, which is currently disabled ({fetchOptions=})')
 
     async def hasQuestionSetAvailable(self) -> bool:
         return False
