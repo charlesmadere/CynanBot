@@ -21,7 +21,7 @@ lxml = "6.2.1"
 num2words = "0.5.14"
 polyleven = "0.12.0"
 psutil = "7.2.2"
-pygame-ce = { version = "2.5.8", markers = "sys_platform == 'darwin' or sys_platform == 'win32'" }
+pygame-ce = { version = "2.5.9", markers = "sys_platform == 'darwin' or sys_platform == 'win32'" }
 pyjwt = "2.15.1"
 pytest = "9.2.0"
 pytest-asyncio = "1.5.0"
