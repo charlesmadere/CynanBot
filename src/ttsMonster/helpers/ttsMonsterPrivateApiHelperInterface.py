@@ -7,7 +7,6 @@ class TtsMonsterPrivateApiHelperInterface(ABC):
     async def getSpeech(
         self,
         message: str | None,
-        twitchChannel: str,
-        twitchChannelId: str
+        twitchChannelId: str,
     ) -> bytes | None:
         pass

@@ -31,13 +31,10 @@ class TtsMonsterPrivateApiHelper(TtsMonsterPrivateApiHelperInterface):
     async def getSpeech(
         self,
         message: str | None,
-        twitchChannel: str,
         twitchChannelId: str,
     ) -> bytes | None:
         if message is not None and not isinstance(message, str):
             raise TypeError(f'message argument is malformed: \"{message}\"')
-        elif not utils.isValidStr(twitchChannel):
-            raise TypeError(f'twitchChannel argument is malformed: \"{twitchChannel}\"')
         elif not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
 
@@ -67,7 +64,7 @@ class TtsMonsterPrivateApiHelper(TtsMonsterPrivateApiHelperInterface):
                 ttsUrl = ttsResponse.data.link,
             )
         except GenericNetworkException as e:
-            self.__timber.log('TtsMonsterPrivateApiHelper', f'Encountered network error when fetching generated TTS ({message=}) ({twitchChannel=}) ({twitchChannelId=}) ({ttsResponse=})', e, traceback.format_exc())
+            self.__timber.log('TtsMonsterPrivateApiHelper', f'Encountered network error when fetching generated TTS ({ttsResponse=}) ({message=}) ({twitchChannel=}) ({twitchChannelId=})', e, traceback.format_exc())
             return None
 
         return speechBytes

@@ -88,6 +88,10 @@ class OfficialTwitchAccountUserIdProviderInterface(ABC):
         pass
 
     @abstractmethod
+    async def getPokemonCommunityGameUserId(self) -> str | None:
+        pass
+
+    @abstractmethod
     async def getPuptimeUserId(self) -> str | None:
         pass
 

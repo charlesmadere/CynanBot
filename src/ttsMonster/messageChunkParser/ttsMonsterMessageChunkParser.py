@@ -26,7 +26,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
     async def __buildMessageChunks(
         self,
         workingMessageChunks: FrozenList[WorkingMessageChunk],
-        message: str
+        message: str,
     ) -> FrozenList[TtsMonsterMessageChunk] | None:
         voicePairs: FrozenList[TtsMonsterMessageChunk] = FrozenList()
 
@@ -45,7 +45,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
             if len(sectionMessage) >= 1:
                 voicePairs.append(TtsMonsterMessageChunk(
                     message = sectionMessage,
-                    voice = sectionVoice
+                    voice = sectionVoice,
                 ))
 
             sectionStart = workingMessageChunk.end
@@ -60,7 +60,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
         if len(sectionMessage) >= 1:
             voicePairs.append(TtsMonsterMessageChunk(
                 message = sectionMessage,
-                voice = sectionVoice
+                voice = sectionVoice,
             ))
 
         if len(voicePairs) == 0:
@@ -72,7 +72,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
     async def __buildWorkingMessageChunks(
         self,
         message: str,
-        defaultVoice: TtsMonsterVoice
+        defaultVoice: TtsMonsterVoice,
     ) -> FrozenList[WorkingMessageChunk]:
         chunks: FrozenList[TtsMonsterMessageChunkParser.WorkingMessageChunk] = FrozenList()
         occurrencesIterator = self.__voicePatternRegEx.finditer(message)
@@ -82,7 +82,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
                 chunks.append(TtsMonsterMessageChunkParser.WorkingMessageChunk(
                     start = 0,
                     end = 0,
-                    voice = defaultVoice
+                    voice = defaultVoice,
                 ))
 
             chunks.freeze()
@@ -95,7 +95,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
                 chunks.append(TtsMonsterMessageChunkParser.WorkingMessageChunk(
                     start = 0,
                     end = 0,
-                    voice = defaultVoice
+                    voice = defaultVoice,
                 ))
 
             chunks.freeze()
@@ -108,7 +108,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
             chunks.append(TtsMonsterMessageChunkParser.WorkingMessageChunk(
                 start = 0,
                 end = 0,
-                voice = defaultVoice
+                voice = defaultVoice,
             ))
 
         for occurrence in occurrences:
@@ -127,7 +127,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
             chunks.append(TtsMonsterMessageChunkParser.WorkingMessageChunk(
                 start = start,
                 end = end,
-                voice = voice
+                voice = voice,
             ))
 
         chunks.freeze()
@@ -144,7 +144,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
     async def parse(
         self,
         message: str | None,
-        defaultVoice: TtsMonsterVoice
+        defaultVoice: TtsMonsterVoice,
     ) -> FrozenList[TtsMonsterMessageChunk] | None:
         if message is not None and not isinstance(message, str):
             raise TypeError(f'message argument is malformed: \"{message}\"')
@@ -156,7 +156,7 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
 
         workingMessageChunks = await self.__buildWorkingMessageChunks(
             message = message,
-            defaultVoice = defaultVoice
+            defaultVoice = defaultVoice,
         )
 
         if len(workingMessageChunks) == 0:
@@ -164,5 +164,5 @@ class TtsMonsterMessageChunkParser(TtsMonsterMessageChunkParserInterface):
 
         return await self.__buildMessageChunks(
             workingMessageChunks = workingMessageChunks,
-            message = message
+            message = message,
         )

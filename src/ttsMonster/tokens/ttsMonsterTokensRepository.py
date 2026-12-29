@@ -1,5 +1,5 @@
 import traceback
-from typing import Any, Final
+from typing import Final
 
 from .ttsMonsterTokensRepositoryInterface import TtsMonsterTokensRepositoryInterface
 from ..models.ttsMonsterTokens import TtsMonsterTokens

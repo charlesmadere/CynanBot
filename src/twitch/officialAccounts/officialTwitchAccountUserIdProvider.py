@@ -28,6 +28,7 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         moobotUserId: str | None = '1564983',
         nightBotUserId: str | None = '19264788',
         oathyBotUserId: str | None = '147389114',
+        pokemonCommunityGameUserId: str | None = '519435394',
         puptimeUserId: str | None = '213177587',
         seryBotUserId: str | None = '402337290',
         soundAlertsUserId: str | None = '216527497',
@@ -87,6 +88,8 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
             raise TypeError(f'nightBotUserId argument is malformed: \"{nightBotUserId}\"')
         elif oathyBotUserId is not None and not isinstance(oathyBotUserId, str):
             raise TypeError(f'oathyBotUserId argument is malformed: \"{oathyBotUserId}\"')
+        elif pokemonCommunityGameUserId is not None and not isinstance(pokemonCommunityGameUserId, str):
+            raise TypeError(f'pokemonCommunityGameUserId argument is malformed: \"{pokemonCommunityGameUserId}\"')
         elif puptimeUserId is not None and not isinstance(puptimeUserId, str):
             raise TypeError(f'puptimeUserId argument is malformed: \"{puptimeUserId}\"')
         elif seryBotUserId is not None and not isinstance(seryBotUserId, str):
@@ -144,6 +147,7 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         self.__moobotUserId: Final[str | None] = moobotUserId
         self.__nightBotUserId: Final[str | None] = nightBotUserId
         self.__oathyBotUserId: Final[str | None] = oathyBotUserId
+        self.__pokemonCommunityGameUserId: Final[str | None] = pokemonCommunityGameUserId
         self.__puptimeUserId: Final[str | None] = puptimeUserId
         self.__seryBotUserId: Final[str | None] = seryBotUserId
         self.__soundAlertsUserId: Final[str | None] = soundAlertsUserId
@@ -241,6 +245,10 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
         nightBotUserId = await self.getNightbotUserId()
         if utils.isValidStr(nightBotUserId):
             allUserIds.add(nightBotUserId)
+
+        pokemonCommunityGameUserId = await self.getPokemonCommunityGameUserId()
+        if utils.isValidStr(pokemonCommunityGameUserId):
+            allUserIds.add(pokemonCommunityGameUserId)
 
         puptimeUserId = await self.getPuptimeUserId()
         if utils.isValidStr(puptimeUserId):
@@ -373,6 +381,9 @@ class OfficialTwitchAccountUserIdProvider(OfficialTwitchAccountUserIdProviderInt
 
     async def getOathyBotUserId(self) -> str | None:
         return self.__oathyBotUserId
+
+    async def getPokemonCommunityGameUserId(self) -> str | None:
+        return self.__pokemonCommunityGameUserId
 
     async def getPuptimeUserId(self) -> str | None:
         return self.__puptimeUserId
