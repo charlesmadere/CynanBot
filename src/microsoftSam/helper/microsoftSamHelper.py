@@ -63,7 +63,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
         directoryMatch = self.__directoryTreeRegEx.fullmatch(filePath)
 
         if directoryMatch is None or not utils.isValidStr(directoryMatch.group(1)):
-            raise MicrosoftSamFailedToCreateDirectoriesException(f'Failed to create Microsoft Sam file directories ({filePath=}) ({directoryMatch=})')
+            raise MicrosoftSamFailedToCreateDirectoriesException(f'Failed to create Microsoft Sam file directories ({directoryMatch=}) ({filePath=})')
 
         directory = directoryMatch.group(1)
 
@@ -78,7 +78,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
             loop = self.__eventLoop,
         )
 
-        self.__timber.log('MicrosoftSamHelper', f'Created new directories ({filePath=}) ({directory=})')
+        self.__timber.log('MicrosoftSamHelper', f'Created new directories ({filePath=}) ({directory=}) ({directoryMatch=})')
 
     async def __createFullMessage(
         self,
@@ -118,7 +118,9 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
         if voice is None:
             voice = await self.__microsoftSamSettingsRepository.getDefaultVoice()
 
-        messageVoiceResult = await self.__microsoftSamMessageVoiceParser.determineVoiceFromMessage(message)
+        messageVoiceResult = await self.__microsoftSamMessageVoiceParser.determineVoiceFromMessage(
+            message = message,
+        )
 
         if messageVoiceResult is not None:
             voice = messageVoiceResult.voice

@@ -63,7 +63,7 @@ class StreamElementsHelper(StreamElementsHelperInterface):
         directoryMatch = self.__directoryTreeRegEx.fullmatch(filePath)
 
         if directoryMatch is None or not utils.isValidStr(directoryMatch.group(1)):
-            raise StreamElementsFailedToCreateDirectoriesException(f'Failed to create Stream Elements TTS file directories ({filePath=}) ({directoryMatch=})')
+            raise StreamElementsFailedToCreateDirectoriesException(f'Failed to create Stream Elements TTS file directories ({directoryMatch=}) ({filePath=})')
 
         directory = directoryMatch.group(1)
 
@@ -78,7 +78,7 @@ class StreamElementsHelper(StreamElementsHelperInterface):
             loop = self.__eventLoop,
         )
 
-        self.__timber.log('StreamElementsHelper', f'Created new directories ({filePath=}) ({directory=})')
+        self.__timber.log('StreamElementsHelper', f'Created new directories ({filePath=}) ({directory=}) ({directoryMatch=})')
 
     async def __createFullMessage(
         self,
@@ -118,7 +118,9 @@ class StreamElementsHelper(StreamElementsHelperInterface):
         if voice is None:
             voice = await self.__streamElementsSettingsRepository.getDefaultVoice()
 
-        messageVoiceResult = await self.__streamElementsMessageVoiceParser.determineVoiceFromMessage(message)
+        messageVoiceResult = await self.__streamElementsMessageVoiceParser.determineVoiceFromMessage(
+            message = message,
+        )
 
         if messageVoiceResult is not None:
             message = messageVoiceResult.message
