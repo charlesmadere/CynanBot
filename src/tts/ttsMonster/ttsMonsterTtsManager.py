@@ -163,7 +163,6 @@ class TtsMonsterTtsManager(TtsMonsterTtsManagerInterface):
             return await self.__ttsMonsterHelper.generateTts(
                 donationPrefix = donationPrefix,
                 message = cleanedMessage,
-                twitchChannel = event.twitchChannel,
                 twitchChannelId = event.twitchChannelId,
                 voice = voice,
             )

@@ -11,7 +11,6 @@ class TtsMonsterHelperInterface(ABC):
         self,
         donationPrefix: str | None,
         message: str | None,
-        twitchChannel: str,
         twitchChannelId: str,
         voice: TtsMonsterVoice | None,
     ) -> TtsMonsterFileReference | None:

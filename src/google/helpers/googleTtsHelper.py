@@ -79,7 +79,7 @@ class GoogleTtsHelper(GoogleTtsHelperInterface):
         directoryMatch = self.__directoryTreeRegEx.fullmatch(filePath)
 
         if directoryMatch is None or not utils.isValidStr(directoryMatch.group(1)):
-            raise GoogleFailedToCreateDirectoriesException(f'Failed to create Google TTS file directories ({filePath=}) ({directoryMatch=})')
+            raise GoogleFailedToCreateDirectoriesException(f'Failed to create Google TTS file directories ({directoryMatch=}) ({filePath=})')
 
         directory = directoryMatch.group(1)
 
@@ -94,7 +94,7 @@ class GoogleTtsHelper(GoogleTtsHelperInterface):
             loop = self.__eventLoop,
         )
 
-        self.__timber.log('GoogleTtsHelper', f'Created new directories ({filePath=}) ({directory=})')
+        self.__timber.log('GoogleTtsHelper', f'Created new directories ({filePath=}) ({directory=}) ({directoryMatch=})')
 
     async def __createFullMessage(
         self,

@@ -148,7 +148,6 @@ class MicrosoftSamTtsManager(MicrosoftSamTtsManagerInterface):
                 voice = voice,
                 donationPrefix = donationPrefix,
                 message = cleanedMessage,
-                twitchChannel = event.twitchChannel,
                 twitchChannelId = event.twitchChannelId,
             )
         except Exception as e:

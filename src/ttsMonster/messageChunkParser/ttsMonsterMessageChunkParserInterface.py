@@ -12,6 +12,6 @@ class TtsMonsterMessageChunkParserInterface(ABC):
     async def parse(
         self,
         message: str | None,
-        defaultVoice: TtsMonsterVoice
+        defaultVoice: TtsMonsterVoice,
     ) -> FrozenList[TtsMonsterMessageChunk] | None:
         pass

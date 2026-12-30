@@ -68,7 +68,7 @@ class TtsMonsterHelper(TtsMonsterHelperInterface):
         directoryMatch = self.__directoryTreeRegEx.fullmatch(filePath)
 
         if directoryMatch is None or not utils.isValidStr(directoryMatch.group(1)):
-            raise TtsMonsterFailedToCreateDirectoriesException(f'Failed to create TTS Monster file directories ({filePath=}) ({directoryMatch=})')
+            raise TtsMonsterFailedToCreateDirectoriesException(f'Failed to create TTS Monster file directories ({directoryMatch=}) ({filePath=})')
 
         directory = directoryMatch.group(1)
 
@@ -83,7 +83,7 @@ class TtsMonsterHelper(TtsMonsterHelperInterface):
             loop = self.__eventLoop,
         )
 
-        self.__timber.log('TtsMonsterHelper', f'Created new directories ({filePath=}) ({directory=})')
+        self.__timber.log('TtsMonsterHelper', f'Created new directories ({filePath=}) ({directory=}) ({directoryMatch=})')
 
     async def __createFullMessage(
         self,
@@ -147,7 +147,6 @@ class TtsMonsterHelper(TtsMonsterHelperInterface):
         self,
         donationPrefix: str | None,
         message: str | None,
-        twitchChannel: str,
         twitchChannelId: str,
         voice: TtsMonsterVoice | None,
     ) -> TtsMonsterFileReference | None:
@@ -155,8 +154,6 @@ class TtsMonsterHelper(TtsMonsterHelperInterface):
             raise TypeError(f'donationPrefix argument is malformed: \"{donationPrefix}\"')
         elif message is not None and not isinstance(message, str):
             raise TypeError(f'message argument is malformed: \"{message}\"')
-        elif not utils.isValidStr(twitchChannel):
-            raise TypeError(f'twitchChannel argument is malformed: \"{twitchChannel}\"')
         elif not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
         elif voice is not None and not isinstance(voice, TtsMonsterVoice):
@@ -196,7 +193,6 @@ class TtsMonsterHelper(TtsMonsterHelperInterface):
 
         speechBytes = await self.__ttsMonsterPrivateApiHelper.getSpeech(
             message = fullMessage,
-            twitchChannel = twitchChannel,
             twitchChannelId = twitchChannelId,
         )
 
@@ -222,7 +218,7 @@ class TtsMonsterHelper(TtsMonsterHelperInterface):
                 primaryVoice = messageVoices.primaryVoice,
             )
         else:
-            self.__timber.log('TtsMonsterHelper', f'Failed to write TTS Monster speechBytes to file ({fullMessage=}) ({glacialFile=})')
+            self.__timber.log('TtsMonsterHelper', f'Failed to write TTS Monster speechBytes to file ({glacialFile=}) ({fullMessage=}) ({twitchChannelId=})')
             return None
 
     async def __saveSpeechBytes(

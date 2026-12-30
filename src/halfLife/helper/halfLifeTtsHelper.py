@@ -46,7 +46,9 @@ class HalfLifeTtsHelper(HalfLifeTtsHelperInterface):
         if voice is None:
             voice = await self.__halfLifeSettingsRepository.getDefaultVoice()
 
-        messageVoiceResult = await self.__halfLifeMessageVoiceParser.determineVoiceFromMessage(message)
+        messageVoiceResult = await self.__halfLifeMessageVoiceParser.determineVoiceFromMessage(
+            message = message,
+        )
 
         if messageVoiceResult is not None:
             voice = messageVoiceResult.voice

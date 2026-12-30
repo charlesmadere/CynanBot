@@ -144,17 +144,15 @@ async def main():
         raise RuntimeError(f'twitchChannelId value is not set ({twitchChannelId=})')
 
     message = 'shadow: telegram'
-    twitchChannel = 'smCharly'
 
     fileReference = await ttsMonsterHelper.generateTts(
         donationPrefix = None,
         message = message,
-        twitchChannel = twitchChannel,
         twitchChannelId = twitchChannelId,
-        voice = TtsMonsterVoice.SHADOW
+        voice = TtsMonsterVoice.SHADOW,
     )
 
-    print(f'text to speech results ({message=}) ({twitchChannel=}) ({twitchChannelId=}) ({fileReference=})')
+    print(f'text to speech results ({fileReference=}) ({message=}) ({twitchChannelId=})')
 
     pass
 

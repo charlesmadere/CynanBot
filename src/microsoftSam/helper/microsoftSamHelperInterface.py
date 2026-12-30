@@ -12,7 +12,6 @@ class MicrosoftSamHelperInterface(ABC):
         voice: MicrosoftSamVoice | None,
         donationPrefix: str | None,
         message: str | None,
-        twitchChannel: str,
         twitchChannelId: str,
     ) -> MicrosoftSamFileReference | None:
         pass

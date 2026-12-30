@@ -63,7 +63,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
         directoryMatch = self.__directoryTreeRegEx.fullmatch(filePath)
 
         if directoryMatch is None or not utils.isValidStr(directoryMatch.group(1)):
-            raise MicrosoftSamFailedToCreateDirectoriesException(f'Failed to create Microsoft Sam file directories ({filePath=}) ({directoryMatch=})')
+            raise MicrosoftSamFailedToCreateDirectoriesException(f'Failed to create Microsoft Sam file directories ({directoryMatch=}) ({filePath=})')
 
         directory = directoryMatch.group(1)
 
@@ -78,7 +78,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
             loop = self.__eventLoop,
         )
 
-        self.__timber.log('MicrosoftSamHelper', f'Created new directories ({filePath=}) ({directory=})')
+        self.__timber.log('MicrosoftSamHelper', f'Created new directories ({filePath=}) ({directory=}) ({directoryMatch=})')
 
     async def __createFullMessage(
         self,
@@ -101,7 +101,6 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
         voice: MicrosoftSamVoice | None,
         donationPrefix: str | None,
         message: str | None,
-        twitchChannel: str,
         twitchChannelId: str,
     ) -> MicrosoftSamFileReference | None:
         if voice is not None and not isinstance(voice, MicrosoftSamVoice):
@@ -110,8 +109,6 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
             raise TypeError(f'donationPrefix argument is malformed: \"{donationPrefix}\"')
         elif message is not None and not isinstance(message, str):
             raise TypeError(f'message argument is malformed: \"{message}\"')
-        elif not utils.isValidStr(twitchChannel):
-            raise TypeError(f'twitchChannel argument is malformed: \"{twitchChannel}\"')
         elif not utils.isValidStr(twitchChannelId):
             raise TypeError(f'twitchChannelId argument is malformed: \"{twitchChannelId}\"')
 
@@ -121,7 +118,9 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
         if voice is None:
             voice = await self.__microsoftSamSettingsRepository.getDefaultVoice()
 
-        messageVoiceResult = await self.__microsoftSamMessageVoiceParser.determineVoiceFromMessage(message)
+        messageVoiceResult = await self.__microsoftSamMessageVoiceParser.determineVoiceFromMessage(
+            message = message,
+        )
 
         if messageVoiceResult is not None:
             voice = messageVoiceResult.voice
@@ -174,7 +173,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
                 filePath = glacialFile.filePath,
             )
         else:
-            self.__timber.log('MicrosoftSamHelper', f'Failed to write Microsoft Sam TTS speechBytes to file ({fullMessage=}) ({glacialFile=})')
+            self.__timber.log('MicrosoftSamHelper', f'Failed to write Microsoft Sam TTS speechBytes to file ({glacialFile=}) ({fullMessage=}) ({twitchChannelId=})')
             return None
 
     async def __saveSpeechBytes(
