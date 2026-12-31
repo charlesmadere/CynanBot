@@ -16,7 +16,7 @@ from ...decTalk.decTalkMessageCleanerInterface import DecTalkMessageCleanerInter
 from ...decTalk.helper.decTalkHelperInterface import DecTalkHelperInterface
 from ...decTalk.models.decTalkFileReference import DecTalkFileReference
 from ...decTalk.models.decTalkVoice import DecTalkVoice
-from ...decTalk.settings.decTalkSettingsRepositoryInterface import DecTalkSettingsRepositoryInterface
+from ...decTalk.settings.decTalkSettingsInterface import DecTalkSettingsInterface
 from ...misc.randomUtilsInterface import RandomUtilsInterface
 from ...soundPlayerManager.soundPlayerManagerInterface import SoundPlayerManagerInterface
 from ...timber.timberInterface import TimberInterface
@@ -29,7 +29,7 @@ class DecTalkTtsManager(DecTalkTtsManagerInterface):
         chatterPreferredTtsHelper: ChatterPreferredTtsHelperInterface,
         decTalkHelper: DecTalkHelperInterface,
         decTalkMessageCleaner: DecTalkMessageCleanerInterface,
-        decTalkSettingsRepository: DecTalkSettingsRepositoryInterface,
+        decTalkSettings: DecTalkSettingsInterface,
         randomUtils: RandomUtilsInterface,
         soundPlayerManager: SoundPlayerManagerInterface,
         timber: TimberInterface,
@@ -42,8 +42,8 @@ class DecTalkTtsManager(DecTalkTtsManagerInterface):
             raise TypeError(f'decTalkHelper argument is malformed: \"{decTalkHelper}\"')
         elif not isinstance(decTalkMessageCleaner, DecTalkMessageCleanerInterface):
             raise TypeError(f'decTalkMessageCleaner argument is malformed: \"{decTalkMessageCleaner}\"')
-        elif not isinstance(decTalkSettingsRepository, DecTalkSettingsRepositoryInterface):
-            raise TypeError(f'decTalkSettingsRepository argument is malformed: \"{decTalkSettingsRepository}\"')
+        elif not isinstance(decTalkSettings, DecTalkSettingsInterface):
+            raise TypeError(f'decTalkSettings argument is malformed: \"{decTalkSettings}\"')
         elif not isinstance(randomUtils, RandomUtilsInterface):
             raise TypeError(f'randomUtils argument is malformed: \"{randomUtils}\"')
         elif not isinstance(soundPlayerManager, SoundPlayerManagerInterface):
@@ -58,7 +58,7 @@ class DecTalkTtsManager(DecTalkTtsManagerInterface):
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__decTalkHelper: Final[DecTalkHelperInterface] = decTalkHelper
         self.__decTalkMessageCleaner: Final[DecTalkMessageCleanerInterface] = decTalkMessageCleaner
-        self.__decTalkSettingsRepository: Final[DecTalkSettingsRepositoryInterface] = decTalkSettingsRepository
+        self.__decTalkSettings: Final[DecTalkSettingsInterface] = decTalkSettings
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
         self.__soundPlayerManager: Final[SoundPlayerManagerInterface] = soundPlayerManager
         self.__timber: Final[TimberInterface] = timber
@@ -97,7 +97,7 @@ class DecTalkTtsManager(DecTalkTtsManagerInterface):
             return None
 
     async def __executeTts(self, fileReference: DecTalkFileReference):
-        volume = await self.__decTalkSettingsRepository.getMediaPlayerVolume()
+        volume = await self.__decTalkSettings.getMediaPlayerVolume()
         timeoutSeconds = await self.__ttsSettings.getTtsTimeoutSeconds()
 
         async def playSoundFile():

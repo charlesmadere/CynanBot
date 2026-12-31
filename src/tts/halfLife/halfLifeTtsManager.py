@@ -14,7 +14,7 @@ from ...chatterPreferredTts.models.halfLife.halfLifeTtsProperties import HalfLif
 from ...halfLife.halfLifeMessageCleanerInterface import HalfLifeMessageCleanerInterface
 from ...halfLife.helper.halfLifeTtsHelperInterface import HalfLifeTtsHelperInterface
 from ...halfLife.models.halfLifeVoice import HalfLifeVoice
-from ...halfLife.settings.halfLifeSettingsRepositoryInterface import HalfLifeSettingsRepositoryInterface
+from ...halfLife.settings.halfLifeSettingsInterface import HalfLifeSettingsInterface
 from ...soundPlayerManager.soundPlaybackFile import SoundPlaybackFile
 from ...soundPlayerManager.soundPlayerManagerInterface import SoundPlayerManagerInterface
 from ...soundPlayerManager.soundPlayerPlaylist import SoundPlayerPlaylist
@@ -27,7 +27,7 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
         self,
         chatterPreferredTtsHelper: ChatterPreferredTtsHelperInterface,
         halfLifeMessageCleaner: HalfLifeMessageCleanerInterface,
-        halfLifeSettingsRepository: HalfLifeSettingsRepositoryInterface,
+        halfLifeSettings: HalfLifeSettingsInterface,
         halfLifeTtsHelper: HalfLifeTtsHelperInterface,
         soundPlayerManager: SoundPlayerManagerInterface,
         timber: TimberInterface,
@@ -37,8 +37,8 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
             raise TypeError(f'chatterPreferredTtsHelper argument is malformed: \"{chatterPreferredTtsHelper}\"')
         elif not isinstance(halfLifeMessageCleaner, HalfLifeMessageCleanerInterface):
             raise TypeError(f'halfLifeMessageCleaner argument is malformed: \"{halfLifeMessageCleaner}\"')
-        elif not isinstance(halfLifeSettingsRepository, HalfLifeSettingsRepositoryInterface):
-            raise TypeError(f'halfLifeSettingsRepository argument is malformed: \"{halfLifeSettingsRepository}\"')
+        elif not isinstance(halfLifeSettings, HalfLifeSettingsInterface):
+            raise TypeError(f'halfLifeSettings argument is malformed: \"{halfLifeSettings}\"')
         elif not isinstance(halfLifeTtsHelper, HalfLifeTtsHelperInterface):
             raise TypeError(f'halfLifeTtsHelper argument is malformed: \"{halfLifeTtsHelper}\"')
         elif not isinstance(soundPlayerManager, SoundPlayerManagerInterface):
@@ -50,7 +50,7 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
 
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__halfLifeMessageCleaner: Final[HalfLifeMessageCleanerInterface] = halfLifeMessageCleaner
-        self.__halfLifeSettingsRepository: Final[HalfLifeSettingsRepositoryInterface] = halfLifeSettingsRepository
+        self.__halfLifeSettings: Final[HalfLifeSettingsInterface] = halfLifeSettings
         self.__halfLifeTtsHelper: Final[HalfLifeTtsHelperInterface] = halfLifeTtsHelper
         self.__soundPlayerManager: Final[SoundPlayerManagerInterface] = soundPlayerManager
         self.__timber: Final[TimberInterface] = timber
@@ -140,7 +140,7 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
             return None
 
         playlistFiles: FrozenList[SoundPlaybackFile] = FrozenList()
-        voiceVolumes = await self.__halfLifeSettingsRepository.getVoiceVolumes()
+        voiceVolumes = await self.__halfLifeSettings.getVoiceVolumes()
 
         for soundFile in soundFiles:
             playlistFiles.append(SoundPlaybackFile(
@@ -152,7 +152,7 @@ class HalfLifeTtsManager(HalfLifeTtsManagerInterface):
 
         return SoundPlayerPlaylist(
             playlistFiles = playlistFiles,
-            volume = await self.__halfLifeSettingsRepository.getMediaPlayerVolume(),
+            volume = await self.__halfLifeSettings.getMediaPlayerVolume(),
         )
 
     async def stopTtsEvent(self):

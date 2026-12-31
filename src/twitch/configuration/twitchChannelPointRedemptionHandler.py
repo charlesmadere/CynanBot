@@ -60,28 +60,22 @@ class TwitchChannelPointRedemptionHandler(AbsTwitchChannelPointRedemptionHandler
             emptyPointRedemptions.freeze()
             return emptyPointRedemptions
 
-        frozenPointRedemptions: FrozenList[AbsChannelPointRedemption | Any | None] = FrozenList(pointRedemptions)
-        frozenPointRedemptions.freeze()
-
         validPointRedemptions: FrozenList[AbsChannelPointRedemption] = FrozenList()
 
-        for index, pointRedemption in enumerate(frozenPointRedemptions):
+        for index, pointRedemption in enumerate(pointRedemptions):
             if pointRedemption is None:
                 continue
             elif isinstance(pointRedemption, AbsChannelPointRedemption):
                 validPointRedemptions.append(pointRedemption)
             else:
-                exception = TypeError(f'Encountered an invalid AbsChannelPointRedemption instance ({index=}) ({pointRedemption=}) ({frozenPointRedemptions=})')
-                self.__timber.log('TwitchChannelPointRedemptionHandler', f'Encountered an invalid AbsChannelPointRedemption instance ({index=}) ({pointRedemption=}) ({frozenPointRedemptions=})', exception, traceback.format_exc())
+                exception = TypeError(f'Encountered an invalid AbsChannelPointRedemption instance ({index=}) ({pointRedemption=}) ({pointRedemptions=})')
+                self.__timber.log('TwitchChannelPointRedemptionHandler', f'Encountered an invalid AbsChannelPointRedemption instance ({index=}) ({pointRedemption=}) ({pointRedemptions=})', exception, traceback.format_exc())
                 raise exception
 
         validPointRedemptions.freeze()
         return validPointRedemptions
 
     async def __handleChannelPointsRedemption(self, channelPointsRedemption: TwitchChannelPointsRedemption):
-        if not isinstance(channelPointsRedemption, TwitchChannelPointsRedemption):
-            raise TypeError(f'channelPointsRedemption argument is malformed: \"{channelPointsRedemption}\"')
-
         for index, pointRedemption in enumerate(self.__pointRedemptions):
             try:
                 relevantRewardIds = pointRedemption.relevantRewardIds(

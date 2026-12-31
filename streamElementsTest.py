@@ -95,7 +95,7 @@ ttsSettings: Final[TtsSettingsInterface] = TtsSettings(
 )
 
 streamElementsMessageCleaner: Final[StreamElementsMessageCleanerInterface] = StreamElementsMessageCleaner(
-    ttsSettings= ttsSettings,
+    ttsSettings = ttsSettings,
 )
 
 streamElementsApiService: Final[StreamElementsApiServiceInterface] = StreamElementsApiService(

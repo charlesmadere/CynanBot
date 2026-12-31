@@ -9,7 +9,7 @@ from frozenlist import FrozenList
 from .halfLifeTtsServiceInterface import HalfLifeTtsServiceInterface
 from ..models.halfLifeSoundFile import HalfLifeSoundFile
 from ..models.halfLifeVoice import HalfLifeVoice
-from ..settings.halfLifeSettingsRepositoryInterface import HalfLifeSettingsRepositoryInterface
+from ..settings.halfLifeSettingsInterface import HalfLifeSettingsInterface
 from ...misc import utils as utils
 from ...misc.randomUtilsInterface import RandomUtilsInterface
 from ...timber.timberInterface import TimberInterface
@@ -20,21 +20,21 @@ class HalfLifeTtsService(HalfLifeTtsServiceInterface):
     def __init__(
         self,
         eventLoop: AbstractEventLoop,
-        halfLifeSettingsRepository: HalfLifeSettingsRepositoryInterface,
+        halfLifeSettings: HalfLifeSettingsInterface,
         randomUtils: RandomUtilsInterface,
         timber: TimberInterface,
     ):
         if not isinstance(eventLoop, AbstractEventLoop):
             raise TypeError(f'eventLoop argument is malformed: \"{eventLoop}\"')
-        elif not isinstance(halfLifeSettingsRepository, HalfLifeSettingsRepositoryInterface):
-            raise TypeError(f'halfLifeSettingsRepository argument is malformed: \"{halfLifeSettingsRepository}\"')
+        elif not isinstance(halfLifeSettings, HalfLifeSettingsInterface):
+            raise TypeError(f'halfLifeSettings argument is malformed: \"{halfLifeSettings}\"')
         elif not isinstance(randomUtils, RandomUtilsInterface):
             raise TypeError(f'randomUtils argument is malformed: \"{randomUtils}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
 
         self.__eventLoop: Final[AbstractEventLoop] = eventLoop
-        self.__halfLifeSettingsRepository: Final[HalfLifeSettingsRepositoryInterface] = halfLifeSettingsRepository
+        self.__halfLifeSettings: Final[HalfLifeSettingsInterface] = halfLifeSettings
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
         self.__timber: Final[TimberInterface] = timber
 
@@ -64,7 +64,7 @@ class HalfLifeTtsService(HalfLifeTtsServiceInterface):
 
         voices.freeze()
 
-        soundsDirectory = await self.__halfLifeSettingsRepository.requireSoundsDirectory()
+        soundsDirectory = await self.__halfLifeSettings.requireSoundsDirectory()
         soundFiles: FrozenList[HalfLifeSoundFile] = FrozenList()
 
         for text in utils.getCleanedSplits(message):

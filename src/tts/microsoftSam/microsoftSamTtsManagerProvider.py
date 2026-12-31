@@ -8,7 +8,7 @@ from ..settings.ttsSettingsInterface import TtsSettingsInterface
 from ...chatterPreferredTts.helper.chatterPreferredTtsHelperInterface import ChatterPreferredTtsHelperInterface
 from ...microsoftSam.helper.microsoftSamHelperInterface import MicrosoftSamHelperInterface
 from ...microsoftSam.microsoftSamMessageCleanerInterface import MicrosoftSamMessageCleanerInterface
-from ...microsoftSam.settings.microsoftSamSettingsRepositoryInterface import MicrosoftSamSettingsRepositoryInterface
+from ...microsoftSam.settings.microsoftSamSettingsInterface import MicrosoftSamSettingsInterface
 from ...misc import utils as utils
 from ...misc.randomUtilsInterface import RandomUtilsInterface
 from ...soundPlayerManager.provider.soundPlayerManagerProviderInterface import SoundPlayerManagerProviderInterface
@@ -23,7 +23,7 @@ class MicrosoftSamTtsManagerProvider(MicrosoftSamTtsManagerProviderInterface):
         chatterPreferredTtsHelper: ChatterPreferredTtsHelperInterface,
         microsoftSamHelper: MicrosoftSamHelperInterface,
         microsoftSamMessageCleaner: MicrosoftSamMessageCleanerInterface,
-        microsoftSamSettingsRepository: MicrosoftSamSettingsRepositoryInterface,
+        microsoftSamSettings: MicrosoftSamSettingsInterface,
         randomUtils: RandomUtilsInterface,
         soundPlayerManagerProvider: SoundPlayerManagerProviderInterface,
         timber: TimberInterface,
@@ -36,8 +36,8 @@ class MicrosoftSamTtsManagerProvider(MicrosoftSamTtsManagerProviderInterface):
             raise TypeError(f'microsoftSamHelper argument is malformed: \"{microsoftSamHelper}\"')
         elif not isinstance(microsoftSamMessageCleaner, MicrosoftSamMessageCleanerInterface):
             raise TypeError(f'microsoftSamMessageCleaner argument is malformed: \"{microsoftSamMessageCleaner}\"')
-        elif not isinstance(microsoftSamSettingsRepository, MicrosoftSamSettingsRepositoryInterface):
-            raise TypeError(f'microsoftSamSettingsRepository argument is malformed: \"{microsoftSamSettingsRepository}\"')
+        elif not isinstance(microsoftSamSettings, MicrosoftSamSettingsInterface):
+            raise TypeError(f'microsoftSamSettings argument is malformed: \"{microsoftSamSettings}\"')
         elif not isinstance(randomUtils, RandomUtilsInterface):
             raise TypeError(f'randomUtils argument is malformed: \"{randomUtils}\"')
         elif not isinstance(soundPlayerManagerProvider, SoundPlayerManagerProviderInterface):
@@ -52,7 +52,7 @@ class MicrosoftSamTtsManagerProvider(MicrosoftSamTtsManagerProviderInterface):
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__microsoftSamHelper: Final[MicrosoftSamHelperInterface] = microsoftSamHelper
         self.__microsoftSamMessageCleaner: Final[MicrosoftSamMessageCleanerInterface] = microsoftSamMessageCleaner
-        self.__microsoftSamSettingsRepository: Final[MicrosoftSamSettingsRepositoryInterface] = microsoftSamSettingsRepository
+        self.__microsoftSamSettings: Final[MicrosoftSamSettingsInterface] = microsoftSamSettings
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
         self.__soundPlayerManagerProvider: Final[SoundPlayerManagerProviderInterface] = soundPlayerManagerProvider
         self.__timber: Final[TimberInterface] = timber
@@ -79,12 +79,12 @@ class MicrosoftSamTtsManagerProvider(MicrosoftSamTtsManagerProviderInterface):
             chatterPreferredTtsHelper = self.__chatterPreferredTtsHelper,
             microsoftSamHelper = self.__microsoftSamHelper,
             microsoftSamMessageCleaner = self.__microsoftSamMessageCleaner,
-            microsoftSamSettingsRepository = self.__microsoftSamSettingsRepository,
+            microsoftSamSettings = self.__microsoftSamSettings,
             randomUtils = self.__randomUtils,
             soundPlayerManager = soundPlayerManager,
             timber = self.__timber,
             ttsCommandBuilder = self.__ttsCommandBuilder,
-            ttsSettings= self.__ttsSettings,
+            ttsSettings = self.__ttsSettings,
         )
 
     def getSharedInstance(self) -> MicrosoftSamTtsManagerInterface | None:

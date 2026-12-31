@@ -1,13 +1,13 @@
 from typing import Any, Final
 
-from .decTalkSettingsRepositoryInterface import DecTalkSettingsRepositoryInterface
+from .decTalkSettingsInterface import DecTalkSettingsInterface
 from ..mapper.decTalkVoiceMapperInterface import DecTalkVoiceMapperInterface
 from ..models.decTalkVoice import DecTalkVoice
 from ...misc import utils as utils
 from ...storage.jsonReaderInterface import JsonReaderInterface
 
 
-class DecTalkSettingsRepository(DecTalkSettingsRepositoryInterface):
+class DecTalkSettings(DecTalkSettingsInterface):
 
     def __init__(
         self,

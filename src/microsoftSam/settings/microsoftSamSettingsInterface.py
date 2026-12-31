@@ -1,25 +1,21 @@
 from abc import ABC, abstractmethod
 
-from ..models.decTalkVoice import DecTalkVoice
+from ..models.microsoftSamVoice import MicrosoftSamVoice
 from ...misc.clearable import Clearable
 
 
-class DecTalkSettingsRepositoryInterface(Clearable, ABC):
+class MicrosoftSamSettingsInterface(Clearable, ABC):
 
     @abstractmethod
-    async def getDecTalkExecutablePath(self) -> str | None:
+    async def getDefaultVoice(self) -> MicrosoftSamVoice:
         pass
 
     @abstractmethod
-    async def getDefaultVoice(self) -> DecTalkVoice:
+    async def getFileExtension(self) -> str:
         pass
 
     @abstractmethod
     async def getMediaPlayerVolume(self) -> int | None:
-        pass
-
-    @abstractmethod
-    async def requireDecTalkExecutablePath(self) -> str:
         pass
 
     @abstractmethod

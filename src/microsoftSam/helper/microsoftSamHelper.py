@@ -14,7 +14,7 @@ from ..models.microsoftSamFileReference import MicrosoftSamFileReference
 from ..models.microsoftSamVoice import MicrosoftSamVoice
 from ..parser.microsoftSamJsonParserInterface import MicrosoftSamJsonParserInterface
 from ..parser.microsoftSamMessageVoiceParserInterface import MicrosoftSamMessageVoiceParserInterface
-from ..settings.microsoftSamSettingsRepositoryInterface import MicrosoftSamSettingsRepositoryInterface
+from ..settings.microsoftSamSettingsInterface import MicrosoftSamSettingsInterface
 from ...glacialTtsStorage.fileRetriever.glacialTtsFileRetrieverInterface import GlacialTtsFileRetrieverInterface
 from ...misc import utils as utils
 from ...timber.timberInterface import TimberInterface
@@ -30,7 +30,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
         microsoftSamApiHelper: MicrosoftSamApiHelperInterface,
         microsoftSamJsonParser: MicrosoftSamJsonParserInterface,
         microsoftSamMessageVoiceParser: MicrosoftSamMessageVoiceParserInterface,
-        microsoftSamSettingsRepository: MicrosoftSamSettingsRepositoryInterface,
+        microsoftSamSettings: MicrosoftSamSettingsInterface,
         timber: TimberInterface,
     ):
         if not isinstance(eventLoop, AbstractEventLoop):
@@ -43,8 +43,8 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
             raise TypeError(f'microsoftSamJsonParser argument is malformed: \"{microsoftSamJsonParser}\"')
         elif not isinstance(microsoftSamMessageVoiceParser, MicrosoftSamMessageVoiceParserInterface):
             raise TypeError(f'microsoftSamMessageVoiceParser argument is malformed: \"{microsoftSamMessageVoiceParser}\"')
-        elif not isinstance(microsoftSamSettingsRepository, MicrosoftSamSettingsRepositoryInterface):
-            raise TypeError(f'microsoftSamSettingsRepository argument is malformed: \"{microsoftSamSettingsRepository}\"')
+        elif not isinstance(microsoftSamSettings, MicrosoftSamSettingsInterface):
+            raise TypeError(f'microsoftSamSettings argument is malformed: \"{microsoftSamSettings}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
 
@@ -53,7 +53,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
         self.__microsoftSamApiHelper: Final[MicrosoftSamApiHelperInterface] = microsoftSamApiHelper
         self.__microsoftSamJsonParser: Final[MicrosoftSamJsonParserInterface] = microsoftSamJsonParser
         self.__microsoftSamMessageVoiceParser: Final[MicrosoftSamMessageVoiceParserInterface] = microsoftSamMessageVoiceParser
-        self.__microsoftSamSettingsRepository: Final[MicrosoftSamSettingsRepositoryInterface] = microsoftSamSettingsRepository
+        self.__microsoftSamSettings: Final[MicrosoftSamSettingsInterface] = microsoftSamSettings
         self.__timber: Final[TimberInterface] = timber
 
         self.__directoryTreeRegEx: Final[Pattern] = re.compile(r'^((\.{1,2})?[\w+|\/]+)\/\w+\.\w+$', re.IGNORECASE)
@@ -85,7 +85,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
         donationPrefix: str | None,
         message: str | None,
     ) -> str | None:
-        if not await self.__microsoftSamSettingsRepository.useDonationPrefix():
+        if not await self.__microsoftSamSettings.useDonationPrefix():
             return message
         elif utils.isValidStr(donationPrefix) and utils.isValidStr(message):
             return f'{donationPrefix} {message}'
@@ -116,7 +116,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
             return None
 
         if voice is None:
-            voice = await self.__microsoftSamSettingsRepository.getDefaultVoice()
+            voice = await self.__microsoftSamSettings.getDefaultVoice()
 
         messageVoiceResult = await self.__microsoftSamMessageVoiceParser.determineVoiceFromMessage(
             message = message,
@@ -156,7 +156,7 @@ class MicrosoftSamHelper(MicrosoftSamHelperInterface):
             return None
 
         glacialFile = await self.__glacialTtsFileRetriever.saveFile(
-            fileExtension = await self.__microsoftSamSettingsRepository.getFileExtension(),
+            fileExtension = await self.__microsoftSamSettings.getFileExtension(),
             message = fullMessage,
             voice = await self.__microsoftSamJsonParser.serializeVoice(voice),
             provider = TtsProvider.MICROSOFT_SAM,

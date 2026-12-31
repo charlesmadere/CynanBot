@@ -2,14 +2,14 @@ from typing import Any, Final
 
 from frozendict import frozendict
 
-from .halfLifeSettingsRepositoryInterface import HalfLifeSettingsRepositoryInterface
+from .halfLifeSettingsInterface import HalfLifeSettingsInterface
 from ..models.halfLifeVoice import HalfLifeVoice
 from ..parser.halfLifeVoiceParserInterface import HalfLifeVoiceParserInterface
 from ...misc import utils as utils
 from ...storage.jsonReaderInterface import JsonReaderInterface
 
 
-class HalfLifeSettingsRepository(HalfLifeSettingsRepositoryInterface):
+class HalfLifeSettings(HalfLifeSettingsInterface):
 
     def __init__(
         self,
@@ -48,10 +48,14 @@ class HalfLifeSettingsRepository(HalfLifeSettingsRepositoryInterface):
         defaultVoice = utils.getStrFromDict(
             d = jsonContents,
             key = 'default_voice',
-            fallback = self.__halfLifeJsonParser.serializeVoice(self.__defaultVoice),
+            fallback = self.__halfLifeJsonParser.serializeVoice(
+                voice = self.__defaultVoice,
+            ),
         )
 
-        return self.__halfLifeJsonParser.requireVoice(defaultVoice)
+        return self.__halfLifeJsonParser.requireVoice(
+            voiceString = defaultVoice,
+        )
 
     async def getMediaPlayerVolume(self) -> int | None:
         jsonContents = await self.__readJson()

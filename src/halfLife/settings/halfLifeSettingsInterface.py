@@ -6,7 +6,7 @@ from ..models.halfLifeVoice import HalfLifeVoice
 from ...misc.clearable import Clearable
 
 
-class HalfLifeSettingsRepositoryInterface(Clearable, ABC):
+class HalfLifeSettingsInterface(Clearable, ABC):
 
     @abstractmethod
     async def getDefaultVoice(self) -> HalfLifeVoice:
