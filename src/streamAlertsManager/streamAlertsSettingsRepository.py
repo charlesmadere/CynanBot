@@ -24,7 +24,7 @@ class StreamAlertsSettingsRepository(StreamAlertsSettingsRepositoryInterface):
         alertsDelayBetweenSeconds = utils.getFloatFromDict(
             d = jsonContents,
             key = 'alertsDelayBetweenSeconds',
-            fallback = 1
+            fallback = 1,
         )
 
         if alertsDelayBetweenSeconds < 0 or alertsDelayBetweenSeconds > 30:

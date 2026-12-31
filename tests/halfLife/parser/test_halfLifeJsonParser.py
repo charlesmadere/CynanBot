@@ -180,8 +180,13 @@ class TestHalfLifeJsonParser:
 
         assert result is None
 
+    def test_sanity(self):
+        assert self.parser is not None
+        assert isinstance(self.parser, HalfLifeVoiceParser)
+        assert isinstance(self.parser, HalfLifeVoiceParserInterface)
+
     @pytest.mark.asyncio
-    async def test_allVoicesAreSerialized(self):
+    async def test_serializeVoice(self):
         strings: set[str] = set()
 
         for voice in HalfLifeVoice:

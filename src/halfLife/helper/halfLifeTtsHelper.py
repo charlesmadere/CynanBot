@@ -7,7 +7,7 @@ from ..models.halfLifeSoundFile import HalfLifeSoundFile
 from ..models.halfLifeVoice import HalfLifeVoice
 from ..parser.halfLifeMessageVoiceParserInterface import HalfLifeMessageVoiceParserInterface
 from ..service.halfLifeTtsServiceInterface import HalfLifeTtsServiceInterface
-from ..settings.halfLifeSettingsRepositoryInterface import HalfLifeSettingsRepositoryInterface
+from ..settings.halfLifeSettingsInterface import HalfLifeSettingsInterface
 from ...misc import utils as utils
 
 
@@ -16,18 +16,18 @@ class HalfLifeTtsHelper(HalfLifeTtsHelperInterface):
     def __init__(
         self,
         halfLifeMessageVoiceParser: HalfLifeMessageVoiceParserInterface,
-        halfLifeSettingsRepository: HalfLifeSettingsRepositoryInterface,
+        halfLifeSettings: HalfLifeSettingsInterface,
         halfLifeTtsService: HalfLifeTtsServiceInterface,
     ):
         if not isinstance(halfLifeMessageVoiceParser, HalfLifeMessageVoiceParserInterface):
             raise TypeError(f'halfLifeMessageVoiceParser argument is malformed: \"{halfLifeMessageVoiceParser}\"')
-        elif not isinstance(halfLifeSettingsRepository, HalfLifeSettingsRepositoryInterface):
-            raise TypeError(f'halfLifeSettingsRepository argument is malformed: \"{halfLifeSettingsRepository}\"')
+        elif not isinstance(halfLifeSettings, HalfLifeSettingsInterface):
+            raise TypeError(f'halfLifeSettings argument is malformed: \"{halfLifeSettings}\"')
         elif not isinstance(halfLifeTtsService, HalfLifeTtsServiceInterface):
             raise TypeError(f'halfLifeTtsService argument is malformed: \"{halfLifeTtsService}\"')
 
         self.__halfLifeMessageVoiceParser: Final[HalfLifeMessageVoiceParserInterface] = halfLifeMessageVoiceParser
-        self.__halfLifeSettingsRepository: Final[HalfLifeSettingsRepositoryInterface] = halfLifeSettingsRepository
+        self.__halfLifeSettings: Final[HalfLifeSettingsInterface] = halfLifeSettings
         self.__halfLifeTtsService: Final[HalfLifeTtsServiceInterface] = halfLifeTtsService
 
     async def generateTts(
@@ -44,7 +44,7 @@ class HalfLifeTtsHelper(HalfLifeTtsHelperInterface):
             return None
 
         if voice is None:
-            voice = await self.__halfLifeSettingsRepository.getDefaultVoice()
+            voice = await self.__halfLifeSettings.getDefaultVoice()
 
         messageVoiceResult = await self.__halfLifeMessageVoiceParser.determineVoiceFromMessage(
             message = message,

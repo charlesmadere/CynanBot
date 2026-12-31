@@ -90,7 +90,7 @@ class GoogleTtsManagerProvider(GoogleTtsManagerProviderInterface):
             soundPlayerManager = soundPlayerManager,
             timber = self.__timber,
             ttsCommandBuilder = self.__ttsCommandBuilder,
-            ttsSettings= self.__ttsSettings,
+            ttsSettings = self.__ttsSettings,
         )
 
     def getSharedInstance(self) -> GoogleTtsManagerInterface | None:

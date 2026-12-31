@@ -11,8 +11,8 @@ from ...misc.randomUtilsInterface import RandomUtilsInterface
 from ...soundPlayerManager.provider.soundPlayerManagerProviderInterface import SoundPlayerManagerProviderInterface
 from ...soundPlayerManager.soundPlayerManagerInterface import SoundPlayerManagerInterface
 from ...streamElements.helper.streamElementsHelperInterface import StreamElementsHelperInterface
-from ...streamElements.settings.streamElementsSettingsRepositoryInterface import \
-    StreamElementsSettingsRepositoryInterface
+from ...streamElements.settings.streamElementsSettingsInterface import \
+    StreamElementsSettingsInterface
 from ...streamElements.streamElementsMessageCleanerInterface import StreamElementsMessageCleanerInterface
 from ...timber.timberInterface import TimberInterface
 
@@ -26,7 +26,7 @@ class StreamElementsTtsManagerProvider(StreamElementsTtsManagerProviderInterface
         soundPlayerManagerProvider: SoundPlayerManagerProviderInterface,
         streamElementsHelper: StreamElementsHelperInterface,
         streamElementsMessageCleaner: StreamElementsMessageCleanerInterface,
-        streamElementsSettingsRepository: StreamElementsSettingsRepositoryInterface,
+        streamElementsSettings: StreamElementsSettingsInterface,
         timber: TimberInterface,
         ttsCommandBuilder: TtsCommandBuilderInterface,
         ttsSettings: TtsSettingsInterface,
@@ -41,8 +41,8 @@ class StreamElementsTtsManagerProvider(StreamElementsTtsManagerProviderInterface
             raise TypeError(f'streamElementsHelper argument is malformed: \"{streamElementsHelper}\"')
         elif not isinstance(streamElementsMessageCleaner, StreamElementsMessageCleanerInterface):
             raise TypeError(f'streamElementsMessageCleaner argument is malformed: \"{streamElementsMessageCleaner}\"')
-        elif not isinstance(streamElementsSettingsRepository, StreamElementsSettingsRepositoryInterface):
-            raise TypeError(f'streamElementsSettingsRepository argument is malformed: \"{streamElementsSettingsRepository}\"')
+        elif not isinstance(streamElementsSettings, StreamElementsSettingsInterface):
+            raise TypeError(f'streamElementsSettings argument is malformed: \"{streamElementsSettings}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(ttsCommandBuilder, TtsCommandBuilderInterface):
@@ -55,7 +55,7 @@ class StreamElementsTtsManagerProvider(StreamElementsTtsManagerProviderInterface
         self.__soundPlayerManagerProvider: Final[SoundPlayerManagerProviderInterface] = soundPlayerManagerProvider
         self.__streamElementsHelper: Final[StreamElementsHelperInterface] = streamElementsHelper
         self.__streamElementsMessageCleaner: Final[StreamElementsMessageCleanerInterface] = streamElementsMessageCleaner
-        self.__streamElementsSettingsRepository: Final[StreamElementsSettingsRepositoryInterface] = streamElementsSettingsRepository
+        self.__streamElementsSettings: Final[StreamElementsSettingsInterface] = streamElementsSettings
         self.__timber: Final[TimberInterface] = timber
         self.__ttsCommandBuilder: Final[TtsCommandBuilderInterface] = ttsCommandBuilder
         self.__ttsSettings: Final[TtsSettingsInterface] = ttsSettings
@@ -82,7 +82,7 @@ class StreamElementsTtsManagerProvider(StreamElementsTtsManagerProviderInterface
             soundPlayerManager = soundPlayerManager,
             streamElementsHelper = self.__streamElementsHelper,
             streamElementsMessageCleaner = self.__streamElementsMessageCleaner,
-            streamElementsSettingsRepository = self.__streamElementsSettingsRepository,
+            streamElementsSettings = self.__streamElementsSettings,
             timber = self.__timber,
             ttsCommandBuilder = self.__ttsCommandBuilder,
             ttsSettings = self.__ttsSettings,

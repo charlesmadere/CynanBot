@@ -6,7 +6,7 @@ from ..apiService.decTalkApiServiceInterface import DecTalkApiServiceInterface
 from ..exceptions import DecTalkFailedToGenerateSpeechFileException, DecTalkExecutableIsMissingException
 from ..models.decTalkFileReference import DecTalkFileReference
 from ..models.decTalkVoice import DecTalkVoice
-from ..settings.decTalkSettingsRepositoryInterface import DecTalkSettingsRepositoryInterface
+from ..settings.decTalkSettingsInterface import DecTalkSettingsInterface
 from ...location.timeZoneRepositoryInterface import TimeZoneRepositoryInterface
 from ...misc import utils as utils
 from ...timber.timberInterface import TimberInterface
@@ -17,21 +17,21 @@ class DecTalkHelper(DecTalkHelperInterface):
     def __init__(
         self,
         decTalkApiService: DecTalkApiServiceInterface,
-        decTalkSettingsRepository: DecTalkSettingsRepositoryInterface,
+        decTalkSettings: DecTalkSettingsInterface,
         timber: TimberInterface,
         timeZoneRepository: TimeZoneRepositoryInterface,
     ):
         if not isinstance(decTalkApiService, DecTalkApiServiceInterface):
             raise TypeError(f'decTalkApiService argument is malformed: \"{decTalkApiService}\"')
-        elif not isinstance(decTalkSettingsRepository, DecTalkSettingsRepositoryInterface):
-            raise TypeError(f'decTalkSettingsRepository argument is malformed: \"{decTalkSettingsRepository}\"')
+        elif not isinstance(decTalkSettings, DecTalkSettingsInterface):
+            raise TypeError(f'decTalkSettings argument is malformed: \"{decTalkSettings}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(timeZoneRepository, TimeZoneRepositoryInterface):
             raise TypeError(f'timeZoneRepository argument is malformed: \"{timeZoneRepository}\"')
 
         self.__decTalkApiService: Final[DecTalkApiServiceInterface] = decTalkApiService
-        self.__decTalkSettingsRepository: Final[DecTalkSettingsRepositoryInterface] = decTalkSettingsRepository
+        self.__decTalkSettings: Final[DecTalkSettingsInterface] = decTalkSettings
         self.__timber: Final[TimberInterface] = timber
         self.__timeZoneRepository: Final[TimeZoneRepositoryInterface] = timeZoneRepository
 
@@ -40,7 +40,7 @@ class DecTalkHelper(DecTalkHelperInterface):
         donationPrefix: str | None,
         message: str | None,
     ) -> str | None:
-        if not await self.__decTalkSettingsRepository.useDonationPrefix():
+        if not await self.__decTalkSettings.useDonationPrefix():
             return message
         elif utils.isValidStr(donationPrefix) and utils.isValidStr(message):
             return f'{donationPrefix} {message}'
@@ -71,7 +71,7 @@ class DecTalkHelper(DecTalkHelperInterface):
             return None
 
         if voice is None:
-            voice = await self.__decTalkSettingsRepository.getDefaultVoice()
+            voice = await self.__decTalkSettings.getDefaultVoice()
 
         fullMessage = await self.__createFullMessage(
             donationPrefix = donationPrefix,

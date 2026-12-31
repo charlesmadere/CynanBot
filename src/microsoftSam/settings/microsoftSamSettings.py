@@ -1,13 +1,13 @@
 from typing import Any, Final
 
-from .microsoftSamSettingsRepositoryInterface import MicrosoftSamSettingsRepositoryInterface
+from .microsoftSamSettingsInterface import MicrosoftSamSettingsInterface
 from ..models.microsoftSamVoice import MicrosoftSamVoice
 from ..parser.microsoftSamJsonParserInterface import MicrosoftSamJsonParserInterface
 from ...misc import utils as utils
 from ...storage.jsonReaderInterface import JsonReaderInterface
 
 
-class MicrosoftSamSettingsRepository(MicrosoftSamSettingsRepositoryInterface):
+class MicrosoftSamSettings(MicrosoftSamSettingsInterface):
 
     def __init__(
         self,
@@ -47,10 +47,14 @@ class MicrosoftSamSettingsRepository(MicrosoftSamSettingsRepositoryInterface):
         defaultVoice = utils.getStrFromDict(
             d = jsonContents,
             key = 'defaultVoice',
-            fallback = await self.__microsoftSamJsonParser.serializeVoice(self.__defaultVoice),
+            fallback = await self.__microsoftSamJsonParser.serializeVoice(
+                voice = self.__defaultVoice,
+            ),
         )
 
-        return await self.__microsoftSamJsonParser.requireVoice(defaultVoice)
+        return await self.__microsoftSamJsonParser.requireVoice(
+            string = defaultVoice,
+        )
 
     async def getFileExtension(self) -> str:
         jsonContents = await self.__readJson()

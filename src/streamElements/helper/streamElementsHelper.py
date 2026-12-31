@@ -14,7 +14,7 @@ from ..models.streamElementsFileReference import StreamElementsFileReference
 from ..models.streamElementsVoice import StreamElementsVoice
 from ..parser.streamElementsJsonParserInterface import StreamElementsJsonParserInterface
 from ..parser.streamElementsMessageVoiceParserInterface import StreamElementsMessageVoiceParserInterface
-from ..settings.streamElementsSettingsRepositoryInterface import StreamElementsSettingsRepositoryInterface
+from ..settings.streamElementsSettingsInterface import StreamElementsSettingsInterface
 from ...glacialTtsStorage.fileRetriever.glacialTtsFileRetrieverInterface import GlacialTtsFileRetrieverInterface
 from ...misc import utils as utils
 from ...timber.timberInterface import TimberInterface
@@ -30,7 +30,7 @@ class StreamElementsHelper(StreamElementsHelperInterface):
         streamElementsApiHelper: StreamElementsApiHelperInterface,
         streamElementsJsonParser: StreamElementsJsonParserInterface,
         streamElementsMessageVoiceParser: StreamElementsMessageVoiceParserInterface,
-        streamElementsSettingsRepository: StreamElementsSettingsRepositoryInterface,
+        streamElementsSettings: StreamElementsSettingsInterface,
         timber: TimberInterface,
     ):
         if not isinstance(eventLoop, AbstractEventLoop):
@@ -43,8 +43,8 @@ class StreamElementsHelper(StreamElementsHelperInterface):
             raise TypeError(f'streamElementsJsonParser argument is malformed: \"{streamElementsJsonParser}\"')
         elif not isinstance(streamElementsMessageVoiceParser, StreamElementsMessageVoiceParserInterface):
             raise TypeError(f'streamElementsMessageVoiceParser argument is malformed: \"{streamElementsMessageVoiceParser}\"')
-        elif not isinstance(streamElementsSettingsRepository, StreamElementsSettingsRepositoryInterface):
-            raise TypeError(f'streamElementsSettingsRepository argument is malformed: \"{streamElementsSettingsRepository}\"')
+        elif not isinstance(streamElementsSettings, StreamElementsSettingsInterface):
+            raise TypeError(f'streamElementsSettings argument is malformed: \"{streamElementsSettings}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
 
@@ -53,7 +53,7 @@ class StreamElementsHelper(StreamElementsHelperInterface):
         self.__streamElementsApiHelper: Final[StreamElementsApiHelperInterface] = streamElementsApiHelper
         self.__streamElementsJsonParser: Final[StreamElementsJsonParserInterface] = streamElementsJsonParser
         self.__streamElementsMessageVoiceParser: Final[StreamElementsMessageVoiceParserInterface] = streamElementsMessageVoiceParser
-        self.__streamElementsSettingsRepository: Final[StreamElementsSettingsRepositoryInterface] = streamElementsSettingsRepository
+        self.__streamElementsSettings: Final[StreamElementsSettingsInterface] = streamElementsSettings
         self.__timber: Final[TimberInterface] = timber
 
         self.__directoryTreeRegEx: Final[Pattern] = re.compile(r'^((\.{1,2})?[\w+|\/]+)\/\w+\.\w+$', re.IGNORECASE)
@@ -85,7 +85,7 @@ class StreamElementsHelper(StreamElementsHelperInterface):
         donationPrefix: str | None,
         message: str | None,
     ) -> str | None:
-        if not await self.__streamElementsSettingsRepository.useDonationPrefix():
+        if not await self.__streamElementsSettings.useDonationPrefix():
             return message
         elif utils.isValidStr(donationPrefix) and utils.isValidStr(message):
             return f'{donationPrefix} {message}'
@@ -116,7 +116,7 @@ class StreamElementsHelper(StreamElementsHelperInterface):
             return None
 
         if voice is None:
-            voice = await self.__streamElementsSettingsRepository.getDefaultVoice()
+            voice = await self.__streamElementsSettings.getDefaultVoice()
 
         messageVoiceResult = await self.__streamElementsMessageVoiceParser.determineVoiceFromMessage(
             message = message,
@@ -157,7 +157,7 @@ class StreamElementsHelper(StreamElementsHelperInterface):
             return None
 
         glacialFile = await self.__glacialTtsFileRetriever.saveFile(
-            fileExtension = await self.__streamElementsSettingsRepository.getFileExtension(),
+            fileExtension = await self.__streamElementsSettings.getFileExtension(),
             message = fullMessage,
             voice = await self.__streamElementsJsonParser.serializeVoice(voice),
             provider = TtsProvider.STREAM_ELEMENTS,

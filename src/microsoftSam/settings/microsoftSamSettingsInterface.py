@@ -1,13 +1,13 @@
 from abc import ABC, abstractmethod
 
-from ..models.streamElementsVoice import StreamElementsVoice
+from ..models.microsoftSamVoice import MicrosoftSamVoice
 from ...misc.clearable import Clearable
 
 
-class StreamElementsSettingsRepositoryInterface(Clearable, ABC):
+class MicrosoftSamSettingsInterface(Clearable, ABC):
 
     @abstractmethod
-    async def getDefaultVoice(self) -> StreamElementsVoice:
+    async def getDefaultVoice(self) -> MicrosoftSamVoice:
         pass
 
     @abstractmethod

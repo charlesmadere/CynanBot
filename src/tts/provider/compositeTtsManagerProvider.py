@@ -131,7 +131,7 @@ class CompositeTtsManagerProvider(CompositeTtsManagerProviderInterface):
             streamElementsTtsManager = streamElementsTtsManager,
             timber = self.__timber,
             ttsMonsterTtsManager = ttsMonsterTtsManager,
-            ttsSettings= self.__ttsSettings,
+            ttsSettings = self.__ttsSettings,
         )
 
     def getSharedInstance(self) -> CompositeTtsManagerInterface:
@@ -162,7 +162,7 @@ class CompositeTtsManagerProvider(CompositeTtsManagerProviderInterface):
             streamElementsTtsManager = streamElementsTtsManager,
             timber = self.__timber,
             ttsMonsterTtsManager = ttsMonsterTtsManager,
-            ttsSettings= self.__ttsSettings,
+            ttsSettings = self.__ttsSettings,
         )
 
         self.__sharedInstance = sharedInstance

@@ -256,8 +256,8 @@ from src.decTalk.helper.decTalkHelper import DecTalkHelper
 from src.decTalk.helper.decTalkHelperInterface import DecTalkHelperInterface
 from src.decTalk.mapper.decTalkVoiceMapper import DecTalkVoiceMapper
 from src.decTalk.mapper.decTalkVoiceMapperInterface import DecTalkVoiceMapperInterface
-from src.decTalk.settings.decTalkSettingsRepository import DecTalkSettingsRepository
-from src.decTalk.settings.decTalkSettingsRepositoryInterface import DecTalkSettingsRepositoryInterface
+from src.decTalk.settings.decTalkSettings import DecTalkSettings
+from src.decTalk.settings.decTalkSettingsInterface import DecTalkSettingsInterface
 from src.deepL.deepLApiService import DeepLApiService
 from src.deepL.deepLApiServiceInterface import DeepLApiServiceInterface
 from src.deepL.deepLJsonMapper import DeepLJsonMapper
@@ -319,8 +319,8 @@ from src.halfLife.parser.halfLifeVoiceParser import HalfLifeVoiceParser
 from src.halfLife.parser.halfLifeVoiceParserInterface import HalfLifeVoiceParserInterface
 from src.halfLife.service.halfLifeTtsService import HalfLifeTtsService
 from src.halfLife.service.halfLifeTtsServiceInterface import HalfLifeTtsServiceInterface
-from src.halfLife.settings.halfLifeSettingsRepository import HalfLifeSettingsRepository
-from src.halfLife.settings.halfLifeSettingsRepositoryInterface import HalfLifeSettingsRepositoryInterface
+from src.halfLife.settings.halfLifeSettings import HalfLifeSettings
+from src.halfLife.settings.halfLifeSettingsInterface import HalfLifeSettingsInterface
 from src.jisho.jishoApiService import JishoApiService
 from src.jisho.jishoApiServiceInterface import JishoApiServiceInterface
 from src.jisho.jishoJsonMapper import JishoJsonMapper
@@ -357,8 +357,8 @@ from src.microsoftSam.parser.microsoftSamJsonParser import MicrosoftSamJsonParse
 from src.microsoftSam.parser.microsoftSamJsonParserInterface import MicrosoftSamJsonParserInterface
 from src.microsoftSam.parser.microsoftSamMessageVoiceParser import MicrosoftSamMessageVoiceParser
 from src.microsoftSam.parser.microsoftSamMessageVoiceParserInterface import MicrosoftSamMessageVoiceParserInterface
-from src.microsoftSam.settings.microsoftSamSettingsRepository import MicrosoftSamSettingsRepository
-from src.microsoftSam.settings.microsoftSamSettingsRepositoryInterface import MicrosoftSamSettingsRepositoryInterface
+from src.microsoftSam.settings.microsoftSamSettings import MicrosoftSamSettings
+from src.microsoftSam.settings.microsoftSamSettingsInterface import MicrosoftSamSettingsInterface
 from src.misc.administratorProvider import AdministratorProvider
 from src.misc.administratorProviderInterface import AdministratorProviderInterface
 from src.misc.authRepository import AuthRepository
@@ -448,9 +448,9 @@ from src.streamElements.parser.streamElementsJsonParserInterface import StreamEl
 from src.streamElements.parser.streamElementsMessageVoiceParser import StreamElementsMessageVoiceParser
 from src.streamElements.parser.streamElementsMessageVoiceParserInterface import \
     StreamElementsMessageVoiceParserInterface
-from src.streamElements.settings.streamElementsSettingsRepository import StreamElementsSettingsRepository
-from src.streamElements.settings.streamElementsSettingsRepositoryInterface import \
-    StreamElementsSettingsRepositoryInterface
+from src.streamElements.settings.streamElementsSettings import StreamElementsSettings
+from src.streamElements.settings.streamElementsSettingsInterface import \
+    StreamElementsSettingsInterface
 from src.streamElements.streamElementsMessageCleaner import StreamElementsMessageCleaner
 from src.streamElements.streamElementsMessageCleanerInterface import StreamElementsMessageCleanerInterface
 from src.streamElements.userKeyRepository.streamElementsUserKeyRepository import StreamElementsUserKeyRepository
@@ -1535,24 +1535,24 @@ commodoreSamTtsManagerProvider: Final[CommodoreSamTtsManagerProviderInterface] =
 ## DECTalk initialization section ##
 ####################################
 
-decTalkSettingsRepository: Final[DecTalkSettingsRepositoryInterface] = DecTalkSettingsRepository(
+decTalkSettings: Final[DecTalkSettingsInterface] = DecTalkSettings(
     decTalkVoiceMapper = decTalkVoiceMapper,
     settingsJsonReader = JsonFileReader(
         eventLoop = eventLoop,
-        fileName = '../config/decTalkSettingsRepository.json',
+        fileName = '../config/decTalkSettings.json',
     ),
 )
 
 decTalkApiService: Final[DecTalkApiServiceInterface] = DecTalkApiService(
     eventLoop = eventLoop,
-    decTalkSettingsRepository = decTalkSettingsRepository,
+    decTalkSettings = decTalkSettings,
     timber = timber,
     ttsDirectoryProvider = ttsDirectoryProvider,
 )
 
 decTalkHelper: Final[DecTalkHelperInterface] = DecTalkHelper(
     decTalkApiService = decTalkApiService,
-    decTalkSettingsRepository = decTalkSettingsRepository,
+    decTalkSettings = decTalkSettings,
     timber = timber,
     timeZoneRepository = timeZoneRepository,
 )
@@ -1567,7 +1567,7 @@ decTalkTtsManagerProvider: Final[DecTalkTtsManagerProviderInterface] = DecTalkTt
     chatterPreferredTtsHelper = chatterPreferredTtsHelper,
     decTalkHelper = decTalkHelper,
     decTalkMessageCleaner = decTalkMessageCleaner,
-    decTalkSettingsRepository = decTalkSettingsRepository,
+    decTalkSettings = decTalkSettings,
     randomUtils = randomUtils,
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
@@ -1586,7 +1586,7 @@ unrestrictedDecTalkTtsManagerProvider: Final[DecTalkTtsManagerProviderInterface]
     chatterPreferredTtsHelper = chatterPreferredTtsHelper,
     decTalkHelper = decTalkHelper,
     decTalkMessageCleaner = unrestrictedDecTalkMessageCleaner,
-    decTalkSettingsRepository = decTalkSettingsRepository,
+    decTalkSettings = decTalkSettings,
     randomUtils = randomUtils,
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
@@ -1660,17 +1660,17 @@ googleTtsManagerProvider: Final[GoogleTtsManagerProviderInterface] = GoogleTtsMa
 ## Half-Life TTS initialization section ##
 ##########################################
 
-halfLifeSettingsRepository: Final[HalfLifeSettingsRepositoryInterface] = HalfLifeSettingsRepository(
+halfLifeSettings: Final[HalfLifeSettingsInterface] = HalfLifeSettings(
     halfLifeJsonParser = halfLifeVoiceParser,
     settingsJsonReader = JsonFileReader(
         eventLoop = eventLoop,
-        fileName = '../config/halfLifeSettingsRepository.json',
+        fileName = '../config/halfLifeSettings.json',
     ),
 )
 
 halfLifeTtsService: Final[HalfLifeTtsServiceInterface] = HalfLifeTtsService(
     eventLoop = eventLoop,
-    halfLifeSettingsRepository = halfLifeSettingsRepository,
+    halfLifeSettings = halfLifeSettings,
     randomUtils = randomUtils,
     timber = timber,
 )
@@ -1681,7 +1681,7 @@ halfLifeMessageVoiceParser: Final[HalfLifeMessageVoiceParserInterface] = HalfLif
 
 halfLifeTtsHelper: Final[HalfLifeTtsHelperInterface] = HalfLifeTtsHelper(
     halfLifeMessageVoiceParser = halfLifeMessageVoiceParser,
-    halfLifeSettingsRepository = halfLifeSettingsRepository,
+    halfLifeSettings = halfLifeSettings,
     halfLifeTtsService = halfLifeTtsService,
 )
 
@@ -1692,7 +1692,7 @@ halfLifeMessageCleaner: Final[HalfLifeMessageCleanerInterface] = HalfLifeMessage
 halfLifeTtsManagerProvider: Final[HalfLifeTtsManagerProviderInterface] = HalfLifeTtsManagerProvider(
     chatterPreferredTtsHelper = chatterPreferredTtsHelper,
     halfLifeMessageCleaner = halfLifeMessageCleaner,
-    halfLifeSettingsRepository = halfLifeSettingsRepository,
+    halfLifeSettings = halfLifeSettings,
     halfLifeTtsHelper = halfLifeTtsHelper,
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
@@ -1704,11 +1704,11 @@ halfLifeTtsManagerProvider: Final[HalfLifeTtsManagerProviderInterface] = HalfLif
 ## Microsoft SAM TTS initialization section ##
 ##############################################
 
-microsoftSamSettingsRepository: Final[MicrosoftSamSettingsRepositoryInterface] = MicrosoftSamSettingsRepository(
+microsoftSamSettings: Final[MicrosoftSamSettingsInterface] = MicrosoftSamSettings(
     microsoftSamJsonParser = microsoftSamJsonParser,
     settingsJsonReader = JsonFileReader(
         eventLoop = eventLoop,
-        fileName = '../config/microsoftSamSettingsRepository.json',
+        fileName = '../config/microsoftSamSettings.json',
     ),
 )
 
@@ -1732,7 +1732,7 @@ microsoftSamHelper: Final[MicrosoftSamHelperInterface] = MicrosoftSamHelper(
     microsoftSamApiHelper = microsoftSamApiHelper,
     microsoftSamJsonParser = microsoftSamJsonParser,
     microsoftSamMessageVoiceParser = microsoftSamMessageVoiceParser,
-    microsoftSamSettingsRepository = microsoftSamSettingsRepository,
+    microsoftSamSettings = microsoftSamSettings,
     timber = timber,
 )
 
@@ -1744,7 +1744,7 @@ microsoftSamTtsManagerProvider: Final[MicrosoftSamTtsManagerProviderInterface] =
     chatterPreferredTtsHelper = chatterPreferredTtsHelper,
     microsoftSamHelper = microsoftSamHelper,
     microsoftSamMessageCleaner = microsoftSamMessageCleaner,
-    microsoftSamSettingsRepository = microsoftSamSettingsRepository,
+    microsoftSamSettings = microsoftSamSettings,
     randomUtils = randomUtils,
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     timber = timber,
@@ -1770,10 +1770,10 @@ streamElementsMessageVoiceParser: Final[StreamElementsMessageVoiceParserInterfac
     streamElementsJsonParser = streamElementsJsonParser,
 )
 
-streamElementsSettingsRepository: Final[StreamElementsSettingsRepositoryInterface] = StreamElementsSettingsRepository(
+streamElementsSettings: Final[StreamElementsSettingsInterface] = StreamElementsSettings(
     settingsJsonReader = JsonFileReader(
         eventLoop = eventLoop,
-        fileName = '../config/streamElementsSettingsRepository.json',
+        fileName = '../config/streamElementsSettings.json',
     ),
     streamElementsJsonParser = streamElementsJsonParser,
 )
@@ -1800,7 +1800,7 @@ streamElementsHelper: Final[StreamElementsHelperInterface] = StreamElementsHelpe
     streamElementsApiHelper = streamElementsApiHelper,
     streamElementsJsonParser = streamElementsJsonParser,
     streamElementsMessageVoiceParser = streamElementsMessageVoiceParser,
-    streamElementsSettingsRepository = streamElementsSettingsRepository,
+    streamElementsSettings = streamElementsSettings,
     timber = timber,
 )
 
@@ -1810,7 +1810,7 @@ streamElementsTtsManagerProvider: Final[StreamElementsTtsManagerProviderInterfac
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     streamElementsHelper = streamElementsHelper,
     streamElementsMessageCleaner = streamElementsMessageCleaner,
-    streamElementsSettingsRepository = streamElementsSettingsRepository,
+    streamElementsSettings = streamElementsSettings,
     timber = timber,
     ttsCommandBuilder = ttsCommandBuilder,
     ttsSettings = ttsSettings,

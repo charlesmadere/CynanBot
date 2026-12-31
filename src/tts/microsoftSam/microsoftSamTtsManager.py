@@ -14,7 +14,7 @@ from ...microsoftSam.helper.microsoftSamHelperInterface import MicrosoftSamHelpe
 from ...microsoftSam.microsoftSamMessageCleanerInterface import MicrosoftSamMessageCleanerInterface
 from ...microsoftSam.models.microsoftSamFileReference import MicrosoftSamFileReference
 from ...microsoftSam.models.microsoftSamVoice import MicrosoftSamVoice
-from ...microsoftSam.settings.microsoftSamSettingsRepositoryInterface import MicrosoftSamSettingsRepositoryInterface
+from ...microsoftSam.settings.microsoftSamSettingsInterface import MicrosoftSamSettingsInterface
 from ...misc.randomUtilsInterface import RandomUtilsInterface
 from ...soundPlayerManager.soundPlayerManagerInterface import SoundPlayerManagerInterface
 from ...timber.timberInterface import TimberInterface
@@ -27,7 +27,7 @@ class MicrosoftSamTtsManager(MicrosoftSamTtsManagerInterface):
         chatterPreferredTtsHelper: ChatterPreferredTtsHelperInterface,
         microsoftSamHelper: MicrosoftSamHelperInterface,
         microsoftSamMessageCleaner: MicrosoftSamMessageCleanerInterface,
-        microsoftSamSettingsRepository: MicrosoftSamSettingsRepositoryInterface,
+        microsoftSamSettings: MicrosoftSamSettingsInterface,
         randomUtils: RandomUtilsInterface,
         soundPlayerManager: SoundPlayerManagerInterface,
         timber: TimberInterface,
@@ -40,8 +40,8 @@ class MicrosoftSamTtsManager(MicrosoftSamTtsManagerInterface):
             raise TypeError(f'microsoftSamHelper argument is malformed: \"{microsoftSamHelper}\"')
         elif not isinstance(microsoftSamMessageCleaner, MicrosoftSamMessageCleanerInterface):
             raise TypeError(f'microsoftSamMessageCleaner argument is malformed: \"{microsoftSamMessageCleaner}\"')
-        elif not isinstance(microsoftSamSettingsRepository, MicrosoftSamSettingsRepositoryInterface):
-            raise TypeError(f'microsoftSamSettingsRepository argument is malformed: \"{microsoftSamSettingsRepository}\"')
+        elif not isinstance(microsoftSamSettings, MicrosoftSamSettingsInterface):
+            raise TypeError(f'microsoftSamSettings argument is malformed: \"{microsoftSamSettings}\"')
         elif not isinstance(randomUtils, RandomUtilsInterface):
             raise TypeError(f'randomUtils argument is malformed: \"{randomUtils}\"')
         elif not isinstance(soundPlayerManager, SoundPlayerManagerInterface):
@@ -56,7 +56,7 @@ class MicrosoftSamTtsManager(MicrosoftSamTtsManagerInterface):
         self.__chatterPreferredTtsHelper: Final[ChatterPreferredTtsHelperInterface] = chatterPreferredTtsHelper
         self.__microsoftSamHelper: Final[MicrosoftSamHelperInterface] = microsoftSamHelper
         self.__microsoftSamMessageCleaner: Final[MicrosoftSamMessageCleanerInterface] = microsoftSamMessageCleaner
-        self.__microsoftSamSettingsRepository: Final[MicrosoftSamSettingsRepositoryInterface] = microsoftSamSettingsRepository
+        self.__microsoftSamSettings: Final[MicrosoftSamSettingsInterface] = microsoftSamSettings
         self.__randomUtils: Final[RandomUtilsInterface] = randomUtils
         self.__soundPlayerManager: Final[SoundPlayerManagerInterface] = soundPlayerManager
         self.__timber: Final[TimberInterface] = timber
@@ -88,7 +88,7 @@ class MicrosoftSamTtsManager(MicrosoftSamTtsManagerInterface):
             return None
 
     async def __executeTts(self, fileReference: MicrosoftSamFileReference):
-        volume = await self.__microsoftSamSettingsRepository.getMediaPlayerVolume()
+        volume = await self.__microsoftSamSettings.getMediaPlayerVolume()
         timeoutSeconds = await self.__ttsSettings.getTtsTimeoutSeconds()
 
         async def playSoundFile():

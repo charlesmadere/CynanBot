@@ -108,19 +108,16 @@ class TwitchChatHandler(AbsTwitchChatHandler):
             emptyChatActions.freeze()
             return emptyChatActions
 
-        frozenChatActions: FrozenList[AbsChatAction | Any | None] = FrozenList(chatActions)
-        frozenChatActions.freeze()
-
         validChatActions: FrozenList[AbsChatAction] = FrozenList()
 
-        for index, chatAction in enumerate(frozenChatActions):
+        for index, chatAction in enumerate(chatActions):
             if chatAction is None:
                 continue
             elif isinstance(chatAction, AbsChatAction):
                 validChatActions.append(chatAction)
             else:
-                exception = TypeError(f'Encountered an invalid AbsChatAction instance ({index=}) ({chatAction=}) ({frozenChatActions=})')
-                self.__timber.log('TwitchChatHandler', f'Encountered an invalid AbsChatAction instance ({index=}) ({chatAction=}) ({frozenChatActions=})', exception, traceback.format_exc())
+                exception = TypeError(f'Encountered an invalid AbsChatAction instance ({index=}) ({chatAction=}) ({chatActions=})')
+                self.__timber.log('TwitchChatHandler', f'Encountered an invalid AbsChatAction instance ({index=}) ({chatAction=}) ({chatActions=})', exception, traceback.format_exc())
                 raise exception
 
         validChatActions.freeze()
@@ -133,19 +130,16 @@ class TwitchChatHandler(AbsTwitchChatHandler):
         if chatCommands is None:
             return frozenset()
 
-        frozenChatCommands: FrozenList[AbsChatCommand | Any | None] = FrozenList(chatCommands)
-        frozenChatCommands.freeze()
-
         validChatCommands: set[AbsChatCommand] = set()
 
-        for index, chatCommand in enumerate(frozenChatCommands):
+        for index, chatCommand in enumerate(chatCommands):
             if chatCommand is None:
                 continue
             elif isinstance(chatCommand, AbsChatCommand):
                 validChatCommands.add(chatCommand)
             else:
-                exception = TypeError(f'Encountered an invalid AbsChatCommand instance ({index=}) ({chatCommand=}) ({frozenChatCommands=})')
-                self.__timber.log('TwitchChatHandler', f'Encountered an invalid AbsChatCommand instance ({index=}) ({chatCommand=}) ({frozenChatCommands=})', exception, traceback.format_exc())
+                exception = TypeError(f'Encountered an invalid AbsChatCommand instance ({index=}) ({chatCommand=}) ({chatCommands=})')
+                self.__timber.log('TwitchChatHandler', f'Encountered an invalid AbsChatCommand instance ({index=}) ({chatCommand=}) ({chatCommands=})', exception, traceback.format_exc())
                 raise exception
 
         return frozenset(validChatCommands)
@@ -264,7 +258,7 @@ class TwitchChatHandler(AbsTwitchChatHandler):
                 chatterUserLogin = chatterUserData.userLogin
                 chatterUserName = chatterUserData.userName
             except NoTwitchUserDataFoundException as e:
-                self.__timber.log('TwitchChatHandler', f'Failed to fetch anonymous gifter chatter data ({user=}) ({twitchChannelId=}) ({dataBundle=}) ({chatterUserId=})', e, traceback.format_exc())
+                self.__timber.log('TwitchChatHandler', f'Failed to fetch anonymous gifter chatter data ({user=}) ({twitchChannelId=}) ({dataBundle=}) ({chatterUserId=}) ({chatterUserLogin=}) ({chatterUserName=}) ({chatMessage=})', e, traceback.format_exc())
                 return
 
         if not utils.isValidStr(chatterUserId) or not utils.isValidStr(chatterUserLogin) or not utils.isValidStr(chatterUserName) or chatMessage is None:

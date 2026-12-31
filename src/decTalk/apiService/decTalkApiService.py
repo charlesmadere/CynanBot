@@ -16,7 +16,7 @@ import psutil
 from .decTalkApiServiceInterface import DecTalkApiServiceInterface
 from ..exceptions import DecTalkExecutableIsMissingException, DecTalkFailedToGenerateSpeechFileException
 from ..models.decTalkVoice import DecTalkVoice
-from ..settings.decTalkSettingsRepositoryInterface import DecTalkSettingsRepositoryInterface
+from ..settings.decTalkSettingsInterface import DecTalkSettingsInterface
 from ...misc import utils as utils
 from ...timber.timberInterface import TimberInterface
 from ...tts.directoryProvider.ttsDirectoryProviderInterface import TtsDirectoryProviderInterface
@@ -35,15 +35,15 @@ class DecTalkApiService(DecTalkApiServiceInterface):
     def __init__(
         self,
         eventLoop: AbstractEventLoop,
-        decTalkSettingsRepository: DecTalkSettingsRepositoryInterface,
+        decTalkSettings: DecTalkSettingsInterface,
         timber: TimberInterface,
         ttsDirectoryProvider: TtsDirectoryProviderInterface,
         fileExtension: str = 'wav',
     ):
         if not isinstance(eventLoop, AbstractEventLoop):
             raise TypeError(f'eventLoop argument is malformed: \"{eventLoop}\"')
-        elif not isinstance(decTalkSettingsRepository, DecTalkSettingsRepositoryInterface):
-            raise TypeError(f'decTalkSettingsRepository argument is malformed: \"{decTalkSettingsRepository}\"')
+        elif not isinstance(decTalkSettings, DecTalkSettingsInterface):
+            raise TypeError(f'decTalkSettings argument is malformed: \"{decTalkSettings}\"')
         elif not isinstance(timber, TimberInterface):
             raise TypeError(f'timber argument is malformed: \"{timber}\"')
         elif not isinstance(ttsDirectoryProvider, TtsDirectoryProviderInterface):
@@ -52,7 +52,7 @@ class DecTalkApiService(DecTalkApiServiceInterface):
             raise TypeError(f'fileExtension argument is malformed: \"{fileExtension}\"')
 
         self.__eventLoop: Final[AbstractEventLoop] = eventLoop
-        self.__decTalkSettingsRepository: Final[DecTalkSettingsRepositoryInterface] = decTalkSettingsRepository
+        self.__decTalkSettings: Final[DecTalkSettingsInterface] = decTalkSettings
         self.__timber: Final[TimberInterface] = timber
         self.__ttsDirectoryProvider: Final[TtsDirectoryProviderInterface] = ttsDirectoryProvider
         self.__fileExtension: Final[str] = fileExtension
@@ -74,14 +74,13 @@ class DecTalkApiService(DecTalkApiServiceInterface):
         self.__timber.log('DecTalkApiService', f'Created new TTS directory ({ttsDirectory=})')
 
     async def __generateFilePaths(self) -> FilePaths:
-        decTalkPath = await self.__decTalkSettingsRepository.requireDecTalkExecutablePath()
+        decTalkPath = await self.__decTalkSettings.requireDecTalkExecutablePath()
 
         ttsDirectory = await self.__ttsDirectoryProvider.getFullTtsDirectoryFor(TtsProvider.DEC_TALK)
         await self.__createTtsDirectory(ttsDirectory)
 
         fileName = self.__fileNameRegEx.sub('', str(uuid.uuid4()))
         fileName = f'{fileName}.{self.__fileExtension}'.casefold()
-
         fullFilePath = f'{ttsDirectory}/{fileName}'
 
         return DecTalkApiService.FilePaths(
