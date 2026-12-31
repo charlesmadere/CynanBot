@@ -1,13 +1,13 @@
 from typing import Any, Final
 
-from .streamElementsSettingsRepositoryInterface import StreamElementsSettingsRepositoryInterface
+from .streamElementsSettingsInterface import StreamElementsSettingsInterface
 from ..models.streamElementsVoice import StreamElementsVoice
 from ..parser.streamElementsJsonParserInterface import StreamElementsJsonParserInterface
 from ...misc import utils as utils
 from ...storage.jsonReaderInterface import JsonReaderInterface
 
 
-class StreamElementsSettingsRepository(StreamElementsSettingsRepositoryInterface):
+class StreamElementsSettings(StreamElementsSettingsInterface):
 
     def __init__(
         self,

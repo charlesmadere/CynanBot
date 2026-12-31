@@ -4,7 +4,7 @@ from ..models.streamElementsVoice import StreamElementsVoice
 from ...misc.clearable import Clearable
 
 
-class StreamElementsSettingsRepositoryInterface(Clearable, ABC):
+class StreamElementsSettingsInterface(Clearable, ABC):
 
     @abstractmethod
     async def getDefaultVoice(self) -> StreamElementsVoice:

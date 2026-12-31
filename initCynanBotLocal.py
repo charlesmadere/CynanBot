@@ -316,9 +316,9 @@ from src.streamElements.parser.streamElementsJsonParserInterface import StreamEl
 from src.streamElements.parser.streamElementsMessageVoiceParser import StreamElementsMessageVoiceParser
 from src.streamElements.parser.streamElementsMessageVoiceParserInterface import \
     StreamElementsMessageVoiceParserInterface
-from src.streamElements.settings.streamElementsSettingsRepository import StreamElementsSettingsRepository
-from src.streamElements.settings.streamElementsSettingsRepositoryInterface import \
-    StreamElementsSettingsRepositoryInterface
+from src.streamElements.settings.streamElementsSettings import StreamElementsSettings
+from src.streamElements.settings.streamElementsSettingsInterface import \
+    StreamElementsSettingsInterface
 from src.streamElements.streamElementsMessageCleaner import StreamElementsMessageCleaner
 from src.streamElements.streamElementsMessageCleanerInterface import StreamElementsMessageCleanerInterface
 from src.streamElements.userKeyRepository.streamElementsUserKeyRepository import StreamElementsUserKeyRepository
@@ -1414,28 +1414,28 @@ microsoftSamTtsManagerProvider: Final[MicrosoftSamTtsManagerProviderInterface] =
 ## Stream Elements initialization section ##
 ############################################
 
-streamElementsApiService: StreamElementsApiServiceInterface = StreamElementsApiService(
+streamElementsApiService: Final[StreamElementsApiServiceInterface] = StreamElementsApiService(
     networkClientProvider = networkClientProvider,
-    timber = timber
+    timber = timber,
 )
 
 streamElementsMessageCleaner: Final[StreamElementsMessageCleanerInterface] = StreamElementsMessageCleaner(
     ttsSettings = ttsSettings,
 )
 
-streamElementsMessageVoiceParser: StreamElementsMessageVoiceParserInterface = StreamElementsMessageVoiceParser(
+streamElementsMessageVoiceParser: Final[StreamElementsMessageVoiceParserInterface] = StreamElementsMessageVoiceParser(
     streamElementsJsonParser = streamElementsJsonParser,
 )
 
-streamElementsSettingsRepository: StreamElementsSettingsRepositoryInterface = StreamElementsSettingsRepository(
+streamElementsSettings: Final[StreamElementsSettingsInterface] = StreamElementsSettings(
     settingsJsonReader = JsonFileReader(
         eventLoop = eventLoop,
-        fileName = '../config/streamElementsSettingsRepository.json',
+        fileName = '../config/streamElementsSettings.json',
     ),
     streamElementsJsonParser = streamElementsJsonParser,
 )
 
-streamElementsUserKeyRepository: StreamElementsUserKeyRepositoryInterface = StreamElementsUserKeyRepository(
+streamElementsUserKeyRepository: Final[StreamElementsUserKeyRepositoryInterface] = StreamElementsUserKeyRepository(
     backingDatabase = backingDatabase,
     timber = timber,
     twitchUserIdsRepository = twitchUserIdsRepository,
@@ -1457,7 +1457,7 @@ streamElementsHelper: Final[StreamElementsHelperInterface] = StreamElementsHelpe
     streamElementsApiHelper = streamElementsApiHelper,
     streamElementsJsonParser = streamElementsJsonParser,
     streamElementsMessageVoiceParser = streamElementsMessageVoiceParser,
-    streamElementsSettingsRepository = streamElementsSettingsRepository,
+    streamElementsSettings = streamElementsSettings,
     timber = timber,
 )
 
@@ -1467,7 +1467,7 @@ streamElementsTtsManagerProvider: Final[StreamElementsTtsManagerProviderInterfac
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     streamElementsHelper = streamElementsHelper,
     streamElementsMessageCleaner = streamElementsMessageCleaner,
-    streamElementsSettingsRepository = streamElementsSettingsRepository,
+    streamElementsSettings = streamElementsSettings,
     timber = timber,
     ttsCommandBuilder = ttsCommandBuilder,
     ttsSettings = ttsSettings,

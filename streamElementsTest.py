@@ -32,9 +32,9 @@ from src.streamElements.parser.streamElementsJsonParserInterface import StreamEl
 from src.streamElements.parser.streamElementsMessageVoiceParser import StreamElementsMessageVoiceParser
 from src.streamElements.parser.streamElementsMessageVoiceParserInterface import \
     StreamElementsMessageVoiceParserInterface
-from src.streamElements.settings.streamElementsSettingsRepository import StreamElementsSettingsRepository
-from src.streamElements.settings.streamElementsSettingsRepositoryInterface import \
-    StreamElementsSettingsRepositoryInterface
+from src.streamElements.settings.streamElementsSettings import StreamElementsSettings
+from src.streamElements.settings.streamElementsSettingsInterface import \
+    StreamElementsSettingsInterface
 from src.streamElements.streamElementsMessageCleaner import StreamElementsMessageCleaner
 from src.streamElements.streamElementsMessageCleanerInterface import StreamElementsMessageCleanerInterface
 from src.streamElements.userKeyRepository.streamElementsUserKeyRepositoryInterface import \
@@ -109,7 +109,7 @@ streamElementsMessageVoiceParser: Final[StreamElementsMessageVoiceParserInterfac
     streamElementsJsonParser = streamElementsJsonParser,
 )
 
-streamElementsSettingsRepository: Final[StreamElementsSettingsRepositoryInterface] = StreamElementsSettingsRepository(
+streamElementsSettings: Final[StreamElementsSettingsInterface] = StreamElementsSettings(
     settingsJsonReader = JsonStaticReader(dict()),
     streamElementsJsonParser = streamElementsJsonParser,
 )
@@ -138,7 +138,7 @@ streamElementsHelper: Final[StreamElementsHelperInterface] = StreamElementsHelpe
     streamElementsApiHelper = streamElementsApiHelper,
     streamElementsJsonParser = streamElementsJsonParser,
     streamElementsMessageVoiceParser = streamElementsMessageVoiceParser,
-    streamElementsSettingsRepository = streamElementsSettingsRepository,
+    streamElementsSettings = streamElementsSettings,
     timber = timber,
 )
 
@@ -170,7 +170,7 @@ async def main():
     if fileReference is not None:
         await soundPlayerManager.playSoundFile(
             filePath = fileReference.filePath,
-            volume = await streamElementsSettingsRepository.getMediaPlayerVolume(),
+            volume = await streamElementsSettings.getMediaPlayerVolume(),
         )
 
     pass

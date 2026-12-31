@@ -448,9 +448,9 @@ from src.streamElements.parser.streamElementsJsonParserInterface import StreamEl
 from src.streamElements.parser.streamElementsMessageVoiceParser import StreamElementsMessageVoiceParser
 from src.streamElements.parser.streamElementsMessageVoiceParserInterface import \
     StreamElementsMessageVoiceParserInterface
-from src.streamElements.settings.streamElementsSettingsRepository import StreamElementsSettingsRepository
-from src.streamElements.settings.streamElementsSettingsRepositoryInterface import \
-    StreamElementsSettingsRepositoryInterface
+from src.streamElements.settings.streamElementsSettings import StreamElementsSettings
+from src.streamElements.settings.streamElementsSettingsInterface import \
+    StreamElementsSettingsInterface
 from src.streamElements.streamElementsMessageCleaner import StreamElementsMessageCleaner
 from src.streamElements.streamElementsMessageCleanerInterface import StreamElementsMessageCleanerInterface
 from src.streamElements.userKeyRepository.streamElementsUserKeyRepository import StreamElementsUserKeyRepository
@@ -1770,10 +1770,10 @@ streamElementsMessageVoiceParser: Final[StreamElementsMessageVoiceParserInterfac
     streamElementsJsonParser = streamElementsJsonParser,
 )
 
-streamElementsSettingsRepository: Final[StreamElementsSettingsRepositoryInterface] = StreamElementsSettingsRepository(
+streamElementsSettings: Final[StreamElementsSettingsInterface] = StreamElementsSettings(
     settingsJsonReader = JsonFileReader(
         eventLoop = eventLoop,
-        fileName = '../config/streamElementsSettingsRepository.json',
+        fileName = '../config/streamElementsSettings.json',
     ),
     streamElementsJsonParser = streamElementsJsonParser,
 )
@@ -1800,7 +1800,7 @@ streamElementsHelper: Final[StreamElementsHelperInterface] = StreamElementsHelpe
     streamElementsApiHelper = streamElementsApiHelper,
     streamElementsJsonParser = streamElementsJsonParser,
     streamElementsMessageVoiceParser = streamElementsMessageVoiceParser,
-    streamElementsSettingsRepository = streamElementsSettingsRepository,
+    streamElementsSettings = streamElementsSettings,
     timber = timber,
 )
 
@@ -1810,7 +1810,7 @@ streamElementsTtsManagerProvider: Final[StreamElementsTtsManagerProviderInterfac
     soundPlayerManagerProvider = soundPlayerManagerProvider,
     streamElementsHelper = streamElementsHelper,
     streamElementsMessageCleaner = streamElementsMessageCleaner,
-    streamElementsSettingsRepository = streamElementsSettingsRepository,
+    streamElementsSettings = streamElementsSettings,
     timber = timber,
     ttsCommandBuilder = ttsCommandBuilder,
     ttsSettings = ttsSettings,
