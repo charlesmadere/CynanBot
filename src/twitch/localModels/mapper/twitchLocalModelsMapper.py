@@ -17,6 +17,9 @@ from ..twitchCustomPowerUpData import TwitchCustomPowerUpData as LocalCustomPowe
 from ..twitchEmoteImageFormat import TwitchEmoteImageFormat as LocalEmoteImageFormat
 from ..twitchHypeTrainState import TwitchHypeTrainState as LocalHypeTrainState
 from ..twitchHypeTrainType import TwitchHypeTrainType as LocalHypeTrainType
+from ..twitchOutcome import TwitchOutcome as LocalOutcome
+from ..twitchOutcomeColor import TwitchOutcomeColor as LocalOutcomeColor
+from ..twitchOutcomePredictor import TwitchOutcomePredictor as LocalOutcomePredictor
 from ..twitchPollChoice import TwitchPollChoice as LocalPollChoice
 from ..twitchPredictionStatus import TwitchPredictionStatus as LocalPredictionStatus
 from ..twitchResub import TwitchResub as LocalResub
@@ -40,6 +43,9 @@ from ...api.models.twitchCustomPowerUp import TwitchCustomPowerUp as ApiCustomPo
 from ...api.models.twitchCustomPowerUpData import TwitchCustomPowerUpData as ApiCustomPowerUpData
 from ...api.models.twitchEmoteImageFormat import TwitchEmoteImageFormat as ApiEmoteImageFormat
 from ...api.models.twitchHypeTrainType import TwitchHypeTrainType as ApiHypeTrainType
+from ...api.models.twitchOutcome import TwitchOutcome as ApiOutcome
+from ...api.models.twitchOutcomeColor import TwitchOutcomeColor as ApiOutcomeColor
+from ...api.models.twitchOutcomePredictor import TwitchOutcomePredictor as ApiOutcomePredictor
 from ...api.models.twitchPollChoice import TwitchPollChoice as ApiPollChoice
 from ...api.models.twitchPredictionStatus import TwitchPredictionStatus as ApiPredictionStatus
 from ...api.models.twitchResub import TwitchResub as ApiResub
@@ -265,6 +271,79 @@ class TwitchLocalModelsMapper(TwitchLocalModelsMapperInterface):
             case ApiHypeTrainType.REGULAR: return LocalHypeTrainType.REGULAR
             case ApiHypeTrainType.TREASURE: return LocalHypeTrainType.TREASURE
 
+    async def mapOutcome(
+        self,
+        outcome: ApiOutcome | None,
+    ) -> LocalOutcome | None:
+        if outcome is None:
+            return None
+
+        topPredictors = await self.mapOutcomePredictors(outcome.topPredictors)
+        color = await self.requireOutcomeColor(outcome.color)
+
+        return LocalOutcome(
+            topPredictors = topPredictors,
+            channelPoints = outcome.channelPoints,
+            users = outcome.users,
+            outcomeId = outcome.outcomeId,
+            title = outcome.title,
+            color = color,
+        )
+
+    async def mapOutcomes(
+        self,
+        outcomes: Collection[ApiOutcome] | None,
+    ) -> FrozenList[LocalOutcome]:
+        frozenOutcomes: FrozenList[LocalOutcome] = FrozenList()
+
+        if outcomes is not None:
+            for outcome in outcomes:
+                localOutcome = await self.requireOutcome(outcome)
+                frozenOutcomes.append(localOutcome)
+
+        frozenOutcomes.freeze()
+        return frozenOutcomes
+
+    async def mapOutcomeColor(
+        self,
+        outcomeColor: ApiOutcomeColor | None,
+    ) -> LocalOutcomeColor | None:
+        if outcomeColor is None:
+            return None
+
+        match outcomeColor:
+            case ApiOutcomeColor.BLUE: return LocalOutcomeColor.BLUE
+            case ApiOutcomeColor.PINK: return LocalOutcomeColor.PINK
+
+    async def mapOutcomePredictor(
+        self,
+        outcomePredictor: ApiOutcomePredictor | None,
+    ) -> LocalOutcomePredictor | None:
+        if outcomePredictor is None:
+            return None
+
+        return LocalOutcomePredictor(
+            channelPointsUsed = outcomePredictor.channelPointsUsed,
+            channelPointsWon = outcomePredictor.channelPointsWon,
+            userId = outcomePredictor.userId,
+            userLogin = outcomePredictor.userLogin,
+            userName = outcomePredictor.userName,
+        )
+
+    async def mapOutcomePredictors(
+        self,
+        outcomePredictors: Collection[ApiOutcomePredictor] | None,
+    ) -> FrozenList[LocalOutcomePredictor]:
+        frozenOutcomePredictors: FrozenList[LocalOutcomePredictor] = FrozenList()
+
+        if outcomePredictors is not None:
+            for outcomePredictor in outcomePredictors:
+                localOutcomePredictor = await self.requireOutcomePredictor(outcomePredictor)
+                frozenOutcomePredictors.append(localOutcomePredictor)
+
+        frozenOutcomePredictors.freeze()
+        return frozenOutcomePredictors
+
     async def mapPollChoice(
         self,
         pollChoice: ApiPollChoice | None,
@@ -441,6 +520,45 @@ class TwitchLocalModelsMapper(TwitchLocalModelsMapperInterface):
 
         if result is None:
             raise ValueError(f'Unable to map \"{emoteImageFormat}\" into LocalEmoteImageFormat')
+
+        return result
+
+    async def requireOutcome(
+        self,
+        outcome: ApiOutcome | None,
+    ) -> LocalOutcome:
+        result = await self.mapOutcome(
+            outcome = outcome,
+        )
+
+        if result is None:
+            raise ValueError(f'Unable to map \"{outcome}\" into LocalOutcome')
+
+        return result
+
+    async def requireOutcomeColor(
+        self,
+        outcomeColor: ApiOutcomeColor | None,
+    ) -> LocalOutcomeColor:
+        result = await self.mapOutcomeColor(
+            outcomeColor = outcomeColor,
+        )
+
+        if result is None:
+            raise ValueError(f'Unable to map \"{outcomeColor}\" into LocalOutcomeColor')
+
+        return result
+
+    async def requireOutcomePredictor(
+        self,
+        outcomePredictor: ApiOutcomePredictor | None,
+    ) -> LocalOutcomePredictor:
+        result = await self.mapOutcomePredictor(
+            outcomePredictor = outcomePredictor,
+        )
+
+        if result is None:
+            raise ValueError(f'Unable to map \"{outcomePredictor}\" into LocalOutcomePredictor')
 
         return result
 

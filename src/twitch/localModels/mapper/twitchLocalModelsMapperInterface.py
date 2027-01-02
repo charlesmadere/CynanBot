@@ -17,6 +17,9 @@ from ..twitchCustomPowerUpData import TwitchCustomPowerUpData as LocalCustomPowe
 from ..twitchEmoteImageFormat import TwitchEmoteImageFormat as LocalEmoteImageFormat
 from ..twitchHypeTrainState import TwitchHypeTrainState as LocalHypeTrainState
 from ..twitchHypeTrainType import TwitchHypeTrainType as LocalHypeTrainType
+from ..twitchOutcome import TwitchOutcome as LocalOutcome
+from ..twitchOutcomeColor import TwitchOutcomeColor as LocalOutcomeColor
+from ..twitchOutcomePredictor import TwitchOutcomePredictor as LocalOutcomePredictor
 from ..twitchPollChoice import TwitchPollChoice as LocalPollChoice
 from ..twitchPredictionStatus import TwitchPredictionStatus as LocalPredictionStatus
 from ..twitchResub import TwitchResub as LocalResub
@@ -40,6 +43,9 @@ from ...api.models.twitchCustomPowerUp import TwitchCustomPowerUp as ApiCustomPo
 from ...api.models.twitchCustomPowerUpData import TwitchCustomPowerUpData as ApiCustomPowerUpData
 from ...api.models.twitchEmoteImageFormat import TwitchEmoteImageFormat as ApiEmoteImageFormat
 from ...api.models.twitchHypeTrainType import TwitchHypeTrainType as ApiHypeTrainType
+from ...api.models.twitchOutcome import TwitchOutcome as ApiOutcome
+from ...api.models.twitchOutcomeColor import TwitchOutcomeColor as ApiOutcomeColor
+from ...api.models.twitchOutcomePredictor import TwitchOutcomePredictor as ApiOutcomePredictor
 from ...api.models.twitchPollChoice import TwitchPollChoice as ApiPollChoice
 from ...api.models.twitchPredictionStatus import TwitchPredictionStatus as ApiPredictionStatus
 from ...api.models.twitchResub import TwitchResub as ApiResub
@@ -161,6 +167,41 @@ class TwitchLocalModelsMapperInterface(ABC):
         pass
 
     @abstractmethod
+    async def mapOutcome(
+        self,
+        outcome: ApiOutcome | None,
+    ) -> LocalOutcome | None:
+        pass
+
+    @abstractmethod
+    async def mapOutcomes(
+        self,
+        outcomes: Collection[ApiOutcome] | None,
+    ) -> FrozenList[LocalOutcome]:
+        pass
+
+    @abstractmethod
+    async def mapOutcomeColor(
+        self,
+        outcomeColor: ApiOutcomeColor | None,
+    ) -> LocalOutcomeColor | None:
+        pass
+
+    @abstractmethod
+    async def mapOutcomePredictor(
+        self,
+        outcomePredictor: ApiOutcomePredictor | None,
+    ) -> LocalOutcomePredictor | None:
+        pass
+
+    @abstractmethod
+    async def mapOutcomePredictors(
+        self,
+        outcomePredictors: Collection[ApiOutcomePredictor] | None,
+    ) -> FrozenList[LocalOutcomePredictor]:
+        pass
+
+    @abstractmethod
     async def mapPollChoice(
         self,
         pollChoice: ApiPollChoice | None,
@@ -242,6 +283,27 @@ class TwitchLocalModelsMapperInterface(ABC):
         self,
         emoteImageFormat: ApiEmoteImageFormat | None,
     ) -> LocalEmoteImageFormat:
+        pass
+
+    @abstractmethod
+    async def requireOutcome(
+        self,
+        outcome: ApiOutcome | None,
+    ) -> LocalOutcome:
+        pass
+
+    @abstractmethod
+    async def requireOutcomeColor(
+        self,
+        outcomeColor: ApiOutcomeColor | None,
+    ) -> LocalOutcomeColor:
+        pass
+
+    @abstractmethod
+    async def requireOutcomePredictor(
+        self,
+        outcomePredictor: ApiOutcomePredictor | None,
+    ) -> LocalOutcomePredictor:
         pass
 
     @abstractmethod
