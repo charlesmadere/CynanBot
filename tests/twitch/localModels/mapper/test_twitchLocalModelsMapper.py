@@ -159,6 +159,13 @@ class TestTwitchLocalModelsMapper:
         assert result.frozen
 
     @pytest.mark.asyncio
+    async def test_mapChatMessageFragments_withEmptySet(self):
+        result = await self.mapper.mapChatMessageFragments(set())
+        assert isinstance(result, FrozenList)
+        assert len(result) == 0
+        assert result.frozen
+
+    @pytest.mark.asyncio
     async def test_mapChatMessageFragments_withNone(self):
         result = await self.mapper.mapChatMessageFragments(None)
         assert isinstance(result, FrozenList)
@@ -542,6 +549,27 @@ class TestTwitchLocalModelsMapper:
         assert result is None
 
     @pytest.mark.asyncio
+    async def test_mapOutcomePredictors_withEmptyList(self):
+        results = await self.mapper.mapOutcomePredictors(list())
+        assert isinstance(results, FrozenList)
+        assert len(results) == 0
+        assert results.frozen
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomePredictors_withEmptySet(self):
+        results = await self.mapper.mapOutcomePredictors(set())
+        assert isinstance(results, FrozenList)
+        assert len(results) == 0
+        assert results.frozen
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomePredictors_withNone(self):
+        results = await self.mapper.mapOutcomePredictors(None)
+        assert isinstance(results, FrozenList)
+        assert len(results) == 0
+        assert results.frozen
+
+    @pytest.mark.asyncio
     async def test_mapPollChoice(self):
         apiPollChoice = ApiPollChoice(
             channelPointsVotes = 100,
@@ -585,6 +613,13 @@ class TestTwitchLocalModelsMapper:
     @pytest.mark.asyncio
     async def test_mapPollChoices_withEmptyList(self):
         result = await self.mapper.mapPollChoices(list())
+        assert isinstance(result, FrozenList)
+        assert len(result) == 0
+        assert result.frozen
+
+    @pytest.mark.asyncio
+    async def test_mapPollChoices_withEmptySet(self):
+        result = await self.mapper.mapPollChoices(set())
         assert isinstance(result, FrozenList)
         assert len(result) == 0
         assert result.frozen
@@ -978,8 +1013,8 @@ class TestTwitchLocalModelsMapper:
             channelPointsUsed = 100,
             channelPointsWon = 1000,
             userId = 'abc123',
-            userLogin = 'smcharly',
-            userName = 'smCharly',
+            userLogin = 'stashiocat',
+            userName = 'stashiocat',
         )
 
         result = await self.mapper.requireOutcomePredictor(apiOutcome)
