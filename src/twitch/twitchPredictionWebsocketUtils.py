@@ -2,9 +2,9 @@ from typing import Any, Collection, Final
 
 from frozenlist import FrozenList
 
-from .api.models.twitchOutcome import TwitchOutcome
-from .api.models.twitchOutcomeColor import TwitchOutcomeColor
 from .api.models.twitchWebsocketSubscriptionType import TwitchWebsocketSubscriptionType
+from .localModels.twitchOutcome import TwitchOutcome
+from .localModels.twitchOutcomeColor import TwitchOutcomeColor
 from .twitchPredictionWebsocketUtilsInterface import TwitchPredictionWebsocketUtilsInterface
 from ..misc import utils as utils
 from ..timber.timberInterface import TimberInterface

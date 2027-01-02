@@ -3,9 +3,9 @@ from typing import Any, Collection
 
 from frozenlist import FrozenList
 
-from .api.models.twitchOutcome import TwitchOutcome
-from .api.models.twitchOutcomeColor import TwitchOutcomeColor
 from .api.models.twitchWebsocketSubscriptionType import TwitchWebsocketSubscriptionType
+from .localModels.twitchOutcome import TwitchOutcome
+from .localModels.twitchOutcomeColor import TwitchOutcomeColor
 
 
 class TwitchPredictionWebsocketUtilsInterface(ABC):

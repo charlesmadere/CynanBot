@@ -4,9 +4,9 @@ import pytest
 
 from src.timber.timberInterface import TimberInterface
 from src.timber.timberStub import TimberStub
-from src.twitch.api.models.twitchOutcome import TwitchOutcome
-from src.twitch.api.models.twitchOutcomeColor import TwitchOutcomeColor
 from src.twitch.api.models.twitchWebsocketSubscriptionType import TwitchWebsocketSubscriptionType
+from src.twitch.localModels.twitchOutcome import TwitchOutcome
+from src.twitch.localModels.twitchOutcomeColor import TwitchOutcomeColor
 from src.twitch.twitchPredictionWebsocketUtils import TwitchPredictionWebsocketUtils
 from src.twitch.twitchPredictionWebsocketUtilsInterface import TwitchPredictionWebsocketUtilsInterface
 

@@ -176,13 +176,13 @@ class TwitchPredictionHandler(AbsTwitchPredictionHandler):
             self.__timber.log('TwitchPredictionHandler', f'Received a data bundle that is missing event data ({user=}) ({dataBundle=})')
             return
 
-        outcomes = event.outcomes
+        outcomes = await self.__twitchLocalModelsMapper.mapOutcomes(event.outcomes)
         eventId = event.eventId
         title = event.title
         predictionStatus = await self.__twitchLocalModelsMapper.mapPredictionStatus(event.predictionStatus)
         subscriptionType = dataBundle.metadata.subscriptionType
 
-        if outcomes is None or len(outcomes) == 0 or not utils.isValidStr(eventId) or not utils.isValidStr(title) or subscriptionType is None:
+        if len(outcomes) == 0 or not utils.isValidStr(eventId) or not utils.isValidStr(title) or subscriptionType is None:
             self.__timber.log('TwitchPredictionHandler', f'Received a data bundle that is missing crucial data: ({user=}) ({dataBundle=}) ({outcomes=}) ({eventId=}) ({title=}) ({subscriptionType=})')
             return
 

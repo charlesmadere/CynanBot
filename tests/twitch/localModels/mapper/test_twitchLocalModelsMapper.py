@@ -20,6 +20,9 @@ from src.twitch.api.models.twitchCustomPowerUp import TwitchCustomPowerUp as Api
 from src.twitch.api.models.twitchCustomPowerUpData import TwitchCustomPowerUpData as ApiCustomPowerUpData
 from src.twitch.api.models.twitchEmoteImageFormat import TwitchEmoteImageFormat as ApiEmoteImageFormat
 from src.twitch.api.models.twitchHypeTrainType import TwitchHypeTrainType as ApiHypeTrainType
+from src.twitch.api.models.twitchOutcome import TwitchOutcome as ApiOutcome
+from src.twitch.api.models.twitchOutcomeColor import TwitchOutcomeColor as ApiOutcomeColor
+from src.twitch.api.models.twitchOutcomePredictor import TwitchOutcomePredictor as ApiOutcomePredictor
 from src.twitch.api.models.twitchPollChoice import TwitchPollChoice as ApiPollChoice
 from src.twitch.api.models.twitchPredictionStatus import TwitchPredictionStatus as ApiPredictionStatus
 from src.twitch.api.models.twitchResub import TwitchResub as ApiResub
@@ -52,6 +55,9 @@ from src.twitch.localModels.twitchCustomPowerUpData import TwitchCustomPowerUpDa
 from src.twitch.localModels.twitchEmoteImageFormat import TwitchEmoteImageFormat as LocalEmoteImageFormat
 from src.twitch.localModels.twitchHypeTrainState import TwitchHypeTrainState as LocalHypeTrainState
 from src.twitch.localModels.twitchHypeTrainType import TwitchHypeTrainType as LocalHypeTrainType
+from src.twitch.localModels.twitchOutcome import TwitchOutcome as LocalOutcome
+from src.twitch.localModels.twitchOutcomeColor import TwitchOutcomeColor as LocalOutcomeColor
+from src.twitch.localModels.twitchOutcomePredictor import TwitchOutcomePredictor as LocalOutcomePredictor
 from src.twitch.localModels.twitchPollChoice import TwitchPollChoice as LocalPollChoice
 from src.twitch.localModels.twitchPredictionStatus import TwitchPredictionStatus as LocalPredictionStatus
 from src.twitch.localModels.twitchResub import TwitchResub as LocalResub
@@ -148,6 +154,13 @@ class TestTwitchLocalModelsMapper:
     @pytest.mark.asyncio
     async def test_mapChatMessageFragments_withEmptyList(self):
         result = await self.mapper.mapChatMessageFragments(list())
+        assert isinstance(result, FrozenList)
+        assert len(result) == 0
+        assert result.frozen
+
+    @pytest.mark.asyncio
+    async def test_mapChatMessageFragments_withEmptySet(self):
+        result = await self.mapper.mapChatMessageFragments(set())
         assert isinstance(result, FrozenList)
         assert len(result) == 0
         assert result.frozen
@@ -451,6 +464,112 @@ class TestTwitchLocalModelsMapper:
         assert result is LocalHypeTrainType.TREASURE
 
     @pytest.mark.asyncio
+    async def test_mapOutcome(self):
+        topPredictors: FrozenList[ApiOutcomePredictor] = FrozenList([
+            ApiOutcomePredictor(
+                channelPointsUsed = 2000,
+                channelPointsWon = 2000,
+                userId = 'abc123',
+                userLogin = 'stashiocat',
+                userName = 'stashiocat',
+            ),
+        ])
+        topPredictors.freeze()
+
+        apiOutcome = ApiOutcome(
+            topPredictors = topPredictors,
+            channelPoints = 2000,
+            users = 1,
+            outcomeId = 'abc123',
+            title = 'Who will win?',
+            color = ApiOutcomeColor.BLUE,
+        )
+
+        result = await self.mapper.mapOutcome(apiOutcome)
+        assert isinstance(result, LocalOutcome)
+        assert result.topPredictors == await self.mapper.mapOutcomePredictors(apiOutcome.topPredictors)
+        assert result.channelPoints == apiOutcome.channelPoints
+        assert result.users == apiOutcome.users
+        assert result.outcomeId == apiOutcome.outcomeId
+        assert result.title == apiOutcome.title
+        assert result.color is await self.mapper.mapOutcomeColor(apiOutcome.color)
+
+    @pytest.mark.asyncio
+    async def test_mapOutcome_withNone(self):
+        result = await self.mapper.mapOutcome(None)
+        assert result is None
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomeColor_withAll(self):
+        results: set[LocalOutcomeColor | None] = set()
+
+        for outcomeColor in ApiOutcomeColor:
+            result = await self.mapper.mapOutcomeColor(outcomeColor)
+            results.add(result)
+
+        assert len(results) == len(LocalOutcomeColor)
+        assert None not in results
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomeColor_withBlue(self):
+        result = await self.mapper.mapOutcomeColor(ApiOutcomeColor.BLUE)
+        assert result is LocalOutcomeColor.BLUE
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomeColor_withNone(self):
+        result = await self.mapper.mapOutcomeColor(None)
+        assert result is None
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomeColor_withPink(self):
+        result = await self.mapper.mapOutcomeColor(ApiOutcomeColor.PINK)
+        assert result is LocalOutcomeColor.PINK
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomePredictor(self):
+        apiOutcome = ApiOutcomePredictor(
+            channelPointsUsed = 10,
+            channelPointsWon = 100,
+            userId = 'abc123',
+            userLogin = 'smcharly',
+            userName = 'smCharly',
+        )
+
+        result = await self.mapper.mapOutcomePredictor(apiOutcome)
+        assert isinstance(result, LocalOutcomePredictor)
+        assert result.channelPointsUsed == apiOutcome.channelPointsUsed
+        assert result.channelPointsWon == apiOutcome.channelPointsWon
+        assert result.userId == apiOutcome.userId
+        assert result.userLogin == apiOutcome.userLogin
+        assert result.userName == apiOutcome.userName
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomePredictor_withNone(self):
+        result = await self.mapper.mapOutcomePredictor(None)
+        assert result is None
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomePredictors_withEmptyList(self):
+        results = await self.mapper.mapOutcomePredictors(list())
+        assert isinstance(results, FrozenList)
+        assert len(results) == 0
+        assert results.frozen
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomePredictors_withEmptySet(self):
+        results = await self.mapper.mapOutcomePredictors(set())
+        assert isinstance(results, FrozenList)
+        assert len(results) == 0
+        assert results.frozen
+
+    @pytest.mark.asyncio
+    async def test_mapOutcomePredictors_withNone(self):
+        results = await self.mapper.mapOutcomePredictors(None)
+        assert isinstance(results, FrozenList)
+        assert len(results) == 0
+        assert results.frozen
+
+    @pytest.mark.asyncio
     async def test_mapPollChoice(self):
         apiPollChoice = ApiPollChoice(
             channelPointsVotes = 100,
@@ -494,6 +613,13 @@ class TestTwitchLocalModelsMapper:
     @pytest.mark.asyncio
     async def test_mapPollChoices_withEmptyList(self):
         result = await self.mapper.mapPollChoices(list())
+        assert isinstance(result, FrozenList)
+        assert len(result) == 0
+        assert result.frozen
+
+    @pytest.mark.asyncio
+    async def test_mapPollChoices_withEmptySet(self):
+        result = await self.mapper.mapPollChoices(set())
         assert isinstance(result, FrozenList)
         assert len(result) == 0
         assert result.frozen
@@ -748,7 +874,6 @@ class TestTwitchLocalModelsMapper:
             results.add(result)
 
         assert len(results) == len(LocalChatMessageFragmentType)
-        assert None not in results
 
     @pytest.mark.asyncio
     async def test_requireChatMessageFragmentType_withCheermote(self):
@@ -814,6 +939,102 @@ class TestTwitchLocalModelsMapper:
         assert result is LocalEmoteImageFormat.STATIC
 
     @pytest.mark.asyncio
+    async def test_requireOutcome(self):
+        topPredictors: FrozenList[ApiOutcomePredictor] = FrozenList([
+            ApiOutcomePredictor(
+                channelPointsUsed = 1000,
+                channelPointsWon = 1000,
+                userId = 'abc123',
+                userLogin = 'stashiocat',
+                userName = 'stashiocat',
+            ),
+        ])
+        topPredictors.freeze()
+
+        apiOutcome = ApiOutcome(
+            topPredictors = topPredictors,
+            channelPoints = 1000,
+            users = 1,
+            outcomeId = 'abc123',
+            title = 'Hello, World!',
+            color = ApiOutcomeColor.BLUE,
+        )
+
+        result = await self.mapper.requireOutcome(apiOutcome)
+        assert isinstance(result, LocalOutcome)
+        assert result.topPredictors == await self.mapper.mapOutcomePredictors(apiOutcome.topPredictors)
+        assert result.channelPoints == apiOutcome.channelPoints
+        assert result.users == apiOutcome.users
+        assert result.outcomeId == apiOutcome.outcomeId
+        assert result.title == apiOutcome.title
+        assert result.color is await self.mapper.mapOutcomeColor(apiOutcome.color)
+
+    @pytest.mark.asyncio
+    async def test_requireOutcome_withNone(self):
+        result: LocalOutcome | None = None
+
+        with pytest.raises(ValueError):
+            result = await self.mapper.requireOutcome(None)
+
+        assert result is None
+
+    @pytest.mark.asyncio
+    async def test_requireOutcomeColor_withAll(self):
+        results: set[LocalOutcomeColor] = set()
+
+        for outcomeColor in ApiOutcomeColor:
+            result = await self.mapper.requireOutcomeColor(outcomeColor)
+            results.add(result)
+
+        assert len(results) == len(LocalOutcomeColor)
+
+    @pytest.mark.asyncio
+    async def test_requireOutcomeColor_withBlue(self):
+        result = await self.mapper.requireOutcomeColor(ApiOutcomeColor.BLUE)
+        assert result is LocalOutcomeColor.BLUE
+
+    @pytest.mark.asyncio
+    async def test_requireOutcomeColor_withNone(self):
+        result: LocalOutcomeColor | None = None
+
+        with pytest.raises(ValueError):
+            result = await self.mapper.requireOutcomeColor(None)
+
+        assert result is None
+
+    @pytest.mark.asyncio
+    async def test_requireOutcomeColor_withPink(self):
+        result = await self.mapper.requireOutcomeColor(ApiOutcomeColor.PINK)
+        assert result is LocalOutcomeColor.PINK
+
+    @pytest.mark.asyncio
+    async def test_requireOutcomePredictor(self):
+        apiOutcome = ApiOutcomePredictor(
+            channelPointsUsed = 100,
+            channelPointsWon = 1000,
+            userId = 'abc123',
+            userLogin = 'stashiocat',
+            userName = 'stashiocat',
+        )
+
+        result = await self.mapper.requireOutcomePredictor(apiOutcome)
+        assert isinstance(result, LocalOutcomePredictor)
+        assert result.channelPointsUsed == apiOutcome.channelPointsUsed
+        assert result.channelPointsWon == apiOutcome.channelPointsWon
+        assert result.userId == apiOutcome.userId
+        assert result.userLogin == apiOutcome.userLogin
+        assert result.userName == apiOutcome.userName
+
+    @pytest.mark.asyncio
+    async def test_requireOutcomePredictor_withNone(self):
+        result: LocalOutcomePredictor | None = None
+
+        with pytest.raises(ValueError):
+            result = await self.mapper.requireOutcomePredictor(None)
+
+        assert result is None
+
+    @pytest.mark.asyncio
     async def test_requirePollChoice(self):
         apiPollChoice = ApiPollChoice(
             channelPointsVotes = 100,
@@ -862,6 +1083,16 @@ class TestTwitchLocalModelsMapper:
         assert result is None
 
     @pytest.mark.asyncio
+    async def test_requireSubscriberTier_withAll(self):
+        results: set[LocalSubscriberTier] = set()
+
+        for subscriberTier in ApiSubscriberTier:
+            result = await self.mapper.requireSubscriberTier(subscriberTier)
+            results.add(result)
+
+        assert len(results) == len(LocalSubscriberTier)
+
+    @pytest.mark.asyncio
     async def test_requireSubscriberTier_withNone(self):
         result: LocalSubscriberTier | None = None
 
@@ -889,7 +1120,6 @@ class TestTwitchLocalModelsMapper:
     async def test_requireSubscriberTier_withTierThree(self):
         result = await self.mapper.requireSubscriberTier(ApiSubscriberTier.TIER_THREE)
         assert result is LocalSubscriberTier.TIER_THREE
-
 
     def test_sanity(self):
         assert self.mapper is not None
